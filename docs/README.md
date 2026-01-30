@@ -127,8 +127,9 @@ Mỗi nhà hàng là một tenant độc lập:
 
 ### Roadmap
 
-- [Todo List & Roadmap](./roadmap/todo.md)
-  - [Critical](./roadmap/critical/)
-  - [High](./roadmap/high/)
-  - [Medium](./roadmap/medium/)
-  - [Low](./roadmap/low/)
+- [Development Phases & Timeline](./roadmap/development-phases.md) - **Lộ trình phát triển từ đầu đến hoàn thiện**
+- [Todo List](./roadmap/todo.md) - Danh sách tổng hợp tất cả tasks
+  - [Critical](./roadmap/critical/) - MVP features
+  - [High](./roadmap/high/) - Production-ready features
+  - [Medium](./roadmap/medium/) - Advanced features
+  - [Low](./roadmap/low/) - Nice-to-have features

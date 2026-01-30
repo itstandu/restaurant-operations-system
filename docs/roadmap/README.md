@@ -2,6 +2,22 @@
 
 Roadmap phát triển tính năng theo mức độ ưu tiên.
 
+## Development Phases
+
+📋 **[Development Phases & Timeline](./development-phases.md)** - Lộ trình phát triển từ đầu đến hoàn thiện với timeline chi tiết
+
+**Quick Overview:**
+
+- **Phase 1-2**: Foundation (Sprint 1-4) - Infrastructure, IAM, Menu, Table & QR
+- **Phase 3-4**: Core Features (Sprint 5-8) - Order Management, Kitchen, Payment → **MVP Complete**
+- **Phase 5**: Production Ready (Sprint 9-10) - Real-time, Security, Performance
+- **Phase 6-7**: Advanced Features (Sprint 11-14) - Custom Roles, Reporting, Scale
+
+**Timeline:**
+
+- **MVP**: 16 tuần (~4 tháng)
+- **Full System**: 28 tuần (~7 tháng)
+
 ## Priority Levels
 
 - [Critical](./critical/) - Tính năng quan trọng nhất, phải có trong MVP
@@ -11,6 +27,7 @@ Roadmap phát triển tính năng theo mức độ ưu tiên.
 
 ## Files
 
+- [Development Phases](./development-phases.md) - **Lộ trình phát triển chi tiết với timeline**
 - [Todo List](./todo.md) - Danh sách tổng hợp tất cả tasks
 
 ## Critical Priority
