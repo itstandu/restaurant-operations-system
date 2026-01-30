@@ -87,12 +87,16 @@ Mỗi nhà hàng là một tenant độc lập:
 - [Kiến trúc hệ thống](./architecture/system-architecture.md)
 - [Tech Stack](./architecture/tech-stack.md)
 - [Multi-tenant Design](./architecture/multi-tenant.md)
+- [Database Schema](./architecture/database-schema.md)
+- [Testing Strategy](./architecture/testing-strategy.md)
+- [Deployment](./architecture/deployment.md)
 
 ### Design
 
 - [DDD Structure](./design/ddd-structure.md)
 - [Modules & Bounded Contexts](./design/modules-bounded-contexts.md)
 - [Core Concepts](./design/core-concepts.md)
+- [Use Case & Sequence Diagrams](./design/diagrams.md)
 - [Bounded Contexts](./design/bounded-contexts/)
   - [IAM](./design/bounded-contexts/iam.md)
   - [Menu Management](./design/bounded-contexts/menu.md)
@@ -114,7 +118,7 @@ Mỗi nhà hàng là một tenant độc lập:
 ### API
 
 - [Thiết kế API](./api/api-design.md)
-- [API Reference](./api/api-reference.md)
+- [API Reference](./api/api-reference.md) - Chi tiết các endpoints và request/response
 
 ### Requirements
 
