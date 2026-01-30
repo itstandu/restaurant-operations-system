@@ -16,7 +16,12 @@
     "check:all": "pnpm run lint && pnpm run format:check && pnpm run type-check",
     "fix:all": "pnpm run lint:fix && pnpm run format",
     "validate": "pnpm run check:all && pnpm run build",
-    "prepare": "husky"
+    "prepare": "husky",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:dev": "docker-compose -f docker-compose.dev.yml up --build",
+    "docker:dev:down": "docker-compose -f docker-compose.dev.yml down"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

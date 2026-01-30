@@ -1,4 +1,12 @@
 import { nextJsConfig } from '@repo/eslint-config/next-js';
 
 /** @type {import("eslint").Linter.Config} */
-export default nextJsConfig;
+export default [
+  ...nextJsConfig,
+  {
+    files: ['next.config.js', 'next.config.mjs', 'next.config.ts'],
+    languageOptions: {
+      globals: { __dirname: 'readonly', process: 'readonly' },
+    },
+  },
+];
