@@ -4,9 +4,16 @@ Multi-tenant SaaS platform for restaurant operations with QR-based ordering.
 
 ## Documentation
 
-📖 **[Complete Technical Architecture Documentation](./docs/ARCHITECTURE.md)**
+📖 **[Complete Documentation](./docs/README.md)**
 
-The architecture documentation covers system design, multi-tenant architecture, authentication & authorization, core domain modules, data model, API design, and scalability considerations.
+Tài liệu đầy đủ về hệ thống được tổ chức thành các phần:
+
+- **[Architecture](./docs/architecture/)** - Kiến trúc hệ thống, tech stack, multi-tenant design
+- **[Design](./docs/design/)** - DDD structure, bounded contexts, core concepts
+- **[Features](./docs/features/)** - Chi tiết các tính năng
+- **[API](./docs/api/)** - API design và reference
+- **[Requirements](./docs/requirements/)** - Yêu cầu chức năng và phi chức năng
+- **[Roadmap](./docs/roadmap/)** - Roadmap phát triển tính năng
 
 ## Project Structure
 
