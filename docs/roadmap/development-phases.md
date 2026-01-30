@@ -4,35 +4,36 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Tổng quan Timeline
 
-| Phase                           | Sprint | Duration               | Focus                                    | Status         |
-| ------------------------------- | ------ | ---------------------- | ---------------------------------------- | -------------- |
-| **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM, Database Setup      | 🔴 Not Started |
-| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR, Order Management       | 🔴 Not Started |
-| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Kitchen Display, Order State Machine     | 🔴 Not Started |
-| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment (manual), Testing, Deployment    | 🔴 Not Started |
-| **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time Updates, Security, Performance | 🔴 Not Started |
-| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting, Promotions      | 🔴 Not Started |
-| **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure, Monitoring, Analytics    | 🔴 Not Started |
-| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete                             |                |
-| **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                         |                |
+| Phase                           | Sprint | Duration               | Focus                                    | Status               |
+| ------------------------------- | ------ | ---------------------- | ---------------------------------------- | -------------------- |
+| **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM, Database Setup      | 🟡 In Progress (20%) |
+| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR, Order Management       | 🔴 Not Started       |
+| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Kitchen Display, Order State Machine     | 🔴 Not Started       |
+| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment (manual), Testing, Deployment    | 🔴 Not Started       |
+| **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time Updates, Security, Performance | 🔴 Not Started       |
+| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting, Promotions      | 🔴 Not Started       |
+| **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure, Monitoring, Analytics    | 🔴 Not Started       |
+| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete                             | 🟡 In Progress (~5%) |
+| **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                         | 🔴 Not Started       |
 
 ---
 
 ## Phase 1: Foundation (Sprint 1-2)
 
 **Duration**: 4 tuần  
-**Goal**: Setup infrastructure và core platform
+**Goal**: Setup infrastructure và core platform  
+**Status**: 🟡 In Progress (20%)
 
 ### Sprint 1: Infrastructure & IAM
 
 **Week 1-2**
 
-#### Infrastructure Setup
+#### Infrastructure Setup ✅
 
-- [ ] Project setup (NestJS, Next.js, Turborepo)
-- [ ] Database setup (PostgreSQL, Prisma)
-- [ ] Docker Compose configuration
-- [ ] Environment configuration
+- [x] Project setup (NestJS, Next.js, Turborepo) ✅
+- [x] Database setup (PostgreSQL, Prisma) ✅
+- [x] Docker Compose configuration ✅
+- [x] Environment configuration ✅
 - [ ] CI/CD pipeline setup (basic)
 
 #### IAM - Tenant Module
@@ -50,9 +51,9 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 **Deliverables:**
 
-- ✅ Multi-tenant database setup
-- ✅ Tenant và User management APIs
-- ✅ Basic authentication structure
+- [x] Multi-tenant database setup ✅
+- [ ] Tenant và User management APIs
+- [ ] Basic authentication structure
 
 ### Sprint 2: Authentication & Authorization
 
@@ -409,9 +410,10 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ### Milestone 1: Foundation Complete (End of Sprint 2)
 
-- ✅ Multi-tenant isolation working
-- ✅ Authentication và authorization complete
-- ✅ Basic user management
+- [x] Infrastructure setup complete ✅
+- [ ] Multi-tenant isolation working
+- [ ] Authentication và authorization complete
+- [ ] Basic user management
 
 ### Milestone 2: Core Features Complete (End of Sprint 4)
 

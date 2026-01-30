@@ -128,6 +128,7 @@ Mỗi nhà hàng là một tenant độc lập:
 ### Roadmap
 
 - [Development Phases & Timeline](./roadmap/development-phases.md) - **Lộ trình phát triển từ đầu đến hoàn thiện**
+- [Progress Tracking](./roadmap/progress.md) - **Theo dõi tiến độ phát triển** ⭐
 - [Todo List](./roadmap/todo.md) - Danh sách tổng hợp tất cả tasks
   - [Critical](./roadmap/critical/) - MVP features
   - [High](./roadmap/high/) - Production-ready features

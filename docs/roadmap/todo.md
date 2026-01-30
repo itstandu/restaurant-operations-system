@@ -18,6 +18,14 @@ Danh sách tổng hợp tất cả tasks và roadmap phát triển tính năng.
 - [ ] Basic RBAC với system roles
 - [ ] Tenant Admin user management
 
+### Infrastructure Setup ✅
+
+- [x] Project setup (NestJS, Next.js, Turborepo) ✅
+- [x] Database setup (PostgreSQL, Prisma) ✅
+- [x] Docker Compose configuration ✅
+- [x] Environment configuration ✅
+- [x] Documentation structure ✅
+
 ### Order Management
 
 - [ ] Order creation với items

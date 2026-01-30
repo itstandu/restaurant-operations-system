@@ -5,7 +5,7 @@
 IAM là foundation context, cung cấp authentication, authorization, và user management.
 
 **Timeline**: Sprint 1
-**Status**: 🔴 Not Started
+**Status**: 🟡 In Progress
 
 **Modules:**
 
@@ -31,6 +31,12 @@ IAM là foundation context, cung cấp authentication, authorization, và user m
 - [ ] Cập nhật Tenant settings
 - [ ] Suspend/Unsuspend Tenant
 - [ ] Tenant context resolution
+
+#### Infrastructure ✅
+
+- [x] Project structure setup ✅
+- [x] Database configuration ✅
+- [x] Docker setup ✅
 
 #### APIs
 

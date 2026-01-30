@@ -28,6 +28,7 @@ Roadmap phát triển tính năng theo mức độ ưu tiên.
 ## Files
 
 - [Development Phases](./development-phases.md) - **Lộ trình phát triển chi tiết với timeline**
+- [Progress Tracking](./progress.md) - **Theo dõi tiến độ phát triển** ⭐
 - [Todo List](./todo.md) - Danh sách tổng hợp tất cả tasks
 
 ## Critical Priority
