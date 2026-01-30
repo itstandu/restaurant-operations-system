@@ -18,7 +18,9 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "prisma:format": "prisma format",
-    "prisma:validate": "prisma validate"
+    "prisma:validate": "prisma validate",
+    "prisma:seed": "ts-node prisma/seed.ts",
+    "db:seed": "pnpm prisma:seed"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.11",
@@ -51,6 +53,7 @@
     "prisma": "^7.3.0",
     "source-map-support": "^0.5.21",
     "ts-loader": "^9.5.4",
+    "ts-node": "^10.9.2",
     "typescript": "5.5.4"
   }
 }
