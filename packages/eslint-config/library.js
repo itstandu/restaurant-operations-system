@@ -1,4 +1,4 @@
-import { config as tsConfig } from "./typescript.js";
+import { config as tsConfig } from './typescript.js';
 
 /** @type {import("eslint").Linter.Config[]} */
 export const libraryConfig = [
@@ -6,10 +6,10 @@ export const libraryConfig = [
   {
     languageOptions: {
       globals: {
-        React: "readonly",
-        JSX: "readonly",
+        React: 'readonly',
+        JSX: 'readonly',
       },
     },
-    ignores: [".*.js", "node_modules/", "dist/"],
+    ignores: ['.*.js', 'node_modules/', 'dist/'],
   },
 ];

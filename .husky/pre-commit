@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Format code tự động với lint-staged
+pnpm exec lint-staged
+
+# Chạy lint để đảm bảo không có lỗi
+pnpm run lint
+
+# Chạy type-check để đảm bảo không có lỗi type
+pnpm run type-check
