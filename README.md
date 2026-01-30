@@ -1,123 +1,175 @@
-# Turborepo starter
+# Restaurant Operations System
 
-This is a community-maintained example. If you experience a problem, please submit a pull request with a fix. GitHub Issues will be closed.
+Multi-tenant SaaS platform for restaurant operations with QR-based ordering.
 
-## Using this example
+## Documentation
 
-Run the following command:
+📖 **[Complete Technical Architecture Documentation](./docs/ARCHITECTURE.md)**
 
-```bash
-npx create-turbo@latest -e with-nestjs
+The architecture documentation covers system design, multi-tenant architecture, authentication & authorization, core domain modules, data model, API design, and scalability considerations.
+
+## Project Structure
+
+This is a Turborepo monorepo containing:
+
 ```
-
-## What's inside?
-
-This Turborepo includes the following packages & apps:
-
-### Apps and Packages
-
-```shell
 .
-├── apps
-│   ├── api                       # NestJS app (https://nestjs.com).
-│   └── admin                     # Next.js app (https://nextjs.org).
-└── packages
-    ├── @repo/api                 # Shared `NestJS` resources.
-    ├── @repo/eslint-config       # `eslint` configurations (includes `prettier`)
-    ├── @repo/typescript-config   # `tsconfig.json`s used throughout the monorepo
-    └── @repo/ui                  # Shareable stub React component library.
+├── apps/
+│   ├── api/          # NestJS backend API
+│   └── admin/        # Next.js admin frontend
+└── packages/
+    ├── @repo/api/              # Shared API types, DTOs, entities
+    ├── @repo/ui/               # Shared React components
+    ├── @repo/eslint-config/    # Shared ESLint configurations
+    └── @repo/typescript-config/ # Shared TypeScript configurations
 ```
 
-Each package and application are mostly written in [TypeScript](https://www.typescriptlang.org/).
+## Tech Stack
 
-### Utilities
+**Backend:**
 
-This `Turborepo` has some additional tools already set for you:
+- NestJS 11.x
+- Prisma 7.x (ORM)
+- PostgreSQL 16
+- TypeScript 5.x
 
-- [TypeScript](https://www.typescriptlang.org/) for static type-safety
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-- [Jest](https://prettier.io) & [Playwright](https://playwright.dev/) for testing
+**Frontend:**
 
-### Commands
+- Next.js 16.x
+- React 19.x
+- TypeScript 5.x
 
-This `Turborepo` already configured useful commands for all your apps and packages.
+**Infrastructure:**
 
-#### Build
+- Docker & Docker Compose
+- Turborepo
+- pnpm
 
-```bash
-# Will build all the app & packages with the supported `build` script.
-pnpm run build
+## Getting Started
 
-# ℹ️ If you plan to only build apps individually,
-# Please make sure you've built the packages first.
+### Prerequisites
+
+- Node.js >= 18
+- pnpm >= 8.15.5
+- Docker & Docker Compose (for local database)
+
+### Setup
+
+1. **Install dependencies:**
+
+   ```bash
+   pnpm install
+   ```
+
+2. **Start PostgreSQL:**
+
+   ```bash
+   pnpm run docker:up
+   ```
+
+3. **Setup database:**
+
+   ```bash
+   cd apps/api
+   pnpm prisma:migrate
+   pnpm prisma:generate
+   ```
+
+4. **Start development servers:**
+
+   ```bash
+   pnpm run dev
+   ```
+
+   This will start:
+   - API server at `http://localhost:8080`
+   - Admin frontend at `http://localhost:3333`
+
+### Environment Variables
+
+Copy `.env.example` to `.env` and configure:
+
+```env
+# Database
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/restaurant_db?schema=public
+
+# API
+API_PORT=8080
+
+# Admin
+ADMIN_PORT=3333
 ```
 
-#### Develop
+## Available Commands
+
+### Development
 
 ```bash
-# Will run the development server for all the app & packages with the supported `dev` script.
+# Start all apps in development mode
 pnpm run dev
+
+# Start only API
+cd apps/api && pnpm run dev
+
+# Start only admin
+cd apps/admin && pnpm run dev
 ```
 
-#### test
+### Build
 
 ```bash
-# Will launch a test suites for all the app & packages with the supported `test` script.
-pnpm run test
-
-# You can launch e2e testes with `test:e2e`
-pnpm run test:e2e
-
-# See `@repo/jest-config` to customize the behavior.
+# Build all apps and packages
+pnpm run build
 ```
 
-#### Lint
+### Code Quality
 
 ```bash
-# Will lint all the app & packages with the supported `lint` script.
-# See `@repo/eslint-config` to customize the behavior.
+# Lint all code
 pnpm run lint
-```
 
-#### Format
+# Fix linting issues
+pnpm run lint:fix
 
-```bash
-# Will format all the supported `.ts,.js,json,.tsx,.jsx` files.
-# See `@repo/eslint-config/prettier-base.js` to customize the behavior.
+# Format code
 pnpm format
+
+# Type check
+pnpm run type-check
+
+# Run all checks
+pnpm run check:all
 ```
 
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+### Database
 
 ```bash
-npx turbo login
+# Run migrations
+cd apps/api && pnpm prisma:migrate
+
+# Generate Prisma client
+cd apps/api && pnpm prisma:generate
+
+# Open Prisma Studio
+cd apps/api && pnpm prisma:studio
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### Docker
 
 ```bash
-npx turbo link
+# Start services
+pnpm run docker:up
+
+# Stop services
+pnpm run docker:down
+
+# View logs
+pnpm run docker:logs
+
+# Development with hot reload
+pnpm run docker:dev
 ```
 
-## Useful Links
+## License
 
-This example take some inspiration the [with-nextjs](https://github.com/vercel/turborepo/tree/main/examples/with-nextjs) `Turbo` example and [01-cats-app](https://github.com/nestjs/nest/tree/master/sample/01-cats-app) `NestJs` sample.
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+UNLICENSED
