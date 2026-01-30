@@ -26,6 +26,8 @@
     "@nestjs/platform-express": "^11.1.11",
     "@prisma/client": "^7.3.0",
     "@repo/api": "workspace:*",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
