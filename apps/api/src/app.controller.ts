@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 
-import { type AppService } from './app.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- Nest DI needs value import
+import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
