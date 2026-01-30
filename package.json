@@ -9,7 +9,13 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    "lint:fix": "turbo run lint -- --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "type-check": "turbo run type-check",
+    "check:all": "pnpm run lint && pnpm run format:check && pnpm run type-check",
+    "fix:all": "pnpm run lint:fix && pnpm run format",
+    "validate": "pnpm run check:all && pnpm run build"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

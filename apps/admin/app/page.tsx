@@ -31,8 +31,7 @@ async function getLinks(): Promise<Link[]> {
     }
 
     return res.json();
-  } catch (error) {
-    console.error('Error fetching links:', error);
+  } catch {
     return [];
   }
 }

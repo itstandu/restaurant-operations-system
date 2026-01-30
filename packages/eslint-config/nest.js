@@ -1,31 +1,17 @@
-import globals from "globals";
-import { config as baseConfig } from "./base.js";
+import { config as nodeConfig } from "./node.js";
 
-/**
- * A custom ESLint configuration for Nest.js.
- *
- * @type {import("eslint").Linter.Config[]}
- * */
+/** @type {import("eslint").Linter.Config[]} */
 export const nestJsConfig = [
-  ...baseConfig,
-  {
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.jest,
-      },
-      sourceType: "commonjs",
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-  },
+  ...nodeConfig,
   {
     rules: {
+      "@typescript-eslint/explicit-function-return-type": "off",
+      "@typescript-eslint/explicit-module-boundary-types": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "no-useless-constructor": "off",
+      "@typescript-eslint/no-useless-constructor": "off",
+      "@typescript-eslint/parameter-properties": "off",
       "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-floating-promises": "warn",
-      "@typescript-eslint/no-unsafe-argument": "warn",
     },
   },
 ];

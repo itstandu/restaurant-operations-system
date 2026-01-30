@@ -1,37 +1,15 @@
-import { config as baseConfig } from "./base.js";
+import { config as tsConfig } from "./typescript.js";
 
-/**
- * A custom ESLint configuration for Node.js libraries.
- *
- * @type {import("eslint").Linter.Config[]}
- * */
+/** @type {import("eslint").Linter.Config[]} */
 export const libraryConfig = [
-  ...baseConfig,
+  ...tsConfig,
   {
     languageOptions: {
       globals: {
-        React: true,
-        JSX: true,
-      },
-      parserOptions: {
-        ecmaVersion: "latest",
-        sourceType: "module",
+        React: "readonly",
+        JSX: "readonly",
       },
     },
-    env: {
-      node: true,
-    },
-    settings: {
-      "import/resolver": {
-        typescript: {
-          project: "./tsconfig.json",
-        },
-      },
-    },
-  },
-  {
     ignores: [".*.js", "node_modules/", "dist/"],
   },
 ];
-
-export default libraryConfig;
