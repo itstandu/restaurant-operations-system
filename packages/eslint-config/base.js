@@ -4,6 +4,7 @@ import turboPlugin from 'eslint-plugin-turbo';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import unusedImports from 'eslint-plugin-unused-imports';
 import importPlugin from 'eslint-plugin-import';
+import eslintComments from 'eslint-plugin-eslint-comments';
 
 /** @type {import("eslint").Linter.Config[]} */
 export const config = [
@@ -33,6 +34,7 @@ export const config = [
       'unused-imports': unusedImports,
       import: importPlugin,
       turbo: turboPlugin,
+      'eslint-comments': eslintComments,
     },
     settings: {
       'import/resolver': {
@@ -108,6 +110,11 @@ export const config = [
       'no-implied-eval': 'error',
       'no-new-func': 'error',
       'no-script-url': 'error',
+
+      // Disallow eslint-disable comments
+      'eslint-comments/no-restricted-disable': ['error', '*'],
+      'eslint-comments/no-unlimited-disable': 'error',
+      'eslint-comments/disable-enable-pair': 'error',
       'prefer-arrow-callback': 'off',
       'prefer-template': 'off',
       'prefer-spread': 'off',

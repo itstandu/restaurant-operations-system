@@ -84,9 +84,7 @@ export default async function Home() {
           </a>
         </div>
 
-        <Button appName="admin" className={styles.secondary}>
-          Open alert
-        </Button>
+        <Button className={styles.secondary}>Open alert</Button>
 
         {links.length > 0 ? (
           <div className={styles.ctas}>

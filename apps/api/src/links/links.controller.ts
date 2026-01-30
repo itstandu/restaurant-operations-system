@@ -9,7 +9,6 @@ import {
 } from '@nestjs/common';
 import type { CreateLinkDto, UpdateLinkDto } from '@repo/api';
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- Nest DI needs value import
 import { LinksService } from './links.service';
 
 @Controller('links')
