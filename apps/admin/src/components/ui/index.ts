@@ -8,6 +8,7 @@ export {
   CardHeader,
   CardTitle,
 } from './card';
+export { DataTable, type DataTableColumn } from './data-table';
 export {
   Dialog,
   DialogClose,
@@ -39,8 +40,19 @@ export {
 } from './dropdown-menu';
 export { Input } from './input';
 export { Label } from './label';
+export { Pagination } from './pagination';
 export { Separator } from './separator';
 export { Spinner } from './spinner';
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from './table';
 export {
   Toast,
   ToastAction,
