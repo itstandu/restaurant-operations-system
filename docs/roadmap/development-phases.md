@@ -4,27 +4,40 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Tổng quan Timeline
 
-| Phase                           | Sprint | Duration               | Focus                                    | Status               |
-| ------------------------------- | ------ | ---------------------- | ---------------------------------------- | -------------------- |
-| **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM, Database Setup      | 🟡 In Progress (20%) |
-| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR, Order Management       | 🔴 Not Started       |
-| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Kitchen Display, Order State Machine     | 🔴 Not Started       |
-| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment (manual), Testing, Deployment    | 🔴 Not Started       |
-| **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time Updates, Security, Performance | 🔴 Not Started       |
-| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting, Promotions      | 🔴 Not Started       |
-| **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure, Monitoring, Analytics    | 🔴 Not Started       |
-| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete                             | 🟡 In Progress (~5%) |
-| **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                         | 🔴 Not Started       |
+| Phase                           | Sprint | Duration               | Focus                                           | Status               |
+| ------------------------------- | ------ | ---------------------- | ----------------------------------------------- | -------------------- |
+| **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM APIs + Admin Auth UI        | 🟡 In Progress (20%) |
+| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🔴 Not Started       |
+| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🔴 Not Started       |
+| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🔴 Not Started       |
+| **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🔴 Not Started       |
+| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started       |
+| **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started       |
+| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~5%) |
+| **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                                | 🔴 Not Started       |
+
+## Tech Stack - Admin UI
+
+| Layer          | Technology                                      |
+| -------------- | ----------------------------------------------- |
+| Framework      | Next.js 14+ (App Router)                        |
+| UI Library     | shadcn/ui + Tailwind CSS                        |
+| State          | TanStack Query (server state), Zustand (client) |
+| Forms          | React Hook Form + Zod                           |
+| Tables         | TanStack Table                                  |
+| Charts         | Recharts                                        |
+| Real-time      | Socket.io Client                                |
+| Authentication | JWT + HTTP-only cookies                         |
 
 ---
 
 ## Phase 1: Foundation (Sprint 1-2)
 
 **Duration**: 4 tuần  
-**Goal**: Setup infrastructure và core platform  
+**Goal**: Setup infrastructure, core platform và Admin authentication UI  
 **Status**: 🟡 In Progress (20%)
 
-### Sprint 1: Infrastructure & IAM
+### Sprint 1: Infrastructure & IAM APIs
 
 **Week 1-2**
 
@@ -36,100 +49,168 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Environment configuration ✅
 - [ ] CI/CD pipeline setup (basic)
 
-#### IAM - Tenant Module
+#### API: IAM - Tenant Module
 
 - [ ] Tenant entity và repository
 - [ ] Tenant CRUD APIs
 - [ ] Tenant context resolution
 - [ ] Multi-tenant isolation middleware
 
-#### IAM - User Module
+#### API: IAM - User Module
 
 - [ ] User entity và repository
 - [ ] User CRUD APIs
 - [ ] User status management
+
+#### Admin UI: Foundation Setup
+
+- [ ] Admin app structure (Next.js App Router)
+- [ ] UI component library setup (shadcn/ui)
+- [ ] Tailwind CSS configuration
+- [ ] Base layout components (Sidebar, Header, Main)
+- [ ] Theme setup (light/dark mode)
+- [ ] API client setup (axios/fetch wrapper)
+- [ ] TanStack Query provider setup
 
 **Deliverables:**
 
 - [x] Multi-tenant database setup ✅
 - [ ] Tenant và User management APIs
 - [ ] Basic authentication structure
+- [ ] Admin UI foundation ready
 
 ### Sprint 2: Authentication & Authorization
 
 **Week 3-4**
 
-#### IAM - Authentication Module
+#### API: IAM - Authentication Module
 
 - [ ] JWT token generation
 - [ ] Login/Logout APIs
 - [ ] Token validation guard
 - [ ] Password hashing (bcrypt)
 
-#### IAM - Role & Permission Module
+#### API: IAM - Role & Permission Module
 
 - [ ] Role và Permission entities
 - [ ] System roles setup
 - [ ] Permission checking guard
 - [ ] RBAC implementation
 
+#### Admin UI: Authentication Pages
+
+- [ ] Login page với form validation
+- [ ] Logout functionality
+- [ ] Auth context/provider
+- [ ] Protected route wrapper (AuthGuard)
+- [ ] Token storage (HTTP-only cookies)
+- [ ] Auto-redirect logic (login ↔ dashboard)
+
+#### Admin UI: User Management Pages
+
+- [ ] User list page với DataTable
+- [ ] User create/edit form modal
+- [ ] User detail page
+- [ ] User status toggle (active/inactive)
+- [ ] User search và filter
+- [ ] Pagination component
+
+#### Admin UI: Tenant Settings Page (Tenant Admin only)
+
+- [ ] Tenant profile view/edit
+- [ ] Tenant settings form
+
 **Deliverables:**
 
-- ✅ Complete authentication flow
+- ✅ Complete authentication flow (API + UI)
 - ✅ RBAC với system roles
 - ✅ Permission-based authorization
+- ✅ Admin login/logout working
+- ✅ User management UI complete
 
 ---
 
 ## Phase 2: Core Features (Sprint 3-4)
 
 **Duration**: 4 tuần  
-**Goal**: Menu management và Table & QR
+**Goal**: Menu management, Table & QR APIs và Admin UI tương ứng
 
 ### Sprint 3: Menu Management
 
 **Week 5-6**
 
-#### Category Module
+#### API: Category Module
 
 - [ ] Category entity và repository
 - [ ] Category CRUD APIs
 - [ ] Display order management
 
-#### Menu Item Module
+#### API: Menu Item Module
 
 - [ ] MenuItem entity và repository
 - [ ] MenuItem CRUD APIs
 - [ ] Availability toggle
 - [ ] Image upload (basic)
 
+#### Admin UI: Menu Management Pages
+
+- [ ] Category list page với drag-drop reorder
+- [ ] Category create/edit modal
+- [ ] Menu item list page với DataTable
+- [ ] Menu item create/edit form (multi-step hoặc tab)
+- [ ] Image upload component
+- [ ] Availability toggle switch
+- [ ] Menu item search và filter
+- [ ] Menu preview component
+- [ ] Bulk actions (enable/disable multiple items)
+
 **Deliverables:**
 
-- ✅ Complete menu management
+- ✅ Complete menu management APIs
 - ✅ Category và MenuItem APIs
+- ✅ Admin Menu Management UI complete
 - ✅ Menu display cho customers
 
 ### Sprint 4: Table & QR Management
 
 **Week 7-8**
 
-#### Table Module
+#### API: Table Module
 
 - [ ] Table entity và repository
 - [ ] Table CRUD APIs
 - [ ] Table status management
 
-#### QR Code Module
+#### API: QR Code Module
 
 - [ ] QRCode entity và repository
 - [ ] QR code generation
 - [ ] QR code resolution API (public)
 - [ ] QR code image generation
 
+#### Admin UI: Table Management Pages
+
+- [ ] Table list page với grid/list view toggle
+- [ ] Table create/edit modal
+- [ ] Table status badge component
+- [ ] Table floor plan view (optional - drag position)
+- [ ] Bulk table creation (e.g., "Create 10 tables")
+
+#### Admin UI: QR Code Management Pages
+
+- [ ] QR code list per table
+- [ ] QR code generate button
+- [ ] QR code preview modal
+- [ ] QR code download (PNG/SVG)
+- [ ] QR code print layout (multiple QRs per page)
+- [ ] QR code regenerate with confirmation
+
 **Deliverables:**
 
-- ✅ Table management complete
-- ✅ QR code generation và scanning
+- ✅ Table management APIs complete
+- ✅ QR code generation và scanning APIs
+- ✅ Admin Table Management UI complete
+- ✅ Admin QR Code Management UI complete
 - ✅ Public QR resolution endpoint
 
 ---
@@ -137,13 +218,13 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 ## Phase 3: Kitchen & Workflow (Sprint 5-6)
 
 **Duration**: 4 tuần  
-**Goal**: Order management và kitchen workflow
+**Goal**: Order management, kitchen workflow APIs và Admin UI tương ứng
 
 ### Sprint 5: Order Management
 
 **Week 9-10**
 
-#### Order Core Module
+#### API: Order Core Module
 
 - [ ] Order entity và repository
 - [ ] OrderItem entity và repository
@@ -151,94 +232,160 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Order items management
 - [ ] Order total calculation
 
-#### Order State Machine Module
+#### API: Order State Machine Module
 
 - [ ] Order state machine implementation
 - [ ] State transition validation
 - [ ] Order confirmation API
 - [ ] Order cancellation API
 
+#### Admin UI: Order Management Pages
+
+- [ ] Order list page với advanced DataTable
+- [ ] Order status filter tabs (All, Pending, Confirmed, etc.)
+- [ ] Order detail page/modal
+- [ ] Order items list with status
+- [ ] Order timeline/history component
+- [ ] Order actions (confirm, cancel, complete)
+- [ ] Order search (by ID, table, customer)
+- [ ] Order date range filter
+- [ ] Order export (CSV/PDF)
+
 **Deliverables:**
 
-- ✅ Order creation và management
+- ✅ Order creation và management APIs
 - ✅ Order state machine working
 - ✅ Order confirmation flow
+- ✅ Admin Order Management UI complete
 
 ### Sprint 6: Kitchen Workflow
 
 **Week 11-12**
 
-#### Kitchen Display Module
+#### API: Kitchen Display Module
 
 - [ ] Kitchen orders API
 - [ ] Order filtering và sorting
-- [ ] Kitchen display UI (basic)
+- [ ] Kitchen statistics API
 
-#### Order Item Status Module
+#### API: Order Item Status Module
 
 - [ ] Order item status updates
 - [ ] Order status auto-update logic
 - [ ] Kitchen status update APIs
 
+#### Admin UI: Kitchen Display System (KDS)
+
+- [ ] Kitchen display page (full-screen optimized)
+- [ ] Order card component với items list
+- [ ] Order item status buttons (Preparing → Ready)
+- [ ] Order completion button
+- [ ] Auto-refresh/polling mechanism
+- [ ] Audio notification on new orders
+- [ ] Order priority highlighting
+- [ ] Time elapsed indicator per order
+- [ ] Kitchen view filters (by station - future)
+
+#### Admin UI: Order Monitoring Dashboard
+
+- [ ] Active orders overview widget
+- [ ] Orders by status chart
+- [ ] Average preparation time widget
+- [ ] Kitchen load indicator
+
 **Deliverables:**
 
-- ✅ Kitchen display working
-- ✅ Order item status management
+- ✅ Kitchen display APIs working
+- ✅ Order item status management APIs
 - ✅ Order status auto-updates
+- ✅ Admin Kitchen Display UI complete
+- ✅ Basic kitchen monitoring dashboard
 
 ---
 
 ## Phase 4: MVP Completion (Sprint 7-8)
 
 **Duration**: 4 tuần  
-**Goal**: Payment (manual), Testing, Deployment
+**Goal**: Payment (manual), Testing, Deployment và Admin Payment UI
 
 ### Sprint 7: Payment & Order Completion
 
 **Week 13-14**
 
-#### Payment Module (Manual)
+#### API: Payment Module (Manual)
 
 - [ ] Payment entity và repository
 - [ ] Manual payment processing API
+- [ ] Payment methods support (cash, card, transfer)
 - [ ] Payment history
 - [ ] Order completion flow
 
-#### Order History
+#### API: Order History
 
 - [ ] Order status history tracking
 - [ ] Order history API
 - [ ] Order search và filtering
 
+#### Admin UI: Payment Management Pages
+
+- [ ] Payment processing modal/page
+- [ ] Payment method selection
+- [ ] Amount input với calculator
+- [ ] Change calculation (for cash)
+- [ ] Split bill functionality (basic)
+- [ ] Payment receipt preview
+- [ ] Payment confirmation dialog
+- [ ] Payment history list
+- [ ] Daily payment summary widget
+
+#### Admin UI: Order History Pages
+
+- [ ] Order history page với advanced filters
+- [ ] Order detail view (read-only)
+- [ ] Order receipt print/download
+- [ ] Order history export
+
 **Deliverables:**
 
-- ✅ Manual payment processing
-- ✅ Order completion flow
-- ✅ Order history tracking
+- ✅ Manual payment processing APIs
+- ✅ Order completion flow APIs
+- ✅ Order history tracking APIs
+- ✅ Admin Payment Processing UI complete
+- ✅ Admin Order History UI complete
 
 ### Sprint 8: Testing & MVP Deployment
 
 **Week 15-16**
 
-#### Testing
+#### Testing - API
 
 - [ ] Unit tests cho core modules
 - [ ] Integration tests cho APIs
 - [ ] E2E tests cho critical flows
 - [ ] Test coverage > 70%
 
+#### Testing - Admin UI
+
+- [ ] Component unit tests (Jest + Testing Library)
+- [ ] Integration tests cho forms
+- [ ] E2E tests cho critical flows (Playwright/Cypress)
+- [ ] Accessibility testing (axe-core)
+
 #### Deployment
 
 - [ ] Production environment setup
 - [ ] Database migrations
-- [ ] Deployment scripts
+- [ ] Admin UI build optimization
+- [ ] Deployment scripts (API + Admin)
 - [ ] Monitoring setup (basic)
+- [ ] Error tracking setup (Sentry)
 
 **Deliverables:**
 
-- ✅ MVP fully tested
+- ✅ MVP fully tested (API + Admin UI)
 - ✅ Production deployment
 - ✅ Basic monitoring
+- ✅ Error tracking
 
 **🎉 MVP Complete!**
 
@@ -247,159 +394,283 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 ## Phase 5: Production Ready (Sprint 9-10)
 
 **Duration**: 4 tuần  
-**Goal**: Real-time updates, Security, Performance
+**Goal**: Real-time updates, Security, Performance cho cả API và Admin UI
 
 ### Sprint 9: Real-time Updates
 
 **Week 17-18**
 
-#### WebSocket Infrastructure
+#### API: WebSocket Infrastructure
 
-- [ ] WebSocket server setup
+- [ ] WebSocket server setup (Socket.io)
 - [ ] Connection management
 - [ ] Room/channel management
 - [ ] Redis pub/sub integration
 
-#### Real-time Features
+#### API: Real-time Features
 
 - [ ] Real-time order updates
 - [ ] Real-time kitchen display
 - [ ] Real-time notifications
 
+#### Admin UI: Real-time Integration
+
+- [ ] Socket.io client setup
+- [ ] Real-time order updates in Order List
+- [ ] Real-time Kitchen Display (live updates)
+- [ ] Toast notifications for new orders
+- [ ] Connection status indicator
+- [ ] Auto-reconnection handling
+- [ ] Optimistic UI updates
+
+#### Admin UI: Notification System
+
+- [ ] Notification center component
+- [ ] Notification dropdown in header
+- [ ] Notification badge (unread count)
+- [ ] Notification list với mark as read
+- [ ] Browser push notification support (optional)
+- [ ] Sound notification toggle
+
 **Deliverables:**
 
-- ✅ WebSocket infrastructure
-- ✅ Real-time order updates
-- ✅ Real-time kitchen display
+- ✅ WebSocket infrastructure complete
+- ✅ Real-time order updates (API + UI)
+- ✅ Real-time kitchen display (API + UI)
+- ✅ Admin notification system complete
 
 ### Sprint 10: Security & Performance
 
 **Week 19-20**
 
-#### Security Enhancements
+#### API: Security Enhancements
 
 - [ ] Refresh tokens
 - [ ] Token revocation
 - [ ] Rate limiting
 - [ ] Input validation hardening
 
-#### Performance Optimization
+#### API: Performance Optimization
 
 - [ ] Database query optimization
 - [ ] Caching layer (Redis)
 - [ ] API response optimization
-- [ ] Frontend performance
+- [ ] Compression (gzip/brotli)
+
+#### Admin UI: Security Enhancements
+
+- [ ] Refresh token rotation handling
+- [ ] Auto-logout on token expiry
+- [ ] Session timeout warning modal
+- [ ] CSRF protection
+- [ ] Secure cookie handling
+
+#### Admin UI: Performance Optimization
+
+- [ ] Code splitting và lazy loading
+- [ ] Image optimization (next/image)
+- [ ] Bundle size optimization
+- [ ] React Query cache optimization
+- [ ] Virtualized lists for large data
+- [ ] Skeleton loading states
+- [ ] Prefetching for navigation
 
 **Deliverables:**
 
-- ✅ Enhanced security
-- ✅ Performance optimizations
-- ✅ Caching layer
+- ✅ Enhanced security (API + UI)
+- ✅ Performance optimizations (API + UI)
+- ✅ Caching layer working
 
 ---
 
 ## Phase 6: Advanced Features (Sprint 11-12)
 
 **Duration**: 4 tuần  
-**Goal**: Custom roles, Reporting, Promotions
+**Goal**: Custom roles, Reporting, Promotions APIs và Admin Dashboards
 
 ### Sprint 11: Custom Roles & Reporting
 
 **Week 21-22**
 
-#### Custom Roles
+#### API: Custom Roles
 
 - [ ] Custom role creation
-- [ ] Permission assignment UI
+- [ ] Permission assignment APIs
 - [ ] Role management APIs
 
-#### Basic Reporting
+#### API: Basic Reporting
 
-- [ ] Sales reports
-- [ ] Order analytics
-- [ ] Daily/weekly/monthly reports
+- [ ] Sales reports APIs
+- [ ] Order analytics APIs
+- [ ] Daily/weekly/monthly report APIs
+- [ ] Export APIs (CSV, PDF)
+
+#### Admin UI: Role Management Pages
+
+- [ ] Role list page
+- [ ] Role create/edit form
+- [ ] Permission matrix component (checkboxes)
+- [ ] Permission grouping by module
+- [ ] Role assignment to users
+- [ ] Role duplication feature
+
+#### Admin UI: Reporting Dashboard
+
+- [ ] Dashboard layout với widgets
+- [ ] Sales overview chart (line/bar)
+- [ ] Revenue by period widget
+- [ ] Top selling items widget
+- [ ] Orders by status pie chart
+- [ ] Date range picker component
+- [ ] Report export buttons (CSV, PDF)
+- [ ] Dashboard customization (widget arrangement)
 
 **Deliverables:**
 
-- ✅ Custom roles working
-- ✅ Basic reporting
-- ✅ Analytics dashboard
+- ✅ Custom roles APIs working
+- ✅ Basic reporting APIs
+- ✅ Admin Role Management UI complete
+- ✅ Admin Reporting Dashboard complete
 
 ### Sprint 12: Promotions & Advanced Features
 
 **Week 23-24**
 
-#### Promotions Module
+#### API: Promotions Module
 
 - [ ] Promotion entity và repository
-- [ ] Promotion creation và management
+- [ ] Promotion creation và management APIs
 - [ ] Discount application logic
+- [ ] Promotion validation rules
 
-#### Advanced Order Features
+#### API: Advanced Order Features
 
 - [ ] Order search và advanced filtering
 - [ ] Order scheduling (future orders)
 - [ ] Order modifications (limited)
 
+#### Admin UI: Promotion Management Pages
+
+- [ ] Promotion list page
+- [ ] Promotion create/edit form (wizard style)
+- [ ] Discount type selection (percentage, fixed, BOGO)
+- [ ] Promotion conditions builder
+- [ ] Date/time range picker for validity
+- [ ] Promotion status toggle
+- [ ] Promotion usage statistics
+- [ ] Promotion preview (how it applies)
+
+#### Admin UI: Advanced Order Features
+
+- [ ] Advanced search modal
+- [ ] Saved filters/searches
+- [ ] Order scheduling calendar view
+- [ ] Scheduled orders management
+- [ ] Order modification modal (for allowed changes)
+
 **Deliverables:**
 
-- ✅ Promotions system
-- ✅ Advanced order features
-- ✅ Enhanced order management
+- ✅ Promotions system APIs
+- ✅ Advanced order features APIs
+- ✅ Admin Promotion Management UI complete
+- ✅ Enhanced order management UI
 
 ---
 
 ## Phase 7: Scale & Optimize (Sprint 13-14)
 
 **Duration**: 4 tuần  
-**Goal**: Infrastructure, Monitoring, Analytics
+**Goal**: Infrastructure, Monitoring, Analytics và Admin Polish
 
 ### Sprint 13: Infrastructure Improvements
 
 **Week 25-26**
 
-#### Infrastructure
+#### API: Infrastructure
 
 - [ ] Read replicas setup
 - [ ] CDN configuration
 - [ ] Load balancing
 - [ ] Auto-scaling setup
 
-#### Monitoring & Logging
+#### API: Monitoring & Logging
 
 - [ ] Comprehensive logging (Winston/Pino)
 - [ ] Metrics collection (Prometheus)
 - [ ] Distributed tracing (OpenTelemetry)
 - [ ] Alerting setup
 
+#### Admin UI: System Monitoring Pages (Super Admin)
+
+- [ ] System health dashboard
+- [ ] API response time charts
+- [ ] Error rate monitoring widget
+- [ ] Active users count
+- [ ] Database connection status
+- [ ] Redis cache status
+- [ ] WebSocket connection count
+
+#### Admin UI: Audit Log Pages
+
+- [ ] Audit log list với filters
+- [ ] User activity timeline
+- [ ] Action details modal
+- [ ] Audit log export
+
 **Deliverables:**
 
 - ✅ Scalable infrastructure
 - ✅ Complete monitoring
 - ✅ Production-ready logging
+- ✅ Admin System Monitoring UI (for super admin)
 
 ### Sprint 14: Analytics & Polish
 
 **Week 27-28**
 
-#### Advanced Analytics
+#### API: Advanced Analytics
 
-- [ ] Revenue analytics
-- [ ] Customer analytics
-- [ ] Staff performance metrics
+- [ ] Revenue analytics APIs
+- [ ] Customer analytics APIs
+- [ ] Staff performance metrics APIs
 - [ ] Predictive analytics (basic)
 
-#### Polish & Optimization
+#### Admin UI: Advanced Analytics Dashboard
 
-- [ ] UI/UX improvements
-- [ ] Performance fine-tuning
-- [ ] Documentation completion
-- [ ] Code cleanup và refactoring
+- [ ] Revenue analytics page
+- [ ] Revenue trends chart (daily/weekly/monthly)
+- [ ] Revenue by category breakdown
+- [ ] Peak hours heatmap
+- [ ] Customer insights (if applicable)
+- [ ] Staff performance scoreboard
+- [ ] Comparison widgets (vs previous period)
+- [ ] Export comprehensive reports
+
+#### Admin UI: Polish & UX Improvements
+
+- [ ] UI consistency review và fixes
+- [ ] Animation và micro-interactions
+- [ ] Empty states design
+- [ ] Error states design
+- [ ] Loading states refinement
+- [ ] Keyboard shortcuts
+- [ ] Accessibility audit và fixes (WCAG 2.1)
+- [ ] Mobile responsive improvements
+- [ ] Help tooltips và onboarding hints
+- [ ] User feedback collection (optional)
+
+#### Documentation
+
+- [ ] Admin UI user guide
+- [ ] API documentation (Swagger/OpenAPI)
+- [ ] Deployment documentation
+- [ ] Developer onboarding guide
 
 **Deliverables:**
 
-- ✅ Advanced analytics
-- ✅ Polished system
+- ✅ Advanced analytics APIs
+- ✅ Admin Advanced Analytics Dashboard complete
+- ✅ Polished Admin UI
 - ✅ Complete documentation
 
 **🎉 Full Feature Set Complete!**
@@ -412,46 +683,123 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 - [x] Infrastructure setup complete ✅
 - [ ] Multi-tenant isolation working
-- [ ] Authentication và authorization complete
-- [ ] Basic user management
+- [ ] Authentication và authorization complete (API)
+- [ ] Basic user management (API)
+- [ ] Admin UI foundation setup
+- [ ] Admin login/logout working
+- [ ] Admin User management UI complete
 
 ### Milestone 2: Core Features Complete (End of Sprint 4)
 
-- ✅ Menu management complete
-- ✅ Table & QR management complete
+- ✅ Menu management complete (API + Admin UI)
+- ✅ Table & QR management complete (API + Admin UI)
 - ✅ Basic ordering flow
 
 ### Milestone 3: Order Management Complete (End of Sprint 6)
 
-- ✅ Order creation và state machine
-- ✅ Kitchen workflow working
-- ✅ Order tracking complete
+- ✅ Order creation và state machine (API)
+- ✅ Kitchen workflow working (API)
+- ✅ Order tracking complete (API)
+- ✅ Admin Order Management UI complete
+- ✅ Admin Kitchen Display UI complete
 
 ### Milestone 4: MVP Complete (End of Sprint 8)
 
-- ✅ Payment processing (manual)
+- ✅ Payment processing - manual (API + Admin UI)
 - ✅ Complete order lifecycle
-- ✅ Production deployment
-- ✅ Basic testing complete
+- ✅ Production deployment (API + Admin)
+- ✅ Basic testing complete (API + Admin UI)
 
 ### Milestone 5: Production Ready (End of Sprint 10)
 
-- ✅ Real-time updates
+- ✅ Real-time updates (API + Admin UI)
 - ✅ Security hardened
-- ✅ Performance optimized
+- ✅ Performance optimized (API + Admin UI)
+- ✅ Admin notification system
 
 ### Milestone 6: Advanced Features Complete (End of Sprint 12)
 
-- ✅ Custom roles
-- ✅ Reporting và analytics
-- ✅ Promotions system
+- ✅ Custom roles (API + Admin UI)
+- ✅ Reporting và analytics (API + Admin UI)
+- ✅ Promotions system (API + Admin UI)
 
 ### Milestone 7: Full System Complete (End of Sprint 14)
 
 - ✅ Scalable infrastructure
 - ✅ Complete monitoring
-- ✅ Advanced analytics
+- ✅ Advanced analytics (API + Admin UI)
 - ✅ Production-ready system
+- ✅ Polished Admin UI
+- ✅ Complete documentation
+
+---
+
+## Admin UI Page Summary
+
+Tổng hợp tất cả pages cần build cho Admin UI:
+
+### Phase 1 - Authentication & User Management
+
+| Page             | Route              | Components                         |
+| ---------------- | ------------------ | ---------------------------------- |
+| Login            | `/login`           | LoginForm, AuthLayout              |
+| Dashboard (Home) | `/`                | DashboardLayout, Sidebar, Header   |
+| User List        | `/users`           | DataTable, UserFilters, Pagination |
+| User Create/Edit | `/users/[id]`      | UserForm, Modal                    |
+| Tenant Settings  | `/settings/tenant` | TenantForm                         |
+
+### Phase 2 - Menu & Table Management
+
+| Page               | Route                | Components                         |
+| ------------------ | -------------------- | ---------------------------------- |
+| Category List      | `/menu/categories`   | DraggableList, CategoryModal       |
+| Menu Item List     | `/menu/items`        | DataTable, MenuItemFilters         |
+| Menu Item Form     | `/menu/items/[id]`   | MenuItemForm, ImageUpload, Tabs    |
+| Table List         | `/tables`            | TableGrid/TableList, TableModal    |
+| Table Floor Plan   | `/tables/floor-plan` | FloorPlanCanvas (optional)         |
+| QR Code Management | `/tables/[id]/qr`    | QRPreview, QRDownload, PrintLayout |
+
+### Phase 3 - Order & Kitchen
+
+| Page            | Route              | Components                             |
+| --------------- | ------------------ | -------------------------------------- |
+| Order List      | `/orders`          | DataTable, OrderFilters, StatusTabs    |
+| Order Detail    | `/orders/[id]`     | OrderDetail, OrderTimeline, OrderItems |
+| Kitchen Display | `/kitchen`         | KitchenOrderCard, ItemStatusButtons    |
+| Kitchen Monitor | `/kitchen/monitor` | StatsWidgets, OrderCharts              |
+
+### Phase 4 - Payment & History
+
+| Page               | Route                  | Components                        |
+| ------------------ | ---------------------- | --------------------------------- |
+| Payment Processing | `/orders/[id]/payment` | PaymentForm, Calculator, Receipt  |
+| Payment History    | `/payments`            | DataTable, PaymentFilters         |
+| Order History      | `/orders/history`      | DataTable, HistoryFilters, Export |
+
+### Phase 5 - Real-time & Notifications
+
+| Page                | Route              | Components                             |
+| ------------------- | ------------------ | -------------------------------------- |
+| Notification Center | (Header component) | NotificationDropdown, NotificationList |
+
+### Phase 6 - Roles & Reporting
+
+| Page              | Route                  | Components                             |
+| ----------------- | ---------------------- | -------------------------------------- |
+| Role List         | `/settings/roles`      | DataTable, RoleModal                   |
+| Role Form         | `/settings/roles/[id]` | RoleForm, PermissionMatrix             |
+| Reports Dashboard | `/reports`             | Charts, DateRangePicker, ExportButtons |
+| Sales Report      | `/reports/sales`       | SalesChart, SalesTable                 |
+| Promotion List    | `/promotions`          | DataTable, PromotionFilters            |
+| Promotion Form    | `/promotions/[id]`     | PromotionWizard, ConditionBuilder      |
+
+### Phase 7 - Analytics & Admin
+
+| Page                | Route           | Components                                |
+| ------------------- | --------------- | ----------------------------------------- |
+| Analytics Dashboard | `/analytics`    | RevenueChart, Heatmap, Comparisons        |
+| System Monitor      | `/admin/system` | HealthStatus, MetricsCharts (Super Admin) |
+| Audit Logs          | `/admin/audit`  | DataTable, AuditFilters (Super Admin)     |
 
 ---
 
@@ -462,12 +810,15 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - **Database performance**: Mitigate với indexing và query optimization từ early
 - **Multi-tenant isolation**: Comprehensive testing và code review
 - **Real-time scalability**: Design WebSocket architecture với Redis pub/sub từ đầu
+- **Admin UI complexity**: Use component library (shadcn/ui) để accelerate development
+- **State management**: TanStack Query cho server state, avoid over-engineering
 
 ### Timeline Risks
 
 - **Scope creep**: Strict MVP definition và defer non-critical features
-- **Integration issues**: Early integration testing
+- **Integration issues**: Early integration testing (API + Admin UI)
 - **Performance issues**: Performance testing từ Phase 5
+- **UI/UX delays**: Design system setup early, component library usage
 
 ---
 
@@ -480,6 +831,8 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - ✅ Order lifecycle từ creation đến payment
 - ✅ Kitchen workflow working
 - ✅ Production deployment successful
+- ✅ Admin UI fully functional cho core features
+- ✅ Admin UI responsive (tablet + desktop)
 
 ### Full System (End of Sprint 14)
 
@@ -488,3 +841,6 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - ✅ Advanced features complete
 - ✅ Scalable và production-ready
 - ✅ Complete monitoring và analytics
+- ✅ Polished Admin UI với great UX
+- ✅ Admin UI accessible (WCAG 2.1 AA)
+- ✅ Complete documentation (API + Admin UI)
