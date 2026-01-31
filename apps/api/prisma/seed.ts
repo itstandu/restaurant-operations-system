@@ -1,7 +1,10 @@
-import { PrismaClient } from '../src/generated/prisma';
+import { Logger } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
+import { PrismaClient } from '../src/generated/prisma';
+
 const prisma = new PrismaClient();
+const logger = new Logger('Seed');
 
 // Define all permissions based on the design
 const PERMISSIONS = [
@@ -129,10 +132,10 @@ const SYSTEM_ROLES = {
 };
 
 async function main() {
-  console.log('Starting seed...');
+  logger.log('Starting seed...');
 
   // Create permissions
-  console.log('Creating permissions...');
+  logger.log('Creating permissions...');
   for (const perm of PERMISSIONS) {
     await prisma.permission.upsert({
       where: {
@@ -142,10 +145,10 @@ async function main() {
       create: perm,
     });
   }
-  console.log(`Created ${PERMISSIONS.length} permissions`);
+  logger.log(`Created ${PERMISSIONS.length} permissions`);
 
   // Create a demo tenant
-  console.log('Creating demo tenant...');
+  logger.log('Creating demo tenant...');
   const tenant = await prisma.tenant.upsert({
     where: { slug: 'demo-restaurant' },
     update: {},
@@ -162,10 +165,10 @@ async function main() {
       },
     },
   });
-  console.log(`Created tenant: ${tenant.name} (${tenant.id})`);
+  logger.log(`Created tenant: ${tenant.name} (${tenant.id})`);
 
   // Create system roles for this tenant
-  console.log('Creating system roles...');
+  logger.log('Creating system roles...');
   const allPermissions = await prisma.permission.findMany();
   const permissionMap = new Map(
     allPermissions.map((p) => [`${p.resource}:${p.action}`, p.id]),
@@ -201,13 +204,13 @@ async function main() {
       });
     }
 
-    console.log(
+    logger.log(
       `Created role: ${roleName} with ${permissionIds.length} permissions`,
     );
   }
 
   // Create a demo admin user
-  console.log('Creating demo admin user...');
+  logger.log('Creating demo admin user...');
   const adminRole = await prisma.role.findFirst({
     where: { tenantId: tenant.id, name: 'Tenant Admin' },
   });
@@ -239,15 +242,15 @@ async function main() {
       },
     });
 
-    console.log(`Created admin user: ${adminUser.email}`);
+    logger.log(`Created admin user: ${adminUser.email}`);
   }
 
-  console.log('Seed completed!');
+  logger.log('Seed completed!');
 }
 
 main()
   .catch((e) => {
-    console.error(e);
+    logger.error(e);
     process.exit(1);
   })
   .finally(async () => {
