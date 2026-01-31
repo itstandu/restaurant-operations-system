@@ -3,37 +3,40 @@ import {
   Controller,
   Delete,
   Get,
-  Headers,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+
+import { JwtAuthGuard, TenantGuard, TenantId } from '../auth';
 
 import { CreateUserDto, UpdateUserDto } from './dto';
 import { UserService } from './user.service';
 
 @Controller('users')
+@UseGuards(JwtAuthGuard, TenantGuard)
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() dto: CreateUserDto) {
-    return this.userService.create(dto);
+  create(@TenantId() tenantId: string, @Body() dto: CreateUserDto) {
+    return this.userService.create({ ...dto, tenantId });
   }
 
   @Get()
-  findAll(@Headers('x-tenant-id') tenantId: string) {
+  findAll(@TenantId() tenantId: string) {
     return this.userService.findAll(tenantId);
   }
 
   @Get(':id')
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
-    @Headers('x-tenant-id') tenantId: string,
+    @TenantId() tenantId: string,
   ) {
     return this.userService.findOne(id, tenantId);
   }
@@ -41,7 +44,7 @@ export class UserController {
   @Patch(':id')
   update(
     @Param('id', ParseUUIDPipe) id: string,
-    @Headers('x-tenant-id') tenantId: string,
+    @TenantId() tenantId: string,
     @Body() dto: UpdateUserDto,
   ) {
     return this.userService.update(id, tenantId, dto);
@@ -49,10 +52,7 @@ export class UserController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Headers('x-tenant-id') tenantId: string,
-  ) {
+  remove(@Param('id', ParseUUIDPipe) id: string, @TenantId() tenantId: string) {
     return this.userService.remove(id, tenantId);
   }
 }

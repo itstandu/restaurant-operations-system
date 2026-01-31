@@ -22,8 +22,8 @@ export class CreateRoleDto {
   description?: string;
 
   @IsUUID()
-  @IsNotEmpty()
-  tenantId: string;
+  @IsOptional()
+  tenantId?: string; // Set by controller from TenantGuard
 
   @IsBoolean()
   @IsOptional()

@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  Headers,
   HttpCode,
   HttpStatus,
   Param,
@@ -13,31 +12,31 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { JwtAuthGuard } from '../auth';
+import { JwtAuthGuard, TenantGuard, TenantId } from '../auth';
 
 import { CreateRoleDto, UpdateRoleDto } from './dto';
 import { RoleService } from './role.service';
 
 @Controller('roles')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, TenantGuard)
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() dto: CreateRoleDto) {
-    return this.roleService.create(dto);
+  create(@TenantId() tenantId: string, @Body() dto: CreateRoleDto) {
+    return this.roleService.create({ ...dto, tenantId });
   }
 
   @Get()
-  findAll(@Headers('x-tenant-id') tenantId: string) {
+  findAll(@TenantId() tenantId: string) {
     return this.roleService.findAll(tenantId);
   }
 
   @Get(':id')
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
-    @Headers('x-tenant-id') tenantId: string,
+    @TenantId() tenantId: string,
   ) {
     return this.roleService.findOne(id, tenantId);
   }
@@ -45,7 +44,7 @@ export class RoleController {
   @Patch(':id')
   update(
     @Param('id', ParseUUIDPipe) id: string,
-    @Headers('x-tenant-id') tenantId: string,
+    @TenantId() tenantId: string,
     @Body() dto: UpdateRoleDto,
   ) {
     return this.roleService.update(id, tenantId, dto);
@@ -53,10 +52,7 @@ export class RoleController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Headers('x-tenant-id') tenantId: string,
-  ) {
+  remove(@Param('id', ParseUUIDPipe) id: string, @TenantId() tenantId: string) {
     return this.roleService.remove(id, tenantId);
   }
 }
