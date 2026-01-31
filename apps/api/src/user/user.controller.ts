@@ -12,7 +12,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { JwtAuthGuard, TenantGuard, TenantId } from '../auth';
+import { TenantId } from '../auth/decorators/tenant-id.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { TenantGuard } from '../auth/guards/tenant.guard';
 
 import { CreateUserDto, UpdateUserDto } from './dto';
 import { UserService } from './user.service';
