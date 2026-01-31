@@ -9,6 +9,7 @@ import {
   Menu,
   QrCode,
   Settings,
+  Shield,
   ShoppingCart,
   Users,
 } from 'lucide-react';
@@ -17,17 +18,19 @@ import { usePathname } from 'next/navigation';
 
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/providers/auth-provider';
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: Home },
-  { name: 'Orders', href: '/orders', icon: ShoppingCart },
-  { name: 'Menu', href: '/menu', icon: Menu },
-  { name: 'Tables', href: '/tables', icon: LayoutGrid },
+  { name: 'Đơn hàng', href: '/orders', icon: ShoppingCart },
+  { name: 'Thực đơn', href: '/menu', icon: Menu },
+  { name: 'Bàn', href: '/tables', icon: LayoutGrid },
   { name: 'QR Codes', href: '/qr-codes', icon: QrCode },
-  { name: 'Kitchen', href: '/kitchen', icon: ChefHat },
-  { name: 'Payments', href: '/payments', icon: CreditCard },
-  { name: 'Users', href: '/users', icon: Users },
-  { name: 'Settings', href: '/settings', icon: Settings },
+  { name: 'Bếp', href: '/kitchen', icon: ChefHat },
+  { name: 'Thanh toán', href: '/payments', icon: CreditCard },
+  { name: 'Người dùng', href: '/users', icon: Users },
+  { name: 'Vai trò', href: '/roles', icon: Shield },
+  { name: 'Cài đặt', href: '/settings', icon: Settings },
 ];
 
 interface SidebarProps {
@@ -37,6 +40,7 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
   const pathname = usePathname();
+  const { logout } = useAuth();
 
   return (
     <aside
@@ -105,9 +109,10 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
             'w-full justify-start gap-3 text-sidebar-foreground',
             collapsed && 'justify-center px-2',
           )}
+          onClick={() => logout()}
         >
           <LogOut className="h-5 w-5" />
-          {!collapsed && <span>Logout</span>}
+          {!collapsed && <span>Đăng xuất</span>}
         </Button>
       </div>
     </aside>

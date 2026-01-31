@@ -5,7 +5,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 ## Tổng quan
 
 **Current Status**: 🟡 Phase 1 - Foundation (In Progress)  
-**Completion**: ~5%  
+**Completion**: ~25%  
 **Last Updated**: 2026-01-31
 
 ---
@@ -13,7 +13,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 ## Phase 1: Foundation (Sprint 1-2)
 
 **Status**: 🟡 In Progress  
-**Progress**: 20%
+**Progress**: 50%
 
 ### Infrastructure Setup ✅
 
@@ -24,59 +24,59 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - [x] Documentation structure ✅
 - [ ] CI/CD pipeline setup (basic)
 
-### API: IAM - Tenant Module ⚪
+### API: IAM - Tenant Module ✅
 
-- [ ] Tenant entity và repository
-- [ ] Tenant CRUD APIs
-- [ ] Tenant context resolution
-- [ ] Multi-tenant isolation middleware
+- [x] Tenant entity và repository ✅
+- [x] Tenant CRUD APIs ✅
+- [x] Tenant context resolution ✅
+- [x] Multi-tenant isolation middleware (TenantGuard) ✅
 
-### API: IAM - User Module ⚪
+### API: IAM - User Module ✅
 
-- [ ] User entity và repository
-- [ ] User CRUD APIs
-- [ ] User status management
+- [x] User entity và repository ✅
+- [x] User CRUD APIs ✅
+- [x] User status management ✅
 
-### API: IAM - Authentication Module ⚪
+### API: IAM - Authentication Module ✅
 
-- [ ] JWT token generation
-- [ ] Login/Logout APIs
-- [ ] Token validation guard
-- [ ] Password hashing (bcrypt)
+- [x] JWT token generation ✅
+- [x] Login/Logout APIs ✅
+- [x] Token validation guard ✅
+- [x] Password hashing (bcrypt) ✅
 
-### API: IAM - Role & Permission Module ⚪
+### API: IAM - Role & Permission Module ✅
 
-- [ ] Role và Permission entities
-- [ ] System roles setup
-- [ ] Permission checking guard
-- [ ] RBAC implementation
+- [x] Role và Permission entities ✅
+- [x] System roles setup ✅
+- [x] Permission checking guard ✅
+- [x] RBAC implementation ✅
 
-### Admin UI: Foundation Setup ⚪
+### Admin UI: Foundation Setup ✅
 
-- [ ] Admin app structure (Next.js App Router)
-- [ ] UI component library setup (shadcn/ui)
-- [ ] Tailwind CSS configuration
-- [ ] Base layout components (Sidebar, Header, Main)
+- [x] Admin app structure (Next.js App Router) ✅
+- [x] UI component library setup (shadcn/ui) ✅
+- [x] Tailwind CSS configuration ✅
+- [x] Base layout components (Sidebar, Header, Main) ✅
 - [ ] Theme setup (light/dark mode)
-- [ ] API client setup (axios/fetch wrapper)
-- [ ] TanStack Query provider setup
+- [x] API client setup (axios wrapper) ✅
+- [x] TanStack Query provider setup ✅
 
-### Admin UI: Authentication Pages ⚪
+### Admin UI: Authentication Pages ✅
 
-- [ ] Login page với form validation
-- [ ] Logout functionality
-- [ ] Auth context/provider
-- [ ] Protected route wrapper (AuthGuard)
+- [x] Login page với form validation ✅
+- [x] Logout functionality ✅
+- [x] Auth context/provider ✅
+- [x] Protected route wrapper (AuthGuard) ✅
 - [ ] Token storage (HTTP-only cookies)
-- [ ] Auto-redirect logic
+- [x] Auto-redirect logic ✅
 
-### Admin UI: User Management Pages ⚪
+### Admin UI: User Management Pages 🟡
 
-- [ ] User list page với DataTable
-- [ ] User create/edit form modal
+- [x] User list page với Card grid ✅
+- [x] User create/edit form modal ✅
 - [ ] User detail page
-- [ ] User status toggle
-- [ ] User search và filter
+- [x] User status toggle ✅
+- [x] User search ✅
 - [ ] Pagination component
 
 ---
@@ -183,7 +183,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 - ✅ Monorepo setup với Turborepo
 - ✅ NestJS backend API structure
-- ✅ Next.js frontend structure (Admin app exists)
+- ✅ Next.js frontend structure (Admin app)
 - ✅ PostgreSQL database với Docker
 - ✅ Prisma ORM setup
 - ✅ TypeScript configuration
@@ -191,39 +191,49 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - ✅ Husky pre-commit hooks
 - ✅ Documentation structure hoàn chỉnh
 
+### API: IAM ✅
+
+- ✅ Tenant module với CRUD
+- ✅ User module với CRUD
+- ✅ Role & Permission module
+- ✅ JWT Authentication
+- ✅ TenantGuard for multi-tenancy
+- ✅ Database seed với demo data
+
+### Admin UI: Foundation ✅
+
+- ✅ shadcn/ui components (Button, Card, Input, Dialog, etc.)
+- ✅ Dashboard layout (Sidebar, Header)
+- ✅ TanStack Query setup
+- ✅ API client với axios
+- ✅ Auth Provider
+
+### Admin UI: Pages ✅
+
+- ✅ Login page
+- ✅ Dashboard overview
+- ✅ User management (list, create, edit, delete)
+
 ---
 
 ## Next Steps
 
-### Immediate (Sprint 1 - Week 1-2)
+### Immediate (Current Sprint)
 
-1. **Database Schema Design**
-   - [ ] Design Prisma schema cho Tenant, User, Role, Permission
-   - [ ] Create initial migrations
-   - [ ] Setup database indexes
+1. **Admin UI: Role Management**
+   - [ ] Role list page
+   - [ ] Role create/edit form with permission assignment
+   - [ ] Permission list view
 
-2. **API: IAM - Tenant Module**
-   - [ ] Create Tenant entity
-   - [ ] Implement TenantRepository
-   - [ ] Create TenantService
-   - [ ] Create TenantController với CRUD APIs
+2. **Admin UI: Enhancements**
+   - [ ] DataTable component
+   - [ ] Pagination component
+   - [ ] Theme toggle (dark mode)
+   - [ ] Toast notifications integration
 
-3. **API: IAM - User Module**
-   - [ ] Create User entity
-   - [ ] Implement UserRepository
-   - [ ] Create UserService
-   - [ ] Create UserController với CRUD APIs
-
-4. **Multi-tenant Middleware**
-   - [ ] Create TenantGuard
-   - [ ] Implement tenant context resolution
-   - [ ] Add tenantId filter to all queries
-
-5. **Admin UI: Foundation**
-   - [ ] Setup shadcn/ui components
-   - [ ] Create base layout (Sidebar, Header)
-   - [ ] Setup TanStack Query
-   - [ ] Create API client
+3. **Testing**
+   - [ ] API integration tests
+   - [ ] Admin UI component tests
 
 ---
 
@@ -233,8 +243,8 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 | Module           | API Progress | Admin UI Progress |
 | ---------------- | ------------ | ----------------- |
-| Infrastructure   | 100% ✅      | 10% ⚪            |
-| IAM              | 0% ⚪        | 0% ⚪             |
+| Infrastructure   | 100% ✅      | 80% ✅            |
+| IAM              | 100% ✅      | 70% 🟡            |
 | Menu Management  | 0% ⚪        | 0% ⚪             |
 | Table & QR       | 0% ⚪        | 0% ⚪             |
 | Order Management | 0% ⚪        | 0% ⚪             |
@@ -247,12 +257,12 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 | Phase   | API Progress | Admin UI Progress | Overall |
 | ------- | ------------ | ----------------- | ------- |
-| Phase 1 | 20% 🟡       | 5% ⚪             | 12% 🟡  |
+| Phase 1 | 90% ✅       | 60% 🟡            | 75% 🟡  |
 | Phase 2 | 0% ⚪        | 0% ⚪             | 0% ⚪   |
 | Phase 3 | 0% ⚪        | 0% ⚪             | 0% ⚪   |
 | Phase 4 | 0% ⚪        | 0% ⚪             | 0% ⚪   |
 
-**MVP Overall**: ~5%
+**MVP Overall**: ~25%
 
 ---
 
@@ -260,10 +270,12 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 | Page            | Status         | Route                  |
 | --------------- | -------------- | ---------------------- |
-| Login           | ⚪ Not Started | `/login`               |
-| Dashboard       | ⚪ Not Started | `/`                    |
-| User List       | ⚪ Not Started | `/users`               |
-| User Form       | ⚪ Not Started | `/users/[id]`          |
+| Login           | ✅ Done        | `/login`               |
+| Dashboard       | ✅ Done        | `/`                    |
+| User List       | ✅ Done        | `/users`               |
+| User Form       | ✅ Done        | Modal                  |
+| Role List       | ⚪ Not Started | `/roles`               |
+| Role Form       | ⚪ Not Started | Modal                  |
 | Category List   | ⚪ Not Started | `/menu/categories`     |
 | Menu Item List  | ⚪ Not Started | `/menu/items`          |
 | Menu Item Form  | ⚪ Not Started | `/menu/items/[id]`     |
@@ -276,10 +288,20 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ---
 
+## Commits History (Phase 1)
+
+1. ✅ feat(api): add tenant guard and tenant id decorator
+2. ✅ feat(api): update prisma config with seed command
+3. ✅ feat(admin): setup shadcn/ui and tailwind css v4
+4. ✅ feat(admin): add dashboard layout components
+5. ✅ feat(admin): add api client and tanstack query setup
+6. ✅ feat(admin): add login page, auth provider, and user management
+
+---
+
 ## Notes
 
-- Project đã có infrastructure setup hoàn chỉnh
-- Documentation đã được tạo đầy đủ
-- Admin app (Next.js) đã được tạo nhưng chưa có UI components
-- Cần bắt đầu implement IAM modules (API) song song với Admin UI foundation
-- Database schema cần được design và implement
+- API IAM module hoàn thành 100%
+- Admin UI foundation hoàn thành, cần thêm Role management
+- Database seed tạo demo data: admin@demo.com / admin123
+- Cần test end-to-end flow: Login -> Dashboard -> User Management
