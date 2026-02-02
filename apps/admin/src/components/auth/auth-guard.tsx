@@ -6,6 +6,8 @@ import * as React from 'react';
 import { Spinner } from '@/components/ui';
 import { useAuth } from '@/providers/auth-provider';
 
+import { AccessDenied } from './access-denied';
+
 interface AuthGuardProps {
   children: React.ReactNode;
   requiredPermissions?: string[];
@@ -42,43 +44,17 @@ export function AuthGuard({
     return null;
   }
 
-  // Check required roles
-  if (requiredRoles.length > 0 && user) {
-    const hasRole = requiredRoles.some((role) => user.roles.includes(role));
-    if (!hasRole) {
-      return (
-        <div className="flex min-h-screen items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Không có quyền truy cập
-            </h1>
-            <p className="mt-2 text-gray-600">
-              Bạn không có quyền truy cập trang này.
-            </p>
-          </div>
-        </div>
-      );
-    }
-  }
+  // Check authorization (roles and permissions)
+  if (user) {
+    const hasRequiredRole =
+      requiredRoles.length === 0 ||
+      requiredRoles.some((role) => user.roles.includes(role));
+    const hasRequiredPermission =
+      requiredPermissions.length === 0 ||
+      requiredPermissions.every((perm) => user.permissions.includes(perm));
 
-  // Check required permissions
-  if (requiredPermissions.length > 0 && user) {
-    const hasPermission = requiredPermissions.every((perm) =>
-      user.permissions.includes(perm),
-    );
-    if (!hasPermission) {
-      return (
-        <div className="flex min-h-screen items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Không có quyền truy cập
-            </h1>
-            <p className="mt-2 text-gray-600">
-              Bạn không có quyền truy cập trang này.
-            </p>
-          </div>
-        </div>
-      );
+    if (!hasRequiredRole || !hasRequiredPermission) {
+      return <AccessDenied />;
     }
   }
 

@@ -27,7 +27,7 @@ import type { User } from '@/types';
 
 const createUserSchema = z.object({
   email: z.string().email('Email không hợp lệ'),
-  password: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
+  password: z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự'),
   firstName: z.string().optional(),
   lastName: z.string().optional(),
   roleIds: z.array(z.string()).optional(),
@@ -36,7 +36,7 @@ const createUserSchema = z.object({
 const updateUserSchema = z.object({
   password: z
     .string()
-    .min(6, 'Mật khẩu phải có ít nhất 6 ký tự')
+    .min(8, 'Mật khẩu phải có ít nhất 8 ký tự')
     .optional()
     .or(z.literal('')),
   firstName: z.string().optional(),
@@ -127,7 +127,7 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
         lastName: data.lastName || undefined,
         roleIds: data.roleIds,
       };
-      if (data.password && data.password.length >= 6) {
+      if (data.password && data.password.length >= 8) {
         updateData.password = data.password;
       }
       await updateMutation.mutateAsync(updateData);

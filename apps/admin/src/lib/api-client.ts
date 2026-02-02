@@ -83,10 +83,14 @@ apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError<ApiError>) => {
     if (error.response?.status === 401) {
-      // Clear local storage and redirect to login
-      tokenManager.clearAll();
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+      // Don't redirect if this is the login endpoint
+      const isLoginRequest = error.config?.url?.endsWith('/auth/login');
+      if (!isLoginRequest) {
+        // Clear local storage and redirect to login
+        tokenManager.clearAll();
+        if (typeof window !== 'undefined') {
+          window.location.href = '/login';
+        }
       }
     }
     return Promise.reject(error);

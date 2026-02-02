@@ -127,6 +127,16 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Tenant profile view/edit ✅
 - [x] Tenant settings form (timezone, currency, business hours) ✅
 
+#### Security & Code Quality Improvements ✅
+
+- [x] Password validation enhanced (min 8 characters) ✅
+- [x] Cross-tenant role assignment prevention ✅
+- [x] AccessDenied component for authorization errors ✅
+- [x] Auth provider refactoring for better separation of concerns ✅
+- [x] API client 401 handling improvements (no redirect on login endpoint) ✅
+- [x] CSS cleanup (removed duplicate dark theme variables) ✅
+- [x] Toast hook dependency fix ✅
+
 **Deliverables:**
 
 - [x] Complete authentication flow (API + UI) ✅
@@ -134,6 +144,8 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Permission-based authorization ✅
 - [x] Admin login/logout working ✅
 - [x] User management UI complete ✅
+- [x] Security hardening completed ✅
+- [x] Code quality improvements ✅
 
 ---
 

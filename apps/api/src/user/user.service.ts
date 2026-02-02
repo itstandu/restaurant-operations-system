@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -38,6 +39,11 @@ export class UserService {
       throw new ConflictException(
         `User with email '${dto.email}' already exists in this tenant`,
       );
+    }
+
+    // Validate that all roleIds belong to the tenant
+    if (dto.roleIds?.length) {
+      await this.validateRolesBelongToTenant(dto.roleIds, dto.tenantId);
     }
 
     const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
@@ -164,6 +170,11 @@ export class UserService {
   async update(id: string, tenantId: string, dto: UpdateUserDto) {
     await this.findOne(id, tenantId);
 
+    // Validate that all roleIds belong to the tenant
+    if (dto.roleIds?.length) {
+      await this.validateRolesBelongToTenant(dto.roleIds, tenantId);
+    }
+
     const data: Record<string, unknown> = {};
 
     if (dto.password) {
@@ -212,5 +223,31 @@ export class UserService {
     const { passwordHash: _password, ...userWithoutPassword } = user;
     void _password;
     return userWithoutPassword;
+  }
+
+  /**
+   * Validate that all role IDs belong to the specified tenant.
+   * Prevents cross-tenant role assignment vulnerabilities.
+   */
+  private async validateRolesBelongToTenant(
+    roleIds: string[],
+    tenantId: string,
+  ): Promise<void> {
+    const roles = await this.prisma.role.findMany({
+      where: {
+        id: { in: roleIds },
+        tenantId,
+      },
+      select: { id: true },
+    });
+
+    const foundRoleIds = new Set(roles.map((r) => r.id));
+    const invalidRoleIds = roleIds.filter((id) => !foundRoleIds.has(id));
+
+    if (invalidRoleIds.length > 0) {
+      throw new BadRequestException(
+        `Invalid role IDs: ${invalidRoleIds.join(', ')}. Roles must belong to the current tenant.`,
+      );
+    }
   }
 }

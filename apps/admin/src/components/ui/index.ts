@@ -8,7 +8,6 @@ export {
   CardHeader,
   CardTitle,
 } from './card';
-export { DataTable, type DataTableColumn } from './data-table';
 export {
   Dialog,
   DialogClose,

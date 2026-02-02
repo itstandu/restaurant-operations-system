@@ -17,7 +17,7 @@ import {
   Label,
   Spinner,
 } from '@/components/ui';
-import { authApi } from '@/lib/auth-api';
+import { useAuth } from '@/providers/auth-provider';
 
 const loginSchema = z.object({
   email: z.string().email('Email không hợp lệ'),
@@ -28,6 +28,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const [error, setError] = React.useState<string | null>(null);
 
   const {
@@ -45,7 +46,7 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     setError(null);
     try {
-      await authApi.login(data);
+      await login(data);
       router.push('/');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Đăng nhập thất bại';
