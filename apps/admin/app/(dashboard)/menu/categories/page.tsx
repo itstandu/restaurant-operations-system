@@ -50,8 +50,19 @@ export default function CategoriesPage() {
     queryFn: categoriesApi.getAll,
   });
 
+  // Chỉ update localCategories khi categories thực sự thay đổi về mặt nội dung
+  // Sử dụng useRef để track previous categories IDs và displayOrder
+  const prevCategoriesRef = React.useRef<string>('');
+
   React.useEffect(() => {
-    setLocalCategories(categories);
+    const currentKey = categories
+      .map((c) => `${c.id}:${c.displayOrder}`)
+      .join(',');
+
+    if (prevCategoriesRef.current !== currentKey) {
+      prevCategoriesRef.current = currentKey;
+      setLocalCategories(categories);
+    }
   }, [categories]);
 
   const filteredCategories = React.useMemo(() => {
