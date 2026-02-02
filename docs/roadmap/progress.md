@@ -4,9 +4,9 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Tổng quan
 
-**Current Status**: 🟢 Phase 2 - Core Features (Completed)
-**Completion**: ~50%
-**Last Updated**: 2026-02-02
+**Current Status**: 🟢 Phase 3 - Kitchen & Workflow (Completed)
+**Completion**: ~75%
+**Last Updated**: 2026-02-03
 
 ---
 
@@ -135,35 +135,51 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Phase 3: Kitchen & Workflow (Sprint 5-6)
 
-**Status**: 🔴 Not Started
-**Progress**: 0%
+**Status**: 🟢 Completed
+**Progress**: 100%
 
-### API: Order Management ⚪
+### API: Order Management ✅
 
-- [ ] Order Core Module
-- [ ] Order State Machine Module
-- [ ] Order History Module
+- [x] Order Core Module ✅
+- [x] Order State Machine Module ✅
+- [x] Order History Module ✅
 
-### API: Kitchen Workflow ⚪
+### API: Kitchen Workflow ✅
 
-- [ ] Kitchen Display Module
-- [ ] Order Item Status Module
+- [x] Kitchen Display Module ✅
+- [x] Order Item Status Module ✅
 
-### Admin UI: Order Management ⚪
+### Admin UI: Order Management ✅
 
-- [ ] Order list page với DataTable
-- [ ] Order status filter tabs
-- [ ] Order detail page/modal
-- [ ] Order timeline component
-- [ ] Order actions (confirm, cancel)
+- [x] Order list page với DataTable ✅
+- [x] Order status filter tabs ✅
+- [x] Order detail page/modal ✅
+- [x] Order timeline component ✅
+- [x] Order actions (confirm, cancel, complete, mark paid) ✅
+- [x] Order statistics cards ✅
+- [x] Auto-refresh mechanism ✅
+- [x] Order date range filter ✅
+- [x] Order export (CSV) ✅
 
-### Admin UI: Kitchen Display ⚪
+### Admin UI: Kitchen Display ✅
 
-- [ ] Kitchen display page (full-screen)
-- [ ] Order card component
-- [ ] Order item status buttons
-- [ ] Auto-refresh mechanism
-- [ ] Audio notification
+- [x] Kitchen display page (full-screen optimized) ✅
+- [x] Order card component with 3-column Kanban layout ✅
+- [x] Order item status buttons (PENDING → PREPARING → READY → SERVED) ✅
+- [x] Auto-refresh mechanism (10 seconds) ✅
+- [x] Kitchen statistics display ✅
+- [x] Urgency highlighting for old orders ✅
+- [x] Audio notification for new orders ✅
+
+### Admin UI: Kitchen Monitor ✅
+
+- [x] Active orders overview widget ✅
+- [x] Average wait time calculation ✅
+- [x] Kitchen load indicator ✅
+- [x] Order status distribution (progress bars) ✅
+- [x] Urgency breakdown ✅
+- [x] Item statistics ✅
+- [x] Auto-refresh mechanism (10 seconds) ✅
 
 ---
 
@@ -238,17 +254,13 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Next Steps
 
-### Immediate (Phase 3 Ready)
+### Immediate (Phase 4 Ready)
 
-1. **Phase 3: Order Management**
-   - [ ] Order Core Module API
-   - [ ] Order State Machine Module API
-   - [ ] Order Management Admin UI
-
-2. **Phase 3: Kitchen Workflow**
-   - [ ] Kitchen Display Module API
-   - [ ] Order Item Status Module API
-   - [ ] Kitchen Display Admin UI
+1. **Phase 4: Payment & Testing**
+   - [ ] Payment Module API (Manual)
+   - [ ] Payment Admin UI
+   - [ ] Unit Tests, Integration Tests, E2E Tests
+   - [ ] Production Deployment
 
 ---
 
@@ -262,8 +274,8 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | IAM              | 100% ✅      | 100% ✅           |
 | Menu Management  | 100% ✅      | 100% ✅           |
 | Table & QR       | 100% ✅      | 100% ✅           |
-| Order Management | 0% ⚪        | 0% ⚪             |
-| Kitchen Workflow | 0% ⚪        | 0% ⚪             |
+| Order Management | 100% ✅      | 100% ✅           |
+| Kitchen Workflow | 100% ✅      | 100% ✅           |
 | Payment          | 0% ⚪        | 0% ⚪             |
 | Testing          | 0% ⚪        | 0% ⚪             |
 | Deployment       | 0% ⚪        | 0% ⚪             |
@@ -274,10 +286,10 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | ------- | ------------ | ----------------- | ------- |
 | Phase 1 | 100% ✅      | 100% ✅           | 100% ✅ |
 | Phase 2 | 100% ✅      | 100% ✅           | 100% ✅ |
-| Phase 3 | 0% ⚪        | 0% ⚪             | 0% ⚪   |
+| Phase 3 | 100% ✅      | 100% ✅           | 100% ✅ |
 | Phase 4 | 0% ⚪        | 0% ⚪             | 0% ⚪   |
 
-**MVP Overall**: ~50%
+**MVP Overall**: ~75%
 
 ---
 
@@ -298,9 +310,10 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | Menu Item Form  | ✅ Done        | Modal                  |
 | Table List      | ✅ Done        | `/tables`              |
 | QR Management   | ✅ Done        | `/tables/[id]/qr`      |
-| Order List      | ⚪ Not Started | `/orders`              |
-| Order Detail    | ⚪ Not Started | `/orders/[id]`         |
-| Kitchen Display | ⚪ Not Started | `/kitchen`             |
+| Order List      | ✅ Done        | `/orders`              |
+| Order Detail    | ✅ Done        | Modal                  |
+| Kitchen Display | ✅ Done        | `/kitchen`             |
+| Kitchen Monitor | ✅ Done        | `/kitchen/monitor`     |
 | Payment         | ⚪ Not Started | `/orders/[id]/payment` |
 
 ---
@@ -338,6 +351,14 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 10. ✅ feat(admin): add Table Management UI with grid view and create/edit modal
 11. ✅ feat(admin): add QR Code Management UI with generate, preview, download, and regenerate
 
+### Phase 3 (Completed)
+
+1. ✅ feat(api): add order management models and enums for orders and order items
+2. ✅ feat(api): implement Order and Kitchen API modules for Phase 3
+3. ✅ feat(admin): implement Order Management and Kitchen Display UI for Phase 3
+4. ✅ docs: update roadmap to reflect Phase 3 completion
+5. ✅ feat(admin): enhance Phase 3 with date filter, CSV export, audio notifications, and kitchen monitor
+
 ---
 
 ## Notes
@@ -362,3 +383,20 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - Components mới: Switch, Textarea, ConfirmDialog
 - QR Code sử dụng UUID generation trong service layer
 - Migration đã được fix để sync với schema
+
+### Phase 3 ✅
+
+- **Phase 3 hoàn thành 100%**
+- API Order Management: Order, OrderItem, OrderStatusHistory models với CRUD APIs
+- API Order State Machine: confirm, cancel, start-preparing, mark-ready, complete, mark-paid transitions
+- API Kitchen Display: Kitchen orders filtering, item status updates, auto order status transitions
+- Admin UI Order Management: Orders list với status tabs, filters, statistics cards
+- Admin UI Order Management: Date range filter và CSV export functionality
+- Admin UI Order Detail: Order detail dialog với items và status history
+- Admin UI Kitchen Display: 3-column Kanban board (Confirmed → Preparing → Ready)
+- Admin UI Kitchen Display: Audio notification system for new orders
+- Admin UI Kitchen Monitor: Real-time statistics dashboard với load indicators
+- Auto-refresh mechanism: 30s cho Orders, 10s cho Kitchen
+- Components mới: Badge, Popover, Calendar, DateRangePicker
+- Urgency highlighting: 15+ min = orange, 30+ min = red
+- Item status workflow: PENDING → PREPARING → READY → SERVED

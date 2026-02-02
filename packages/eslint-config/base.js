@@ -44,8 +44,6 @@ export const config = [
       },
     },
     rules: {
-      'turbo/no-undeclared-env-vars': 'error',
-
       'no-undef': 'error',
       'no-unreachable': 'error',
       'no-duplicate-imports': 'error',

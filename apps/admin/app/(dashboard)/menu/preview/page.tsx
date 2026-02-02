@@ -15,6 +15,7 @@ import {
 } from '@/components/ui';
 import { categoriesApi } from '@/lib/categories-api';
 import { menuItemsApi } from '@/lib/menu-items-api';
+import { formatPrice } from '@/lib/utils';
 
 export default function MenuPreviewPage() {
   const { data: categories = [], isLoading: categoriesLoading } = useQuery({
@@ -42,13 +43,6 @@ export default function MenuPreviewPage() {
     });
     return grouped;
   }, [categories, menuItems]);
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-    }).format(price);
-  };
 
   if (isLoading) {
     return (

@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+
+import { PrismaModule } from '../prisma';
+
+import { KitchenController } from './kitchen.controller';
+import { KitchenService } from './kitchen.service';
+
+@Module({
+  imports: [PrismaModule],
+  controllers: [KitchenController],
+  providers: [KitchenService],
+  exports: [KitchenService],
+})
+export class KitchenModule {}

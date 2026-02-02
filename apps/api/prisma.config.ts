@@ -4,8 +4,8 @@ import { config } from 'dotenv';
 import { resolve } from 'path';
 import { defineConfig } from 'prisma/config';
 
-// Load .env from root directory
-config({ path: resolve(__dirname, '../../.env') });
+// Load .env from app directory
+config({ path: resolve(__dirname, '.env') });
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

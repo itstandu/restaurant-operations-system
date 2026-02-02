@@ -1,20 +1,42 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
-import { config } from 'dotenv';
-import { resolve } from 'path';
 
 import { AppModule } from './app.module';
-
-// Load .env from root directory
-config({ path: resolve(__dirname, '../../../.env') });
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Enable CORS with credentials for cookie support
+  const corsOrigins = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
+    : [process.env.ADMIN_URL || 'http://localhost:3333'];
+
+  const isDevelopment = process.env.NODE_ENV !== 'production';
+
   app.enableCors({
-    origin: process.env.ADMIN_URL || 'http://localhost:3333',
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+
+      // Auto allow localhost in development
+      if (
+        isDevelopment &&
+        (origin.startsWith('http://localhost:') ||
+          origin.startsWith('http://127.0.0.1:'))
+      ) {
+        callback(null, true);
+        return;
+      }
+
+      if (corsOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
   });
 
@@ -28,7 +50,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  const port = process.env.API_PORT || 8080;
+  const port = process.env.PORT || 8080;
   await app.listen(port);
 }
 

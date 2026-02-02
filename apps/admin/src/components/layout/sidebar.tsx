@@ -2,6 +2,7 @@
 
 import {
   ChefHat,
+  ClipboardList,
   Home,
   LogOut,
   Menu as MenuIcon,
@@ -20,6 +21,8 @@ import { useAuth } from '@/providers/auth-provider';
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: Home },
+  { name: 'Đơn hàng', href: '/orders', icon: ClipboardList },
+  { name: 'Bếp', href: '/kitchen', icon: ChefHat },
   { name: 'Người dùng', href: '/users', icon: Users },
   { name: 'Vai trò', href: '/roles', icon: Shield },
   {

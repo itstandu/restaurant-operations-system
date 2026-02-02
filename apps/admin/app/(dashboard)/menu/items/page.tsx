@@ -28,6 +28,7 @@ import {
 } from '@/components/ui';
 import { categoriesApi } from '@/lib/categories-api';
 import { type MenuItem, menuItemsApi } from '@/lib/menu-items-api';
+import { formatPrice } from '@/lib/utils';
 
 import { ConfirmDialog } from './confirm-dialog';
 import { MenuItemFormDialog } from './menu-item-form-dialog';
@@ -185,13 +186,6 @@ export default function MenuItemsPage() {
     if (itemToDelete) {
       deleteMutation.mutate(itemToDelete.id);
     }
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-    }).format(price);
   };
 
   if (isLoading) {
