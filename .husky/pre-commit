@@ -1,11 +1,10 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-# Format code tự động với lint-staged
+# Format và fix lint cho các file staged trước khi commit
+# lint-staged sẽ tự động stage lại các file đã được format/fix
 pnpm exec lint-staged
 
-# Chạy lint để đảm bảo không có lỗi
-pnpm run lint
-
-# Chạy type-check để đảm bảo không có lỗi type
-pnpm run type-check
+# Chạy lint và type-check để đảm bảo không có lỗi
+# (chỉ chạy nếu lint-staged thành công)
+pnpm run lint && pnpm run type-check

@@ -33,8 +33,8 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Phase 1: Foundation (Sprint 1-2)
 
-**Duration**: 4 tuần  
-**Goal**: Setup infrastructure, core platform và Admin authentication UI  
+**Duration**: 4 tuần
+**Goal**: Setup infrastructure, core platform và Admin authentication UI
 **Status**: 🟢 Completed (100%)
 
 ### Sprint 1: Infrastructure & IAM APIs
@@ -151,7 +151,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Phase 2: Core Features (Sprint 3-4)
 
-**Duration**: 4 tuần  
+**Duration**: 4 tuần
 **Goal**: Menu management, Table & QR APIs và Admin UI tương ứng
 
 ### Sprint 3: Menu Management
@@ -236,7 +236,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Phase 3: Kitchen & Workflow (Sprint 5-6)
 
-**Duration**: 4 tuần  
+**Duration**: 4 tuần
 **Goal**: Order management, kitchen workflow APIs và Admin UI tương ứng
 
 ### Sprint 5: Order Management
@@ -324,7 +324,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Phase 4: MVP Completion (Sprint 7-8)
 
-**Duration**: 4 tuần  
+**Duration**: 4 tuần
 **Goal**: Payment (manual), Testing, Deployment và Admin Payment UI
 
 ### Sprint 7: Payment & Order Completion
@@ -412,7 +412,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Phase 5: Production Ready (Sprint 9-10)
 
-**Duration**: 4 tuần  
+**Duration**: 4 tuần
 **Goal**: Real-time updates, Security, Performance cho cả API và Admin UI
 
 ### Sprint 9: Real-time Updates
@@ -504,7 +504,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Phase 6: Advanced Features (Sprint 11-12)
 
-**Duration**: 4 tuần  
+**Duration**: 4 tuần
 **Goal**: Custom roles, Reporting, Promotions APIs và Admin Dashboards
 
 ### Sprint 11: Custom Roles & Reporting
@@ -598,7 +598,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Phase 7: Scale & Optimize (Sprint 13-14)
 
-**Duration**: 4 tuần  
+**Duration**: 4 tuần
 **Goal**: Infrastructure, Monitoring, Analytics và Admin Polish
 
 ### Sprint 13: Infrastructure Improvements
