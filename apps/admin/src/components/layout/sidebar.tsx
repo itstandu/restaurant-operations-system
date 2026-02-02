@@ -4,10 +4,12 @@ import {
   ChefHat,
   Home,
   LogOut,
-  Menu,
+  Menu as MenuIcon,
   Settings,
   Shield,
   Users,
+  UtensilsCrossed,
+  Table,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -20,6 +22,16 @@ const navigation = [
   { name: 'Dashboard', href: '/', icon: Home },
   { name: 'Người dùng', href: '/users', icon: Users },
   { name: 'Vai trò', href: '/roles', icon: Shield },
+  {
+    name: 'Menu',
+    href: '/menu/categories',
+    icon: UtensilsCrossed,
+    children: [
+      { name: 'Danh mục', href: '/menu/categories' },
+      { name: 'Món ăn', href: '/menu/items' },
+    ],
+  },
+  { name: 'Bàn', href: '/tables', icon: Table },
   { name: 'Cài đặt', href: '/settings', icon: Settings },
 ];
 
@@ -59,7 +71,7 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
             onClick={onToggle}
             className={cn(collapsed && 'mx-auto')}
           >
-            <Menu className="h-5 w-5" />
+            <MenuIcon className="h-5 w-5" />
           </Button>
         )}
       </div>
