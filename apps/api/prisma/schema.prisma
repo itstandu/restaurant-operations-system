@@ -24,8 +24,12 @@ model Tenant {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  users User[]
-  roles Role[]
+  users      User[]
+  roles      Role[]
+  categories Category[]
+  menuItems  MenuItem[]
+  tables     Table[]
+  qrcodes    QRCode[]
 
   @@map("tenants")
 }
@@ -102,4 +106,84 @@ model RolePermission {
 
   @@id([roleId, permissionId])
   @@map("role_permissions")
+}
+
+// ============================================
+// Menu Management
+// ============================================
+
+model Category {
+  id           String    @id @default(uuid())
+  tenantId     String
+  name         String
+  displayOrder Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id])
+  menuItems MenuItem[]
+
+  @@index([tenantId, displayOrder])
+  @@index([tenantId, deletedAt])
+  @@map("categories")
+}
+
+model MenuItem {
+  id          String    @id @default(uuid())
+  tenantId    String
+  categoryId  String
+  name        String
+  description String?
+  price       Decimal   @db.Decimal(10, 2)
+  imageUrl    String?
+  isAvailable Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@index([tenantId, categoryId, deletedAt])
+  @@index([tenantId, isAvailable, deletedAt])
+  @@map("menu_items")
+}
+
+// ============================================
+// Table & QR Management
+// ============================================
+
+model Table {
+  id        String    @id @default(uuid())
+  tenantId  String
+  number    String
+  capacity  Int
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id])
+  qrCode QRCode?
+
+  @@unique([tenantId, number])
+  @@index([tenantId, isActive, deletedAt])
+  @@map("tables")
+}
+
+model QRCode {
+  id        String    @id @default(uuid())
+  tenantId  String
+  tableId   String    @unique
+  code      String    @unique @default(uuid())
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  table  Table  @relation(fields: [tableId], references: [id], onDelete: Cascade)
+
+  @@index([code])
+  @@map("qr_codes")
 }
