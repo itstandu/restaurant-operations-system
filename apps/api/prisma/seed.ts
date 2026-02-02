@@ -250,6 +250,185 @@ async function main() {
     logger.log(`Created admin user: ${adminUser.email}`);
   }
 
+  // Create demo categories
+  logger.log('Creating demo categories...');
+  const categories = [
+    { name: 'Đồ uống', displayOrder: 0, isActive: true },
+    { name: 'Món khai vị', displayOrder: 1, isActive: true },
+    { name: 'Món chính', displayOrder: 2, isActive: true },
+    { name: 'Món tráng miệng', displayOrder: 3, isActive: true },
+  ];
+
+  const createdCategories = [];
+  for (const catData of categories) {
+    // Check if category already exists
+    let category = await prisma.category.findFirst({
+      where: {
+        tenantId: tenant.id,
+        name: catData.name,
+        deletedAt: null,
+      },
+    });
+
+    if (!category) {
+      category = await prisma.category.create({
+        data: {
+          tenantId: tenant.id,
+          ...catData,
+        },
+      });
+      logger.log(`Created category: ${category.name}`);
+    } else {
+      logger.log(`Category already exists: ${category.name}`);
+    }
+    createdCategories.push(category);
+  }
+
+  // Create demo menu items
+  logger.log('Creating demo menu items...');
+  const menuItems = [
+    {
+      name: 'Cà phê đen',
+      description: 'Cà phê đen đậm đà',
+      price: 25000,
+      categoryName: 'Đồ uống',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Cà phê sữa',
+      description: 'Cà phê sữa đá',
+      price: 30000,
+      categoryName: 'Đồ uống',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Nước cam ép',
+      description: 'Nước cam tươi ép',
+      price: 40000,
+      categoryName: 'Đồ uống',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Gỏi cuốn',
+      description: 'Gỏi cuốn tôm thịt',
+      price: 60000,
+      categoryName: 'Món khai vị',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Chả giò',
+      description: 'Chả giò chiên giòn',
+      price: 70000,
+      categoryName: 'Món khai vị',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Phở bò',
+      description: 'Phở bò truyền thống',
+      price: 80000,
+      categoryName: 'Món chính',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Bún chả',
+      description: 'Bún chả Hà Nội',
+      price: 75000,
+      categoryName: 'Món chính',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Cơm gà',
+      description: 'Cơm gà nướng',
+      price: 90000,
+      categoryName: 'Món chính',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Chè đậu xanh',
+      description: 'Chè đậu xanh mát lạnh',
+      price: 35000,
+      categoryName: 'Món tráng miệng',
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      name: 'Kem dừa',
+      description: 'Kem dừa tươi',
+      price: 40000,
+      categoryName: 'Món tráng miệng',
+      imageUrl: null,
+      isAvailable: true,
+    },
+  ];
+
+  for (const itemData of menuItems) {
+    const category = createdCategories.find(
+      (c) => c.name === itemData.categoryName,
+    );
+    if (category) {
+      const { categoryName, ...itemCreateData } = itemData;
+      // Check if menu item already exists
+      const existing = await prisma.menuItem.findFirst({
+        where: {
+          tenantId: tenant.id,
+          name: itemCreateData.name,
+          deletedAt: null,
+        },
+      });
+
+      if (!existing) {
+        await prisma.menuItem.create({
+          data: {
+            tenantId: tenant.id,
+            categoryId: category.id,
+            ...itemCreateData,
+          },
+        });
+        logger.log(`Created menu item: ${itemCreateData.name}`);
+      } else {
+        logger.log(`Menu item already exists: ${itemCreateData.name}`);
+      }
+    }
+  }
+
+  // Create demo tables
+  logger.log('Creating demo tables...');
+  const tables = [
+    { number: '1', capacity: 4 },
+    { number: '2', capacity: 4 },
+    { number: '3', capacity: 2 },
+    { number: '4', capacity: 6 },
+    { number: '5', capacity: 4 },
+    { number: '6', capacity: 8 },
+    { number: '7', capacity: 2 },
+    { number: '8', capacity: 4 },
+  ];
+
+  for (const tableData of tables) {
+    const table = await prisma.table.upsert({
+      where: {
+        tenantId_number: {
+          tenantId: tenant.id,
+          number: tableData.number,
+        },
+      },
+      update: {},
+      create: {
+        tenantId: tenant.id,
+        ...tableData,
+      },
+    });
+    logger.log(`Created table: ${table.number} (capacity: ${table.capacity})`);
+  }
+
   logger.log('Seed completed!');
 }
 
