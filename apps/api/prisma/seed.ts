@@ -6,8 +6,7 @@ import { resolve } from 'path';
 
 import { PrismaClient } from '../src/generated/prisma/client';
 
-// Load .env from root directory (3 levels up from prisma/seed.ts)
-config({ path: resolve(__dirname, '../../../.env') });
+config({ path: resolve(__dirname, '../.env') });
 
 const databaseUrl = process.env['DATABASE_URL'];
 if (!databaseUrl) {
@@ -259,6 +258,42 @@ async function main() {
     logger.log(`Created admin user: ${adminUser.email}`);
   }
 
+  // Create a demo kitchen user
+  logger.log('Creating demo kitchen user...');
+  const kitchenRole = await prisma.role.findFirst({
+    where: { tenantId: tenant.id, name: 'Kitchen Staff' },
+  });
+
+  if (kitchenRole) {
+    const passwordHash = await bcrypt.hash('kitchen123', 10);
+    const kitchenUser = await prisma.user.upsert({
+      where: {
+        tenantId_email: { tenantId: tenant.id, email: 'kitchen@demo.com' },
+      },
+      update: {},
+      create: {
+        tenantId: tenant.id,
+        email: 'kitchen@demo.com',
+        passwordHash,
+        firstName: 'Kitchen',
+        lastName: 'Staff',
+      },
+    });
+
+    await prisma.userRole.upsert({
+      where: {
+        userId_roleId: { userId: kitchenUser.id, roleId: kitchenRole.id },
+      },
+      update: {},
+      create: {
+        userId: kitchenUser.id,
+        roleId: kitchenRole.id,
+      },
+    });
+
+    logger.log(`Created kitchen user: ${kitchenUser.email}`);
+  }
+
   // Create demo categories
   logger.log('Creating demo categories...');
   const categories = [
@@ -383,7 +418,13 @@ async function main() {
       (c) => c.name === itemData.categoryName,
     );
     if (category) {
-      const { categoryName, ...itemCreateData } = itemData;
+      const itemCreateData = {
+        name: itemData.name,
+        description: itemData.description,
+        price: itemData.price,
+        imageUrl: itemData.imageUrl,
+        isAvailable: itemData.isAvailable,
+      };
       // Check if menu item already exists
       const existing = await prisma.menuItem.findFirst({
         where: {
@@ -486,9 +527,9 @@ async function main() {
     ];
 
     for (let i = 0; i < orderConfigs.length; i++) {
-      const config = orderConfigs[i];
-      const table = allTables[config.tableIndex % allTables.length];
-      const orderItems = config.items.map(
+      const orderConfig = orderConfigs[i];
+      const table = allTables[orderConfig.tableIndex % allTables.length];
+      const orderItems = orderConfig.items.map(
         (idx) => allMenuItems[idx % allMenuItems.length],
       );
 
@@ -507,11 +548,11 @@ async function main() {
           menuItemName: item.name,
           menuItemImage: item.imageUrl,
           status:
-            config.status === 'PENDING'
+            orderConfig.status === 'PENDING'
               ? ('PENDING' as const)
-              : config.status === 'CONFIRMED'
+              : orderConfig.status === 'CONFIRMED'
                 ? ('PENDING' as const)
-                : config.status === 'PREPARING'
+                : orderConfig.status === 'PREPARING'
                   ? ('PREPARING' as const)
                   : ('READY' as const),
         };
@@ -524,12 +565,12 @@ async function main() {
           tenantId: tenant.id,
           tableId: table?.id,
           orderNumber,
-          customerName: config.customerName,
-          status: config.status,
+          customerName: orderConfig.customerName,
+          status: orderConfig.status,
           subtotal,
           tax: 0,
           total: subtotal,
-          confirmedAt: config.status !== 'PENDING' ? new Date() : null,
+          confirmedAt: orderConfig.status !== 'PENDING' ? new Date() : null,
           items: {
             create: itemsData,
           },
@@ -546,7 +587,7 @@ async function main() {
         },
       });
 
-      if (config.status !== 'PENDING') {
+      if (orderConfig.status !== 'PENDING') {
         await prisma.orderStatusHistory.create({
           data: {
             orderId: order.id,
@@ -557,7 +598,10 @@ async function main() {
         });
       }
 
-      if (config.status === 'PREPARING' || config.status === 'READY') {
+      if (
+        orderConfig.status === 'PREPARING' ||
+        orderConfig.status === 'READY'
+      ) {
         await prisma.orderStatusHistory.create({
           data: {
             orderId: order.id,
@@ -568,7 +612,7 @@ async function main() {
         });
       }
 
-      if (config.status === 'READY') {
+      if (orderConfig.status === 'READY') {
         await prisma.orderStatusHistory.create({
           data: {
             orderId: order.id,
@@ -579,10 +623,177 @@ async function main() {
         });
       }
 
-      logger.log(`Created order: ${orderNumber} (${config.status})`);
+      logger.log(`Created order: ${orderNumber} (${orderConfig.status})`);
     }
   } else if (existingOrders > 0) {
     logger.log(`Orders already exist (${existingOrders}), skipping...`);
+  }
+
+  // Phase 3 - Kitchen workflow demo (KDS-like) based on order item statuses
+  const existingKitchenOrders = await prisma.order.count({
+    where: { tenantId: tenant.id, orderNumber: { startsWith: 'KDS-DEMO-' } },
+  });
+
+  if (
+    existingKitchenOrders === 0 &&
+    allMenuItems.length > 0 &&
+    allTables.length > 0
+  ) {
+    logger.log('Creating Phase 3 kitchen workflow demo orders...');
+
+    const now = Date.now();
+    const minutesAgo = (m: number) => new Date(now - m * 60 * 1000);
+
+    const kitchenOrderConfigs = [
+      {
+        orderNumber: 'KDS-DEMO-0001',
+        tableIndex: 0,
+        customerName: 'KDS Demo 1',
+        status: 'PREPARING' as const,
+        items: [
+          { menuIndex: 5, status: 'PENDING' as const }, // Phở bò
+          { menuIndex: 6, status: 'PREPARING' as const }, // Bún chả
+          { menuIndex: 4, status: 'READY' as const }, // Chả giò
+        ],
+      },
+      {
+        orderNumber: 'KDS-DEMO-0002',
+        tableIndex: 1,
+        customerName: 'KDS Demo 2',
+        status: 'READY' as const,
+        items: [
+          { menuIndex: 7, status: 'READY' as const }, // Cơm gà
+          { menuIndex: 3, status: 'READY' as const }, // Gỏi cuốn
+        ],
+      },
+      {
+        orderNumber: 'KDS-DEMO-0003',
+        tableIndex: 2,
+        customerName: 'KDS Demo 3',
+        status: 'COMPLETED' as const,
+        items: [
+          { menuIndex: 2, status: 'SERVED' as const }, // Nước cam
+          { menuIndex: 0, status: 'SERVED' as const }, // Cà phê đen
+        ],
+      },
+    ];
+
+    for (const kitchenOrderConfig of kitchenOrderConfigs) {
+      const existing = await prisma.order.findFirst({
+        where: {
+          tenantId: tenant.id,
+          orderNumber: kitchenOrderConfig.orderNumber,
+        },
+      });
+      if (existing) continue;
+
+      const table =
+        allTables[kitchenOrderConfig.tableIndex % allTables.length] ?? null;
+
+      let subtotal = 0;
+      const itemsData = kitchenOrderConfig.items.map((it, idx) => {
+        const menuItem = allMenuItems[it.menuIndex % allMenuItems.length];
+        const quantity = (idx % 2) + 1;
+        const unitPrice = Number(menuItem.price);
+        const totalPrice = unitPrice * quantity;
+        subtotal += totalPrice;
+
+        return {
+          menuItemId: menuItem.id,
+          quantity,
+          unitPrice,
+          totalPrice,
+          menuItemName: menuItem.name,
+          menuItemImage: menuItem.imageUrl,
+          status: it.status,
+          preparedAt: it.status === 'PREPARING' ? minutesAgo(10) : null,
+          readyAt: it.status === 'READY' ? minutesAgo(5) : null,
+          servedAt: it.status === 'SERVED' ? minutesAgo(2) : null,
+        };
+      });
+
+      const order = await prisma.order.create({
+        data: {
+          tenantId: tenant.id,
+          tableId: table?.id,
+          orderNumber: kitchenOrderConfig.orderNumber,
+          customerName: kitchenOrderConfig.customerName,
+          status: kitchenOrderConfig.status,
+          subtotal,
+          tax: 0,
+          total: subtotal,
+          confirmedAt: minutesAgo(15),
+          completedAt:
+            kitchenOrderConfig.status === 'COMPLETED' ? minutesAgo(1) : null,
+          items: { create: itemsData },
+        },
+      });
+
+      await prisma.orderStatusHistory.create({
+        data: {
+          orderId: order.id,
+          fromStatus: null,
+          toStatus: 'PENDING',
+          note: 'Order created (seed)',
+        },
+      });
+      await prisma.orderStatusHistory.create({
+        data: {
+          orderId: order.id,
+          fromStatus: 'PENDING',
+          toStatus: 'CONFIRMED',
+          note: 'Order confirmed (seed)',
+        },
+      });
+
+      if (
+        kitchenOrderConfig.status === 'PREPARING' ||
+        kitchenOrderConfig.status === 'READY' ||
+        kitchenOrderConfig.status === 'COMPLETED'
+      ) {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: 'CONFIRMED',
+            toStatus: 'PREPARING',
+            note: 'Order preparing (seed)',
+          },
+        });
+      }
+
+      if (
+        kitchenOrderConfig.status === 'READY' ||
+        kitchenOrderConfig.status === 'COMPLETED'
+      ) {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: 'PREPARING',
+            toStatus: 'READY',
+            note: 'Order ready (seed)',
+          },
+        });
+      }
+
+      if (kitchenOrderConfig.status === 'COMPLETED') {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: 'READY',
+            toStatus: 'COMPLETED',
+            note: 'Order completed (seed)',
+          },
+        });
+      }
+
+      logger.log(
+        `Created kitchen workflow order: ${order.orderNumber} (${kitchenOrderConfig.status})`,
+      );
+    }
+  } else if (existingKitchenOrders > 0) {
+    logger.log(
+      `Kitchen workflow demo orders already exist (${existingKitchenOrders}), skipping...`,
+    );
   }
 
   logger.log('Seed completed!');
