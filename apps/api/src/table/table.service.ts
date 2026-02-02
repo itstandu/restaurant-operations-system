@@ -9,6 +9,10 @@ import { PrismaService } from '../prisma';
 
 import { CreateTableDto, UpdateTableDto } from './dto';
 
+const TABLE_INCLUDE = {
+  qrCode: true,
+};
+
 @Injectable()
 export class TableService {
   constructor(private readonly prisma: PrismaService) {}
@@ -47,9 +51,7 @@ export class TableService {
         tenantId,
         deletedAt: null,
       },
-      include: {
-        qrCode: true,
-      },
+      include: TABLE_INCLUDE,
       orderBy: [{ number: 'asc' }, { createdAt: 'asc' }],
     });
   }
@@ -61,9 +63,7 @@ export class TableService {
         tenantId,
         deletedAt: null,
       },
-      include: {
-        qrCode: true,
-      },
+      include: TABLE_INCLUDE,
     });
 
     if (!table) {
@@ -76,7 +76,6 @@ export class TableService {
   async update(id: string, tenantId: string, dto: UpdateTableDto) {
     await this.findOne(id, tenantId);
 
-    // Check for number conflict if number is being updated
     if (dto.number) {
       const existing = await this.prisma.table.findFirst({
         where: {
@@ -97,16 +96,13 @@ export class TableService {
     return this.prisma.table.update({
       where: { id },
       data: dto,
-      include: {
-        qrCode: true,
-      },
+      include: TABLE_INCLUDE,
     });
   }
 
   async remove(id: string, tenantId: string) {
     await this.findOne(id, tenantId);
 
-    // Soft delete
     return this.prisma.table.update({
       where: { id },
       data: { deletedAt: new Date() },

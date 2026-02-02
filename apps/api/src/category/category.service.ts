@@ -74,7 +74,6 @@ export class CategoryService {
   async update(id: string, tenantId: string, dto: UpdateCategoryDto) {
     await this.findOne(id, tenantId);
 
-    // Check for name conflict if name is being updated
     if (dto.name) {
       const existing = await this.prisma.category.findFirst({
         where: {
@@ -101,7 +100,6 @@ export class CategoryService {
   async remove(id: string, tenantId: string) {
     await this.findOne(id, tenantId);
 
-    // Check if category has menu items
     const menuItemCount = await this.prisma.menuItem.count({
       where: {
         categoryId: id,
@@ -115,7 +113,6 @@ export class CategoryService {
       );
     }
 
-    // Soft delete
     return this.prisma.category.update({
       where: { id },
       data: { deletedAt: new Date() },
@@ -123,7 +120,6 @@ export class CategoryService {
   }
 
   async reorder(tenantId: string, dto: ReorderCategoriesDto) {
-    // Verify all categories belong to tenant
     const categoryIds = dto.categories.map((c) => c.id);
     const categories = await this.prisma.category.findMany({
       where: {
@@ -143,7 +139,6 @@ export class CategoryService {
       );
     }
 
-    // Update display orders in a transaction
     await this.prisma.$transaction(
       dto.categories.map((item) =>
         this.prisma.category.update({

@@ -13,6 +13,10 @@ import {
   UpdateMenuItemDto,
 } from './dto';
 
+const MENU_ITEM_INCLUDE = {
+  category: true,
+};
+
 @Injectable()
 export class MenuItemService {
   constructor(private readonly prisma: PrismaService) {}
@@ -22,7 +26,6 @@ export class MenuItemService {
       throw new BadRequestException('Tenant ID is required');
     }
 
-    // Verify category exists and belongs to tenant
     const category = await this.prisma.category.findFirst({
       where: {
         id: dto.categoryId,
@@ -46,9 +49,7 @@ export class MenuItemService {
         categoryId: dto.categoryId,
         tenantId: dto.tenantId,
       },
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
   }
 
@@ -81,9 +82,7 @@ export class MenuItemService {
     const [menuItems, total] = await Promise.all([
       this.prisma.menuItem.findMany({
         where: whereClause,
-        include: {
-          category: true,
-        },
+        include: MENU_ITEM_INCLUDE,
         orderBy: [{ category: { displayOrder: 'asc' } }, { createdAt: 'desc' }],
         skip,
         take: limit,
@@ -109,9 +108,7 @@ export class MenuItemService {
         tenantId,
         deletedAt: null,
       },
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
 
     if (!menuItem) {
@@ -124,7 +121,6 @@ export class MenuItemService {
   async update(id: string, tenantId: string, dto: UpdateMenuItemDto) {
     await this.findOne(id, tenantId);
 
-    // Verify category exists if being updated
     if (dto.categoryId) {
       const category = await this.prisma.category.findFirst({
         where: {
@@ -144,16 +140,13 @@ export class MenuItemService {
     return this.prisma.menuItem.update({
       where: { id },
       data: dto,
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
   }
 
   async remove(id: string, tenantId: string) {
     await this.findOne(id, tenantId);
 
-    // Soft delete
     return this.prisma.menuItem.update({
       where: { id },
       data: { deletedAt: new Date() },
@@ -168,9 +161,7 @@ export class MenuItemService {
       data: {
         isAvailable: !menuItem.isAvailable,
       },
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
   }
 }

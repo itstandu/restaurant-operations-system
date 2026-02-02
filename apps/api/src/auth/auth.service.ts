@@ -15,7 +15,6 @@ export class AuthService {
   ) {}
 
   async login(dto: LoginDto) {
-    // Find user by email (user belongs to only one tenant)
     const user = await this.userService.findByEmailGlobal(dto.email);
 
     if (!user) {

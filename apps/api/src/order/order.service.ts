@@ -20,25 +20,29 @@ import {
   UpdateOrderItemDto,
 } from './dto';
 
+const DEFAULT_ORDER_INCLUDE = {
+  items: {
+    include: {
+      menuItem: true,
+    },
+  },
+  table: true,
+};
+
 @Injectable()
 export class OrderService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /**
-   * Generate next order number for a tenant (must be called inside transaction)
-   */
   private async generateOrderNumber(
     tenantId: string,
     tx: Prisma.TransactionClient,
   ): Promise<string> {
     const today = new Date();
-    // Use UTC for both date string and range queries to ensure consistency
     const year = today.getUTCFullYear();
     const month = String(today.getUTCMonth() + 1).padStart(2, '0');
     const day = String(today.getUTCDate()).padStart(2, '0');
     const dateStr = `${year}${month}${day}`;
 
-    // Create start and end of day boundaries in UTC
     const startOfDay = new Date(
       Date.UTC(year, today.getUTCMonth(), today.getUTCDate(), 0, 0, 0, 0),
     );
@@ -60,9 +64,6 @@ export class OrderService {
     return `ORD-${dateStr}-${sequence}`;
   }
 
-  /**
-   * Calculate order totals
-   */
   private calculateTotals(
     items: Array<{ quantity: number; unitPrice: Prisma.Decimal | number }>,
     taxRate: number = 0,
@@ -85,37 +86,43 @@ export class OrderService {
     };
   }
 
-  /**
-   * Create a new order
-   */
-  async create(dto: CreateOrderDto) {
-    if (!dto.tenantId) {
-      throw new BadRequestException('Tenant ID is required');
+  private async validateTable(tableId: string, tenantId: string) {
+    const table = await this.prisma.table.findFirst({
+      where: {
+        id: tableId,
+        tenantId,
+        deletedAt: null,
+        isActive: true,
+      },
+    });
+
+    if (!table) {
+      throw new NotFoundException(`Table with id '${tableId}' not found`);
     }
+  }
 
-    // Verify table exists if provided
-    if (dto.tableId) {
-      const table = await this.prisma.table.findFirst({
-        where: {
-          id: dto.tableId,
-          tenantId: dto.tenantId,
-          deletedAt: null,
-          isActive: true,
-        },
-      });
-
-      if (!table) {
-        throw new NotFoundException(`Table with id '${dto.tableId}' not found`);
+  private async validateAndGetMenuItems(
+    itemDtos: CreateOrderDto['items'],
+    tenantId: string,
+  ): Promise<
+    Map<
+      string,
+      {
+        id: string;
+        name: string;
+        price: Prisma.Decimal;
+        imageUrl: string | null;
+        isAvailable: boolean;
       }
-    }
+    >
+  > {
+    const menuItemIds = itemDtos.map((item) => item.menuItemId);
+    const uniqueMenuItemIds = [...new Set(menuItemIds)];
 
-    // Fetch all menu items and validate
-    const menuItemIds = dto.items.map((item) => item.menuItemId);
-    const uniqueMenuItemIds = Array.from(new Set(menuItemIds));
     const menuItems = await this.prisma.menuItem.findMany({
       where: {
         id: { in: uniqueMenuItemIds },
-        tenantId: dto.tenantId,
+        tenantId,
         deletedAt: null,
       },
     });
@@ -130,7 +137,6 @@ export class OrderService {
       );
     }
 
-    // Check if all items are available
     const unavailableItems = menuItems.filter((m) => !m.isAvailable);
     if (unavailableItems.length > 0) {
       throw new BadRequestException(
@@ -138,11 +144,23 @@ export class OrderService {
       );
     }
 
-    // Create a map of menu items for easy lookup
-    const menuItemMap = new Map(menuItems.map((m) => [m.id, m]));
+    return new Map(menuItems.map((m) => [m.id, m]));
+  }
 
-    // Prepare order items with prices
-    const orderItemsData = dto.items.map((item) => {
+  private buildOrderItemsData(
+    itemDtos: CreateOrderDto['items'],
+    menuItemMap: Map<
+      string,
+      {
+        id: string;
+        name: string;
+        price: Prisma.Decimal;
+        imageUrl: string | null;
+        isAvailable: boolean;
+      }
+    >,
+  ) {
+    return itemDtos.map((item) => {
       const menuItem = menuItemMap.get(item.menuItemId);
       if (!menuItem) {
         throw new Error(`Menu item not found: ${item.menuItemId}`);
@@ -161,21 +179,30 @@ export class OrderService {
         status: OrderItemStatus.PENDING,
       };
     });
+  }
 
-    // Calculate totals
+  async create(dto: CreateOrderDto) {
+    if (!dto.tenantId) {
+      throw new BadRequestException('Tenant ID is required');
+    }
+
+    if (dto.tableId) {
+      await this.validateTable(dto.tableId, dto.tenantId);
+    }
+
+    const menuItemMap = await this.validateAndGetMenuItems(
+      dto.items,
+      dto.tenantId,
+    );
+    const orderItemsData = this.buildOrderItemsData(dto.items, menuItemMap);
     const totals = this.calculateTotals(orderItemsData);
 
-    const order = await this.prisma.$transaction(async (tx) => {
-      const tenantId = dto.tenantId;
-      if (!tenantId) {
-        throw new Error('Tenant ID is required');
-      }
-
-      const orderNumber = await this.generateOrderNumber(tenantId, tx);
+    return this.prisma.$transaction(async (tx) => {
+      const orderNumber = await this.generateOrderNumber(dto.tenantId, tx);
 
       const newOrder = await tx.order.create({
         data: {
-          tenantId,
+          tenantId: dto.tenantId,
           tableId: dto.tableId,
           orderNumber,
           customerName: dto.customerName,
@@ -188,17 +215,9 @@ export class OrderService {
             create: orderItemsData,
           },
         },
-        include: {
-          items: {
-            include: {
-              menuItem: true,
-            },
-          },
-          table: true,
-        },
+        include: DEFAULT_ORDER_INCLUDE,
       });
 
-      // Create initial status history
       await tx.orderStatusHistory.create({
         data: {
           orderId: newOrder.id,
@@ -210,13 +229,8 @@ export class OrderService {
 
       return newOrder;
     });
-
-    return order;
   }
 
-  /**
-   * Find all orders with pagination and filtering
-   */
   async findAll(
     tenantId: string,
     query?: OrderPaginationQueryDto,
@@ -253,12 +267,7 @@ export class OrderService {
       this.prisma.order.findMany({
         where: whereClause,
         include: {
-          items: {
-            include: {
-              menuItem: true,
-            },
-          },
-          table: true,
+          ...DEFAULT_ORDER_INCLUDE,
           _count: {
             select: { items: true },
           },
@@ -281,9 +290,6 @@ export class OrderService {
     };
   }
 
-  /**
-   * Find one order by ID
-   */
   async findOne(id: string, tenantId: string) {
     const order = await this.prisma.order.findFirst({
       where: {
@@ -291,13 +297,7 @@ export class OrderService {
         tenantId,
       },
       include: {
-        items: {
-          include: {
-            menuItem: true,
-          },
-          orderBy: { createdAt: 'asc' },
-        },
-        table: true,
+        ...DEFAULT_ORDER_INCLUDE,
         statusHistory: {
           orderBy: { createdAt: 'desc' },
         },
@@ -311,9 +311,6 @@ export class OrderService {
     return order;
   }
 
-  /**
-   * Update order (only when PENDING)
-   */
   async update(id: string, tenantId: string, dto: UpdateOrderDto) {
     const order = await this.findOne(id, tenantId);
 
@@ -323,39 +320,27 @@ export class OrderService {
       );
     }
 
-    // Verify table exists if being updated
     if (dto.tableId) {
-      const table = await this.prisma.table.findFirst({
-        where: {
-          id: dto.tableId,
-          tenantId,
-          deletedAt: null,
-          isActive: true,
-        },
-      });
-
-      if (!table) {
-        throw new NotFoundException(`Table with id '${dto.tableId}' not found`);
-      }
+      await this.validateTable(dto.tableId, tenantId);
     }
 
     return this.prisma.order.update({
       where: { id },
       data: dto,
-      include: {
-        items: {
-          include: {
-            menuItem: true,
-          },
-        },
-        table: true,
-      },
+      include: DEFAULT_ORDER_INCLUDE,
     });
   }
 
-  /**
-   * Add item to order (only when PENDING)
-   */
+  private async updateOrderTotals(
+    tx: Prisma.TransactionClient,
+    orderId: string,
+  ) {
+    const allItems = await tx.orderItem.findMany({
+      where: { orderId },
+    });
+    return this.calculateTotals(allItems);
+  }
+
   async addItem(orderId: string, tenantId: string, dto: AddOrderItemDto) {
     const order = await this.findOne(orderId, tenantId);
 
@@ -365,7 +350,6 @@ export class OrderService {
       );
     }
 
-    // Verify menu item
     const menuItem = await this.prisma.menuItem.findFirst({
       where: {
         id: dto.menuItemId,
@@ -389,8 +373,7 @@ export class OrderService {
     const unitPrice = Number(menuItem.price);
     const totalPrice = unitPrice * dto.quantity;
 
-    // Add item and recalculate totals
-    const updatedOrder = await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       await tx.orderItem.create({
         data: {
           orderId,
@@ -405,12 +388,7 @@ export class OrderService {
         },
       });
 
-      // Recalculate totals
-      const allItems = await tx.orderItem.findMany({
-        where: { orderId },
-      });
-
-      const totals = this.calculateTotals(allItems);
+      const totals = await this.updateOrderTotals(tx, orderId);
 
       return tx.order.update({
         where: { id: orderId },
@@ -419,23 +397,11 @@ export class OrderService {
           tax: totals.tax,
           total: totals.total,
         },
-        include: {
-          items: {
-            include: {
-              menuItem: true,
-            },
-          },
-          table: true,
-        },
+        include: DEFAULT_ORDER_INCLUDE,
       });
     });
-
-    return updatedOrder;
   }
 
-  /**
-   * Update order item (only when PENDING)
-   */
   async updateItem(
     orderId: string,
     itemId: string,
@@ -455,8 +421,7 @@ export class OrderService {
       throw new NotFoundException(`Order item with id '${itemId}' not found`);
     }
 
-    // Update item and recalculate totals
-    const updatedOrder = await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       const newQuantity = dto.quantity ?? item.quantity;
       const totalPrice = Number(item.unitPrice) * newQuantity;
 
@@ -469,12 +434,7 @@ export class OrderService {
         },
       });
 
-      // Recalculate totals
-      const allItems = await tx.orderItem.findMany({
-        where: { orderId },
-      });
-
-      const totals = this.calculateTotals(allItems);
+      const totals = await this.updateOrderTotals(tx, orderId);
 
       return tx.order.update({
         where: { id: orderId },
@@ -483,23 +443,11 @@ export class OrderService {
           tax: totals.tax,
           total: totals.total,
         },
-        include: {
-          items: {
-            include: {
-              menuItem: true,
-            },
-          },
-          table: true,
-        },
+        include: DEFAULT_ORDER_INCLUDE,
       });
     });
-
-    return updatedOrder;
   }
 
-  /**
-   * Remove item from order (only when PENDING)
-   */
   async removeItem(orderId: string, itemId: string, tenantId: string) {
     const order = await this.findOne(orderId, tenantId);
 
@@ -514,19 +462,15 @@ export class OrderService {
       throw new NotFoundException(`Order item with id '${itemId}' not found`);
     }
 
-    // Remove item and recalculate totals
-    const updatedOrder = await this.prisma.$transaction(async (tx) => {
-      // Delete the item first
+    return this.prisma.$transaction(async (tx) => {
       await tx.orderItem.delete({
         where: { id: itemId },
       });
 
-      // Fetch remaining items to check count and recalculate totals
       const allItems = await tx.orderItem.findMany({
         where: { orderId },
       });
 
-      // Ensure at least one item remains (check inside transaction to prevent race condition)
       if (allItems.length === 0) {
         throw new BadRequestException(
           'Cannot remove the last item. Delete the order instead.',
@@ -542,26 +486,13 @@ export class OrderService {
           tax: totals.tax,
           total: totals.total,
         },
-        include: {
-          items: {
-            include: {
-              menuItem: true,
-            },
-          },
-          table: true,
-        },
+        include: DEFAULT_ORDER_INCLUDE,
       });
     });
-
-    return updatedOrder;
   }
 
-  /**
-   * Get order statistics for a tenant
-   */
   async getStatistics(tenantId: string) {
     const today = new Date();
-    // Use UTC for consistency with order number generation
     const year = today.getUTCFullYear();
     const month = today.getUTCMonth();
     const day = today.getUTCDate();

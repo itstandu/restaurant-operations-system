@@ -25,7 +25,6 @@ export class PermissionsGuard implements CanActivate {
       return false;
     }
 
-    // Check if user has any of the required permissions
     return requiredPermissions.some((permission) =>
       user.permissions.includes(permission),
     );

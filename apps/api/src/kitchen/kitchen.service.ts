@@ -18,9 +18,6 @@ import { KitchenOrdersQueryDto, UpdateItemStatusDto } from './dto';
 export class KitchenService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /**
-   * Valid item status transitions
-   */
   private readonly validItemTransitions: Record<
     OrderItemStatus,
     OrderItemStatus[]
@@ -31,10 +28,12 @@ export class KitchenService {
     [OrderItemStatus.SERVED]: [],
   };
 
-  /**
-   * Get orders for kitchen display
-   * Default: CONFIRMED and PREPARING orders sorted by creation time (FIFO)
-   */
+  private readonly ACTIVE_ORDER_STATUSES: OrderStatus[] = [
+    OrderStatus.CONFIRMED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY,
+  ];
+
   async getKitchenOrders(
     tenantId: string,
     query?: KitchenOrdersQueryDto,
@@ -43,7 +42,6 @@ export class KitchenService {
     const limit = query?.limit ?? 50;
     const skip = (page - 1) * limit;
 
-    // Default statuses for kitchen display
     const statuses = query?.status?.length
       ? query.status
       : [OrderStatus.CONFIRMED, OrderStatus.PREPARING];
@@ -65,7 +63,7 @@ export class KitchenService {
           },
           table: true,
         },
-        orderBy: { createdAt: 'asc' }, // FIFO
+        orderBy: { createdAt: 'asc' },
         skip,
         take: limit,
       }),
@@ -83,9 +81,6 @@ export class KitchenService {
     };
   }
 
-  /**
-   * Get a specific order for kitchen
-   */
   async getKitchenOrder(orderId: string, tenantId: string) {
     const order = await this.prisma.order.findFirst({
       where: {
@@ -110,22 +105,7 @@ export class KitchenService {
     return order;
   }
 
-  private readonly ACTIVE_ORDER_STATUSES: OrderStatus[] = [
-    OrderStatus.CONFIRMED,
-    OrderStatus.PREPARING,
-    OrderStatus.READY,
-  ];
-
-  /**
-   * Update order item status (for kitchen staff)
-   */
-  async updateItemStatus(
-    orderId: string,
-    itemId: string,
-    tenantId: string,
-    dto: UpdateItemStatusDto,
-    userId?: string,
-  ) {
+  private async getOrderWithItems(orderId: string, tenantId: string) {
     const order = await this.prisma.order.findFirst({
       where: {
         id: orderId,
@@ -137,7 +117,7 @@ export class KitchenService {
     });
 
     if (!order) {
-      throw new NotFoundException(`Order with id '${orderId}' not found`);
+      throw new NotFoundException(`Order not found`);
     }
 
     if (!this.ACTIVE_ORDER_STATUSES.includes(order.status)) {
@@ -146,26 +126,40 @@ export class KitchenService {
       );
     }
 
-    // Find the item
+    return order;
+  }
+
+  private validateItemTransition(
+    item: { id: string; status: OrderItemStatus; menuItemName: string },
+    targetStatus: OrderItemStatus,
+  ) {
+    const validNextStatuses = this.validItemTransitions[item.status];
+    if (!validNextStatuses.includes(targetStatus)) {
+      throw new BadRequestException(
+        `Cannot transition item '${item.menuItemName}' from ${item.status} to ${targetStatus}`,
+      );
+    }
+  }
+
+  async updateItemStatus(
+    orderId: string,
+    itemId: string,
+    tenantId: string,
+    dto: UpdateItemStatusDto,
+    userId?: string,
+  ) {
+    const order = await this.getOrderWithItems(orderId, tenantId);
+
     const item = order.items.find((i) => i.id === itemId);
     if (!item) {
       throw new NotFoundException(`Order item with id '${itemId}' not found`);
     }
 
-    // Validate transition
-    const validNextStatuses = this.validItemTransitions[item.status];
-    if (!validNextStatuses.includes(dto.status)) {
-      throw new BadRequestException(
-        `Cannot transition item from ${item.status} to ${dto.status}. Valid transitions: ${validNextStatuses.join(', ') || 'none'}`,
-      );
-    }
+    this.validateItemTransition(item, dto.status);
 
-    // Get timestamp field to update
     const timestampUpdate = this.getItemTimestampUpdate(dto.status);
 
-    // Update item status in transaction
-    const result = await this.prisma.$transaction(async (tx) => {
-      // Update item status
+    return this.prisma.$transaction(async (tx) => {
       await tx.orderItem.update({
         where: { id: itemId },
         data: {
@@ -174,10 +168,8 @@ export class KitchenService {
         },
       });
 
-      // Check if we need to update order status
       await this.checkAndUpdateOrderStatus(tx, orderId, userId);
 
-      // Return updated order
       return tx.order.findFirst({
         where: { id: orderId },
         include: {
@@ -185,18 +177,14 @@ export class KitchenService {
             include: {
               menuItem: true,
             },
+            orderBy: { createdAt: 'asc' },
           },
           table: true,
         },
       });
     });
-
-    return result;
   }
 
-  /**
-   * Batch update item statuses (for marking multiple items at once)
-   */
   async batchUpdateItemStatus(
     orderId: string,
     itemIds: string[],
@@ -204,46 +192,20 @@ export class KitchenService {
     status: OrderItemStatus,
     userId?: string,
   ) {
-    const order = await this.prisma.order.findFirst({
-      where: {
-        id: orderId,
-        tenantId,
-      },
-      include: {
-        items: true,
-      },
-    });
+    const order = await this.getOrderWithItems(orderId, tenantId);
 
-    if (!order) {
-      throw new NotFoundException(`Order with id '${orderId}' not found`);
-    }
-
-    if (!this.ACTIVE_ORDER_STATUSES.includes(order.status)) {
-      throw new BadRequestException(
-        `Cannot update items on order with status ${order.status}`,
-      );
-    }
-
-    // Validate all items exist
     const foundItems = order.items.filter((i) => itemIds.includes(i.id));
     if (foundItems.length !== itemIds.length) {
       throw new BadRequestException('Some items not found in order');
     }
 
-    // Validate all transitions
     for (const item of foundItems) {
-      const validNextStatuses = this.validItemTransitions[item.status];
-      if (!validNextStatuses.includes(status)) {
-        throw new BadRequestException(
-          `Cannot transition item '${item.menuItemName}' from ${item.status} to ${status}`,
-        );
-      }
+      this.validateItemTransition(item, status);
     }
 
     const timestampUpdate = this.getItemTimestampUpdate(status);
 
-    // Update all items in transaction
-    const result = await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       await tx.orderItem.updateMany({
         where: {
           id: { in: itemIds },
@@ -255,10 +217,8 @@ export class KitchenService {
         },
       });
 
-      // Check if we need to update order status
       await this.checkAndUpdateOrderStatus(tx, orderId, userId);
 
-      // Return updated order
       return tx.order.findFirst({
         where: { id: orderId },
         include: {
@@ -266,18 +226,14 @@ export class KitchenService {
             include: {
               menuItem: true,
             },
+            orderBy: { createdAt: 'asc' },
           },
           table: true,
         },
       });
     });
-
-    return result;
   }
 
-  /**
-   * Get kitchen statistics
-   */
   async getKitchenStatistics(tenantId: string) {
     const [
       confirmedOrders,
@@ -340,9 +296,6 @@ export class KitchenService {
     };
   }
 
-  /**
-   * Check and auto-update order status based on item statuses
-   */
   private async checkAndUpdateOrderStatus(
     tx: Prisma.TransactionClient,
     orderId: string,
@@ -368,13 +321,10 @@ export class KitchenService {
     let newStatus: OrderStatus | null = null;
     let note = '';
 
-    // Auto-transition: CONFIRMED → PREPARING when first item starts preparing
     if (order.status === OrderStatus.CONFIRMED && anyItemPreparing) {
       newStatus = OrderStatus.PREPARING;
       note = 'Auto-transitioned: Item preparation started';
-    }
-    // Auto-transition: PREPARING → READY when all items ready
-    else if (order.status === OrderStatus.PREPARING && allItemsReady) {
+    } else if (order.status === OrderStatus.PREPARING && allItemsReady) {
       newStatus = OrderStatus.READY;
       note = 'Auto-transitioned: All items ready';
     }
@@ -397,9 +347,6 @@ export class KitchenService {
     }
   }
 
-  /**
-   * Get timestamp field update for item status
-   */
   private getItemTimestampUpdate(
     status: OrderItemStatus,
   ): Record<string, Date> {
