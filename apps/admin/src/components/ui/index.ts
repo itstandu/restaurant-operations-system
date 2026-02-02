@@ -53,6 +53,7 @@ export {
   TableHeader,
   TableRow,
 } from './table';
+export { ThemeToggle } from './theme-toggle';
 export {
   Toast,
   ToastAction,

@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
@@ -16,7 +17,7 @@ import { TenantId } from '../auth/decorators/tenant-id.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TenantGuard } from '../auth/guards/tenant.guard';
 
-import { CreateUserDto, UpdateUserDto } from './dto';
+import { CreateUserDto, PaginationQueryDto, UpdateUserDto } from './dto';
 import { UserService } from './user.service';
 
 @Controller('users')
@@ -31,8 +32,8 @@ export class UserController {
   }
 
   @Get()
-  findAll(@TenantId() tenantId: string) {
-    return this.userService.findAll(tenantId);
+  findAll(@TenantId() tenantId: string, @Query() query: PaginationQueryDto) {
+    return this.userService.findAll(tenantId, query);
   }
 
   @Get(':id')

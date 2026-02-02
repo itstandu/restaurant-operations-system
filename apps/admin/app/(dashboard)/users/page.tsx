@@ -18,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Input,
+  Pagination,
   Spinner,
 } from '@/components/ui';
 import { usersApi } from '@/lib/users-api';
@@ -26,18 +27,40 @@ import type { User } from '@/types';
 import { ConfirmDialog } from './confirm-dialog';
 import { UserFormDialog } from './user-form-dialog';
 
+const ITEMS_PER_PAGE = 9;
+
 export default function UsersPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = React.useState('');
+  const [debouncedSearch, setDebouncedSearch] = React.useState('');
+  const [page, setPage] = React.useState(1);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [userToDelete, setUserToDelete] = React.useState<User | null>(null);
 
-  const { data: users = [], isLoading } = useQuery({
-    queryKey: ['users'],
-    queryFn: usersApi.getAll,
+  // Debounce search input
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1); // Reset to first page on search
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['users', page, debouncedSearch],
+    queryFn: () =>
+      usersApi.getAll({
+        page,
+        limit: ITEMS_PER_PAGE,
+        search: debouncedSearch || undefined,
+      }),
   });
+
+  const users = data?.data ?? [];
+  const totalPages = data?.meta?.totalPages ?? 1;
+  const total = data?.meta?.total ?? 0;
 
   const deleteMutation = useMutation({
     mutationFn: usersApi.delete,
@@ -55,13 +78,6 @@ export default function UsersPage() {
       queryClient.invalidateQueries({ queryKey: ['users'] });
     },
   });
-
-  const filteredUsers = users.filter(
-    (user) =>
-      user.email.toLowerCase().includes(search.toLowerCase()) ||
-      user.firstName?.toLowerCase().includes(search.toLowerCase()) ||
-      user.lastName?.toLowerCase().includes(search.toLowerCase()),
-  );
 
   const handleEdit = (user: User) => {
     setEditingUser(user);
@@ -114,7 +130,7 @@ export default function UsersPage() {
         <div>
           <h1 className="text-2xl font-bold">Quản lý người dùng</h1>
           <p className="text-muted-foreground">
-            Quản lý tài khoản và phân quyền người dùng
+            Quản lý tài khoản và phân quyền người dùng ({total} người dùng)
           </p>
         </div>
         <Button onClick={handleCreate}>
@@ -135,89 +151,110 @@ export default function UsersPage() {
       </div>
 
       {/* Users Grid */}
-      {filteredUsers.length === 0 ? (
+      {users.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
-            <p className="text-lg font-medium">Chưa có người dùng nào</p>
-            <p className="text-muted-foreground">
-              Thêm người dùng mới để bắt đầu
+            <p className="text-lg font-medium">
+              {debouncedSearch
+                ? 'Không tìm thấy người dùng'
+                : 'Chưa có người dùng nào'}
             </p>
-            <Button className="mt-4" onClick={handleCreate}>
-              <UserPlus className="mr-2 h-4 w-4" />
-              Thêm người dùng
-            </Button>
+            <p className="text-muted-foreground">
+              {debouncedSearch
+                ? 'Thử tìm kiếm với từ khóa khác'
+                : 'Thêm người dùng mới để bắt đầu'}
+            </p>
+            {!debouncedSearch && (
+              <Button className="mt-4" onClick={handleCreate}>
+                <UserPlus className="mr-2 h-4 w-4" />
+                Thêm người dùng
+              </Button>
+            )}
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredUsers.map((user) => (
-            <Card key={user.id}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarFallback>{getInitials(user)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <CardTitle className="text-base">
-                      {user.firstName && user.lastName
-                        ? `${user.firstName} ${user.lastName}`
-                        : user.email}
-                    </CardTitle>
-                    <p className="text-sm text-muted-foreground">
-                      {user.email}
-                    </p>
+        <>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {users.map((user) => (
+              <Card key={user.id}>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <div className="flex items-center gap-3">
+                    <Avatar>
+                      <AvatarFallback>{getInitials(user)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <CardTitle className="text-base">
+                        {user.firstName && user.lastName
+                          ? `${user.firstName} ${user.lastName}`
+                          : user.email}
+                      </CardTitle>
+                      <p className="text-sm text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleEdit(user)}>
-                      Chỉnh sửa
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        toggleStatusMutation.mutate({
-                          id: user.id,
-                          isActive: !user.isActive,
-                        })
-                      }
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => handleEdit(user)}>
+                        Chỉnh sửa
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() =>
+                          toggleStatusMutation.mutate({
+                            id: user.id,
+                            isActive: !user.isActive,
+                          })
+                        }
+                      >
+                        {user.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="text-red-600"
+                        onClick={() => handleDeleteClick(user)}
+                      >
+                        Xóa
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">
+                      {getRoleBadges(user)}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-1 text-xs font-medium ${
+                        user.isActive
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-100 text-gray-700'
+                      }`}
                     >
-                      {user.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      className="text-red-600"
-                      onClick={() => handleDeleteClick(user)}
-                    >
-                      Xóa
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">
-                    {getRoleBadges(user)}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs font-medium ${
-                      user.isActive
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-gray-100 text-gray-700'
-                    }`}
-                  >
-                    {user.isActive ? 'Hoạt động' : 'Vô hiệu'}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                      {user.isActive ? 'Hoạt động' : 'Vô hiệu'}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex justify-center pt-4">
+              <Pagination
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
+            </div>
+          )}
+        </>
       )}
 
       {/* User Form Dialog */}

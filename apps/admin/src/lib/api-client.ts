@@ -19,26 +19,26 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true,
+  withCredentials: true, // Required for HTTP-only cookies
 });
 
-// Token storage keys
-const ACCESS_TOKEN_KEY = 'accessToken';
+// Storage keys (tenantId still needs localStorage, token is now in HTTP-only cookie)
 const TENANT_ID_KEY = 'tenantId';
 
-// Token management
+// Token/tenant management
 export const tokenManager = {
+  // Token is now stored in HTTP-only cookie, managed by server
+  // These methods are kept for backward compatibility but don't store token
   getAccessToken: (): string | null => {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem(ACCESS_TOKEN_KEY);
+    // Token is in HTTP-only cookie, not accessible from JS
+    return null;
   },
-  setAccessToken: (token: string): void => {
-    if (typeof window === 'undefined') return;
-    localStorage.setItem(ACCESS_TOKEN_KEY, token);
+  setAccessToken: (): void => {
+    // Token is set by server via HTTP-only cookie
+    // This method is kept for backward compatibility
   },
   removeAccessToken: (): void => {
-    if (typeof window === 'undefined') return;
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    // Token is cleared by server via logout endpoint
   },
   getTenantId: (): string | null => {
     if (typeof window === 'undefined') return null;
@@ -53,19 +53,19 @@ export const tokenManager = {
     localStorage.removeItem(TENANT_ID_KEY);
   },
   clearAll: (): void => {
-    tokenManager.removeAccessToken();
     tokenManager.removeTenantId();
+  },
+  // Check if we have a tenant selected (auth check is done via /auth/me)
+  hasTenant: (): boolean => {
+    return !!tokenManager.getTenantId();
   },
 };
 
 // Request interceptor
 apiClient.interceptors.request.use(
   (config) => {
-    const token = tokenManager.getAccessToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
+    // Token is automatically sent via HTTP-only cookie
+    // Only need to add tenant header
     const tenantId = tokenManager.getTenantId();
     if (tenantId) {
       config.headers['x-tenant-id'] = tenantId;
@@ -83,7 +83,7 @@ apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError<ApiError>) => {
     if (error.response?.status === 401) {
-      // Clear tokens and redirect to login
+      // Clear local storage and redirect to login
       tokenManager.clearAll();
       if (typeof window !== 'undefined') {
         window.location.href = '/login';

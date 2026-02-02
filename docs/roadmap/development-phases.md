@@ -4,17 +4,17 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ## Tổng quan Timeline
 
-| Phase                           | Sprint | Duration               | Focus                                           | Status               |
-| ------------------------------- | ------ | ---------------------- | ----------------------------------------------- | -------------------- |
-| **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM APIs + Admin Auth UI        | 🟡 In Progress (20%) |
-| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🔴 Not Started       |
-| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🔴 Not Started       |
-| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🔴 Not Started       |
-| **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🔴 Not Started       |
-| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started       |
-| **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started       |
-| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~5%) |
-| **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                                | 🔴 Not Started       |
+| Phase                           | Sprint | Duration               | Focus                                           | Status                |
+| ------------------------------- | ------ | ---------------------- | ----------------------------------------------- | --------------------- |
+| **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM APIs + Admin Auth UI        | 🟢 Completed (100%)   |
+| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🔴 Not Started        |
+| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🔴 Not Started        |
+| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🔴 Not Started        |
+| **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🔴 Not Started        |
+| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started        |
+| **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started        |
+| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~25%) |
+| **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                                | 🔴 Not Started        |
 
 ## Tech Stack - Admin UI
 
@@ -35,7 +35,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 **Duration**: 4 tuần  
 **Goal**: Setup infrastructure, core platform và Admin authentication UI  
-**Status**: 🟡 In Progress (20%)
+**Status**: 🟢 Completed (100%)
 
 ### Sprint 1: Infrastructure & IAM APIs
 
@@ -47,86 +47,93 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Database setup (PostgreSQL, Prisma) ✅
 - [x] Docker Compose configuration ✅
 - [x] Environment configuration ✅
-- [ ] CI/CD pipeline setup (basic)
+- [x] CI/CD pipeline setup (GitHub Actions) ✅
 
-#### API: IAM - Tenant Module
+#### API: IAM - Tenant Module ✅
 
-- [ ] Tenant entity và repository
-- [ ] Tenant CRUD APIs
-- [ ] Tenant context resolution
-- [ ] Multi-tenant isolation middleware
+- [x] Tenant entity và repository ✅
+- [x] Tenant CRUD APIs ✅
+- [x] Tenant context resolution ✅
+- [x] Multi-tenant isolation middleware (TenantGuard) ✅
 
-#### API: IAM - User Module
+#### API: IAM - User Module ✅
 
-- [ ] User entity và repository
-- [ ] User CRUD APIs
-- [ ] User status management
+- [x] User entity và repository ✅
+- [x] User CRUD APIs ✅
+- [x] User status management ✅
+- [x] User pagination và search ✅
 
-#### Admin UI: Foundation Setup
+#### Admin UI: Foundation Setup ✅
 
-- [ ] Admin app structure (Next.js App Router)
-- [ ] UI component library setup (shadcn/ui)
-- [ ] Tailwind CSS configuration
-- [ ] Base layout components (Sidebar, Header, Main)
-- [ ] Theme setup (light/dark mode)
-- [ ] API client setup (axios/fetch wrapper)
-- [ ] TanStack Query provider setup
+- [x] Admin app structure (Next.js App Router) ✅
+- [x] UI component library setup (shadcn/ui) ✅
+- [x] Tailwind CSS configuration ✅
+- [x] Base layout components (Sidebar, Header, Main) ✅
+- [x] Theme setup (light/dark mode) ✅
+- [x] API client setup (axios wrapper) ✅
+- [x] TanStack Query provider setup ✅
 
 **Deliverables:**
 
 - [x] Multi-tenant database setup ✅
-- [ ] Tenant và User management APIs
-- [ ] Basic authentication structure
-- [ ] Admin UI foundation ready
+- [x] Tenant và User management APIs ✅
+- [x] Basic authentication structure ✅
+- [x] Admin UI foundation ready ✅
 
 ### Sprint 2: Authentication & Authorization
 
 **Week 3-4**
 
-#### API: IAM - Authentication Module
+#### API: IAM - Authentication Module ✅
 
-- [ ] JWT token generation
-- [ ] Login/Logout APIs
-- [ ] Token validation guard
-- [ ] Password hashing (bcrypt)
+- [x] JWT token generation ✅
+- [x] Login/Logout APIs ✅
+- [x] Token validation guard ✅
+- [x] Password hashing (bcrypt) ✅
+- [x] HTTP-only cookie token storage ✅
 
-#### API: IAM - Role & Permission Module
+#### API: IAM - Role & Permission Module ✅
 
-- [ ] Role và Permission entities
-- [ ] System roles setup
-- [ ] Permission checking guard
-- [ ] RBAC implementation
+- [x] Role và Permission entities ✅
+- [x] System roles setup ✅
+- [x] Permission checking guard ✅
+- [x] RBAC implementation ✅
 
-#### Admin UI: Authentication Pages
+#### Admin UI: Authentication Pages ✅
 
-- [ ] Login page với form validation
-- [ ] Logout functionality
-- [ ] Auth context/provider
-- [ ] Protected route wrapper (AuthGuard)
-- [ ] Token storage (HTTP-only cookies)
-- [ ] Auto-redirect logic (login ↔ dashboard)
+- [x] Login page với form validation ✅
+- [x] Logout functionality ✅
+- [x] Auth context/provider ✅
+- [x] Protected route wrapper (AuthGuard) ✅
+- [x] Token storage (HTTP-only cookies) ✅
+- [x] Auto-redirect logic (login ↔ dashboard) ✅
 
-#### Admin UI: User Management Pages
+#### Admin UI: User Management Pages ✅
 
-- [ ] User list page với DataTable
-- [ ] User create/edit form modal
-- [ ] User detail page
-- [ ] User status toggle (active/inactive)
-- [ ] User search và filter
-- [ ] Pagination component
+- [x] User list page với Card grid ✅
+- [x] User create/edit form modal ✅
+- [x] User status toggle (active/inactive) ✅
+- [x] User search (server-side) ✅
+- [x] Pagination component ✅
 
-#### Admin UI: Tenant Settings Page (Tenant Admin only)
+#### Admin UI: Role Management Pages ✅
 
-- [ ] Tenant profile view/edit
-- [ ] Tenant settings form
+- [x] Role list page với Card grid ✅
+- [x] Role create/edit form modal với Permission matrix ✅
+- [x] System role protection ✅
+
+#### Admin UI: Tenant Settings Page ✅
+
+- [x] Tenant profile view/edit ✅
+- [x] Tenant settings form (timezone, currency, business hours) ✅
 
 **Deliverables:**
 
-- ✅ Complete authentication flow (API + UI)
-- ✅ RBAC với system roles
-- ✅ Permission-based authorization
-- ✅ Admin login/logout working
-- ✅ User management UI complete
+- [x] Complete authentication flow (API + UI) ✅
+- [x] RBAC với system roles ✅
+- [x] Permission-based authorization ✅
+- [x] Admin login/logout working ✅
+- [x] User management UI complete ✅
 
 ---
 

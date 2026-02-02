@@ -7,9 +7,23 @@ import * as bcrypt from 'bcrypt';
 
 import { PrismaService } from '../prisma';
 
-import { type CreateUserDto, type UpdateUserDto } from './dto';
+import {
+  type CreateUserDto,
+  type PaginationQueryDto,
+  type UpdateUserDto,
+} from './dto';
 
 const SALT_ROUNDS = 10;
+
+export interface PaginatedResult<T> {
+  data: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
 
 @Injectable()
 export class UserService {
@@ -51,18 +65,48 @@ export class UserService {
     return this.excludePassword(user);
   }
 
-  async findAll(tenantId: string) {
-    const users = await this.prisma.user.findMany({
-      where: { tenantId, deletedAt: null },
-      include: {
-        userRoles: {
-          include: { role: true },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+  async findAll(tenantId: string, query?: PaginationQueryDto) {
+    const page = query?.page ?? 1;
+    const limit = query?.limit ?? 10;
+    const skip = (page - 1) * limit;
+    const search = query?.search?.trim();
 
-    return users.map((user) => this.excludePassword(user));
+    const whereClause = {
+      tenantId,
+      deletedAt: null,
+      ...(search && {
+        OR: [
+          { email: { contains: search, mode: 'insensitive' as const } },
+          { firstName: { contains: search, mode: 'insensitive' as const } },
+          { lastName: { contains: search, mode: 'insensitive' as const } },
+        ],
+      }),
+    };
+
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where: whereClause,
+        include: {
+          userRoles: {
+            include: { role: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.user.count({ where: whereClause }),
+    ]);
+
+    return {
+      data: users.map((user) => this.excludePassword(user)),
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   async findOne(id: string, tenantId: string) {
@@ -86,6 +130,26 @@ export class UserService {
     return this.prisma.user.findFirst({
       where: { email, tenantId, deletedAt: null },
       include: {
+        userRoles: {
+          include: {
+            role: {
+              include: { rolePermissions: { include: { permission: true } } },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  /**
+   * Find user by email across all tenants (for login without tenantId)
+   * Since email is unique per tenant, we find the first active user with this email
+   */
+  async findByEmailGlobal(email: string) {
+    return this.prisma.user.findFirst({
+      where: { email, deletedAt: null },
+      include: {
+        tenant: true,
         userRoles: {
           include: {
             role: {

@@ -2,15 +2,11 @@
 
 import {
   ChefHat,
-  CreditCard,
   Home,
-  LayoutGrid,
   LogOut,
   Menu,
-  QrCode,
   Settings,
   Shield,
-  ShoppingCart,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -22,12 +18,6 @@ import { useAuth } from '@/providers/auth-provider';
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: Home },
-  { name: 'Đơn hàng', href: '/orders', icon: ShoppingCart },
-  { name: 'Thực đơn', href: '/menu', icon: Menu },
-  { name: 'Bàn', href: '/tables', icon: LayoutGrid },
-  { name: 'QR Codes', href: '/qr-codes', icon: QrCode },
-  { name: 'Bếp', href: '/kitchen', icon: ChefHat },
-  { name: 'Thanh toán', href: '/payments', icon: CreditCard },
   { name: 'Người dùng', href: '/users', icon: Users },
   { name: 'Vai trò', href: '/roles', icon: Shield },
   { name: 'Cài đặt', href: '/settings', icon: Settings },

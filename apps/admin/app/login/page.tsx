@@ -18,21 +18,16 @@ import {
   Spinner,
 } from '@/components/ui';
 import { authApi } from '@/lib/auth-api';
-import { tenantsApi } from '@/lib/tenants-api';
-import type { Tenant } from '@/types';
 
 const loginSchema = z.object({
   email: z.string().email('Email không hợp lệ'),
   password: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
-  tenantId: z.string().min(1, 'Vui lòng chọn nhà hàng'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const [tenants, setTenants] = React.useState<Tenant[]>([]);
-  const [isLoadingTenants, setIsLoadingTenants] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
   const {
@@ -44,23 +39,8 @@ export default function LoginPage() {
     defaultValues: {
       email: '',
       password: '',
-      tenantId: '',
     },
   });
-
-  React.useEffect(() => {
-    const fetchTenants = async () => {
-      try {
-        const data = await tenantsApi.getAll();
-        setTenants(data.filter((t) => t.isActive));
-      } catch {
-        setError('Không thể tải danh sách nhà hàng');
-      } finally {
-        setIsLoadingTenants(false);
-      }
-    };
-    fetchTenants();
-  }, []);
 
   const onSubmit = async (data: LoginFormData) => {
     setError(null);
@@ -87,33 +67,6 @@ export default function LoginPage() {
                 {error}
               </div>
             )}
-
-            <div className="space-y-2">
-              <Label htmlFor="tenantId">Nhà hàng</Label>
-              {isLoadingTenants ? (
-                <div className="flex h-10 items-center justify-center">
-                  <Spinner size="sm" />
-                </div>
-              ) : (
-                <select
-                  id="tenantId"
-                  {...register('tenantId')}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <option value="">-- Chọn nhà hàng --</option>
-                  {tenants.map((tenant) => (
-                    <option key={tenant.id} value={tenant.id}>
-                      {tenant.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {errors.tenantId && (
-                <p className="text-sm text-red-500">
-                  {errors.tenantId.message}
-                </p>
-              )}
-            </div>
 
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>

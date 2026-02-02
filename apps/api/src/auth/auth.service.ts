@@ -15,7 +15,8 @@ export class AuthService {
   ) {}
 
   async login(dto: LoginDto) {
-    const user = await this.userService.findByEmail(dto.email, dto.tenantId);
+    // Find user by email (user belongs to only one tenant)
+    const user = await this.userService.findByEmailGlobal(dto.email);
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -23,6 +24,10 @@ export class AuthService {
 
     if (!user.isActive) {
       throw new UnauthorizedException('User account is inactive');
+    }
+
+    if (!user.tenant.isActive) {
+      throw new UnauthorizedException('Restaurant is inactive');
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -57,6 +62,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         tenantId: user.tenantId,
+        tenantName: user.tenant.name,
         roles,
       },
     };

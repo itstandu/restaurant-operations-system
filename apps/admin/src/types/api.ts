@@ -72,13 +72,13 @@ export interface AuthUser {
 }
 
 export interface LoginResponse {
-  accessToken: string;
   user: {
     id: string;
     email: string;
     firstName?: string;
     lastName?: string;
     tenantId: string;
+    tenantName?: string;
     roles: string[];
   };
 }

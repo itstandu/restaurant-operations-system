@@ -1,4 +1,4 @@
-import type { User } from '@/types';
+import type { PaginatedResponse, User } from '@/types';
 
 import api from './api-client';
 
@@ -18,9 +18,24 @@ export interface UpdateUserDto {
   roleIds?: string[];
 }
 
+export interface UsersQueryParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
+
 export const usersApi = {
-  getAll: async (): Promise<User[]> => {
-    return api.get<User[]>('/users');
+  getAll: async (
+    params?: UsersQueryParams,
+  ): Promise<PaginatedResponse<User>> => {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.set('page', String(params.page));
+    if (params?.limit) searchParams.set('limit', String(params.limit));
+    if (params?.search) searchParams.set('search', params.search);
+
+    const queryString = searchParams.toString();
+    const url = queryString ? `/users?${queryString}` : '/users';
+    return api.get<PaginatedResponse<User>>(url);
   },
 
   getById: async (id: string): Promise<User> => {

@@ -11,12 +11,8 @@ interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (credentials: {
-    email: string;
-    password: string;
-    tenantId: string;
-  }) => Promise<void>;
-  logout: () => void;
+  login: (credentials: { email: string; password: string }) => Promise<void>;
+  logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
@@ -45,7 +41,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   React.useEffect(() => {
     const initAuth = async () => {
-      if (authApi.isAuthenticated()) {
+      // Check if we have a tenant selected, then try to get user info
+      // The actual auth check is done by the HTTP-only cookie
+      if (authApi.hasTenant()) {
         await refreshUser();
       }
       setIsLoading(false);
@@ -54,11 +52,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [refreshUser]);
 
   const login = React.useCallback(
-    async (credentials: {
-      email: string;
-      password: string;
-      tenantId: string;
-    }) => {
+    async (credentials: { email: string; password: string }) => {
       const response = await authApi.login(credentials);
       setUser({
         id: response.user.id,
@@ -73,8 +67,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [],
   );
 
-  const logout = React.useCallback(() => {
-    authApi.logout();
+  const logout = React.useCallback(async () => {
+    await authApi.logout();
     setUser(null);
     router.push('/login');
   }, [router]);
