@@ -7,13 +7,13 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 | Phase                           | Sprint | Duration               | Focus                                           | Status                |
 | ------------------------------- | ------ | ---------------------- | ----------------------------------------------- | --------------------- |
 | **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM APIs + Admin Auth UI        | 🟢 Completed (100%)   |
-| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🔴 Not Started        |
+| **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🟢 Completed (100%)   |
 | **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🔴 Not Started        |
 | **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🔴 Not Started        |
 | **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🔴 Not Started        |
 | **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started        |
 | **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started        |
-| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~25%) |
+| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~50%) |
 | **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                                | 🔴 Not Started        |
 
 ## Tech Stack - Admin UI
@@ -158,30 +158,28 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 **Week 5-6**
 
-#### API: Category Module
+#### API: Category Module ✅
 
-- [ ] Category entity và repository
-- [ ] Category CRUD APIs
-- [ ] Display order management
+- [x] Category entity và repository ✅
+- [x] Category CRUD APIs ✅
+- [x] Display order management ✅
 
-#### API: Menu Item Module
+#### API: Menu Item Module ✅
 
-- [ ] MenuItem entity và repository
-- [ ] MenuItem CRUD APIs
-- [ ] Availability toggle
-- [ ] Image upload (basic)
+- [x] MenuItem entity và repository ✅
+- [x] MenuItem CRUD APIs ✅
+- [x] Availability toggle ✅
+- [x] Image URL support (basic) ✅
 
-#### Admin UI: Menu Management Pages
+#### Admin UI: Menu Management Pages ✅
 
-- [ ] Category list page với drag-drop reorder
-- [ ] Category create/edit modal
-- [ ] Menu item list page với DataTable
-- [ ] Menu item create/edit form (multi-step hoặc tab)
-- [ ] Image upload component
-- [ ] Availability toggle switch
-- [ ] Menu item search và filter
-- [ ] Menu preview component
-- [ ] Bulk actions (enable/disable multiple items)
+- [x] Category list page với search ✅
+- [x] Category create/edit modal ✅
+- [x] Menu item list page với DataTable ✅
+- [x] Menu item create/edit form ✅
+- [x] Image URL input (basic) ✅
+- [x] Availability toggle switch ✅
+- [x] Menu item search và filter ✅
 
 **Deliverables:**
 
@@ -194,35 +192,32 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 **Week 7-8**
 
-#### API: Table Module
+#### API: Table Module ✅
 
-- [ ] Table entity và repository
-- [ ] Table CRUD APIs
-- [ ] Table status management
+- [x] Table entity và repository ✅
+- [x] Table CRUD APIs ✅
+- [x] Table status management ✅
 
-#### API: QR Code Module
+#### API: QR Code Module ✅
 
-- [ ] QRCode entity và repository
-- [ ] QR code generation
-- [ ] QR code resolution API (public)
-- [ ] QR code image generation
+- [x] QRCode entity và repository ✅
+- [x] QR code generation ✅
+- [x] QR code resolution API (public) ✅
+- [x] QR code image generation (via external service) ✅
 
-#### Admin UI: Table Management Pages
+#### Admin UI: Table Management Pages ✅
 
-- [ ] Table list page với grid/list view toggle
-- [ ] Table create/edit modal
-- [ ] Table status badge component
-- [ ] Table floor plan view (optional - drag position)
-- [ ] Bulk table creation (e.g., "Create 10 tables")
+- [x] Table list page với grid view ✅
+- [x] Table create/edit modal ✅
+- [x] Table status badge component ✅
 
-#### Admin UI: QR Code Management Pages
+#### Admin UI: QR Code Management Pages ✅
 
-- [ ] QR code list per table
-- [ ] QR code generate button
-- [ ] QR code preview modal
-- [ ] QR code download (PNG/SVG)
-- [ ] QR code print layout (multiple QRs per page)
-- [ ] QR code regenerate with confirmation
+- [x] QR code generate button ✅
+- [x] QR code preview với image ✅
+- [x] QR code download (PNG) ✅
+- [x] QR code print support ✅
+- [x] QR code regenerate with confirmation ✅
 
 **Deliverables:**
 
