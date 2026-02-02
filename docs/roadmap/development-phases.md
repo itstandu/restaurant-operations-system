@@ -173,13 +173,15 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 #### Admin UI: Menu Management Pages ✅
 
-- [x] Category list page với search ✅
+- [x] Category list page với drag-drop reorder ✅
 - [x] Category create/edit modal ✅
 - [x] Menu item list page với DataTable ✅
 - [x] Menu item create/edit form ✅
 - [x] Image URL input (basic) ✅
 - [x] Availability toggle switch ✅
 - [x] Menu item search và filter ✅
+- [x] Menu preview component ✅
+- [x] Bulk actions (enable/disable multiple items) ✅
 
 **Deliverables:**
 
@@ -210,6 +212,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Table list page với grid view ✅
 - [x] Table create/edit modal ✅
 - [x] Table status badge component ✅
+- [x] Bulk table creation ✅
 
 #### Admin UI: QR Code Management Pages ✅
 
