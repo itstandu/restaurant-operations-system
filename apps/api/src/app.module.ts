@@ -8,6 +8,7 @@ import { CategoryModule } from './category';
 import { MenuItemModule } from './menu-item';
 import { PermissionModule } from './permission';
 import { PrismaModule } from './prisma';
+import { QRCodeModule } from './qr-code';
 import { RoleModule } from './role';
 import { TableModule } from './table';
 import { TenantModule } from './tenant';
@@ -28,6 +29,7 @@ import { UserModule } from './user';
     CategoryModule,
     MenuItemModule,
     TableModule,
+    QRCodeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
