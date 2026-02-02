@@ -1,26 +1,35 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { GripVertical, MoreHorizontal, Plus, Search } from 'lucide-react';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { Plus, Search } from 'lucide-react';
 import * as React from 'react';
 
 import {
   Button,
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   Input,
   Spinner,
 } from '@/components/ui';
 import { categoriesApi, type Category } from '@/lib/categories-api';
 
 import { CategoryFormDialog } from './category-form-dialog';
+import { CategoryListItem } from './category-list-item';
 import { ConfirmDialog } from './confirm-dialog';
 
 export default function CategoriesPage() {
@@ -33,19 +42,31 @@ export default function CategoriesPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [categoryToDelete, setCategoryToDelete] =
     React.useState<Category | null>(null);
+  const [localCategories, setLocalCategories] = React.useState<Category[]>([]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
   const { data: categories = [], isLoading } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
 
+  React.useEffect(() => {
+    setLocalCategories(categories);
+  }, [categories]);
+
   const filteredCategories = React.useMemo(() => {
-    if (!search.trim()) return categories;
+    if (!search.trim()) return localCategories;
     const searchLower = search.toLowerCase();
-    return categories.filter((cat) =>
+    return localCategories.filter((cat) =>
       cat.name.toLowerCase().includes(searchLower),
     );
-  }, [categories, search]);
+  }, [localCategories, search]);
 
   const deleteMutation = useMutation({
     mutationFn: categoriesApi.delete,
@@ -63,6 +84,34 @@ export default function CategoriesPage() {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
   });
+
+  const reorderMutation = useMutation({
+    mutationFn: (reorderedCategories: Category[]) => {
+      const reorderData = reorderedCategories.map((cat, index) => ({
+        id: cat.id,
+        displayOrder: index,
+      }));
+      return categoriesApi.reorder({ categories: reorderData });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+    },
+  });
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = localCategories.findIndex(
+        (cat) => cat.id === active.id,
+      );
+      const newIndex = localCategories.findIndex((cat) => cat.id === over.id);
+
+      const newCategories = arrayMove(localCategories, oldIndex, newIndex);
+      setLocalCategories(newCategories);
+      reorderMutation.mutate(newCategories);
+    }
+  };
 
   const handleEdit = (category: Category) => {
     setEditingCategory(category);
@@ -146,63 +195,30 @@ export default function CategoriesPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-2">
-          {filteredCategories.map((category) => (
-            <Card key={category.id}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div className="flex items-center gap-3">
-                  <GripVertical className="h-5 w-5 text-muted-foreground" />
-                  <div>
-                    <CardTitle className="text-base">{category.name}</CardTitle>
-                    <p className="text-sm text-muted-foreground">
-                      Thứ tự hiển thị: {category.displayOrder}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs font-medium ${
-                      category.isActive
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-gray-100 text-gray-700'
-                    }`}
-                  >
-                    {category.isActive ? 'Hoạt động' : 'Vô hiệu'}
-                  </span>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleEdit(category)}>
-                        Chỉnh sửa
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() =>
-                          toggleStatusMutation.mutate({
-                            id: category.id,
-                            isActive: category.isActive,
-                          })
-                        }
-                      >
-                        {category.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="text-red-600"
-                        onClick={() => handleDeleteClick(category)}
-                      >
-                        Xóa
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </CardHeader>
-            </Card>
-          ))}
-        </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={filteredCategories.map((cat) => cat.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="space-y-2">
+              {filteredCategories.map((category) => (
+                <CategoryListItem
+                  key={category.id}
+                  category={category}
+                  onEdit={handleEdit}
+                  onToggleStatus={(id, isActive) =>
+                    toggleStatusMutation.mutate({ id, isActive })
+                  }
+                  onDelete={handleDeleteClick}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
 
       {/* Category Form Dialog */}

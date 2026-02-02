@@ -22,6 +22,10 @@ export interface UpdateCategoryDto {
   isActive?: boolean;
 }
 
+export interface ReorderCategoriesDto {
+  categories: Array<{ id: string; displayOrder: number }>;
+}
+
 export const categoriesApi = {
   getAll: async (): Promise<Category[]> => {
     return api.get<Category[]>('/categories');
@@ -37,6 +41,10 @@ export const categoriesApi = {
 
   update: async (id: string, data: UpdateCategoryDto): Promise<Category> => {
     return api.patch<Category>(`/categories/${id}`, data);
+  },
+
+  reorder: async (data: ReorderCategoriesDto): Promise<Category[]> => {
+    return api.patch<Category[]>('/categories/reorder', data);
   },
 
   delete: async (id: string): Promise<void> => {

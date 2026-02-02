@@ -17,7 +17,11 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TenantGuard } from '../auth/guards/tenant.guard';
 
 import { CategoryService } from './category.service';
-import { CreateCategoryDto, UpdateCategoryDto } from './dto';
+import {
+  CreateCategoryDto,
+  ReorderCategoriesDto,
+  UpdateCategoryDto,
+} from './dto';
 
 @Controller('categories')
 @UseGuards(JwtAuthGuard, TenantGuard)
@@ -33,6 +37,14 @@ export class CategoryController {
   @Get()
   findAll(@TenantId() tenantId: string) {
     return this.categoryService.findAll(tenantId);
+  }
+
+  @Patch('reorder')
+  reorder(
+    @TenantId() tenantId: string,
+    @Body() dto: ReorderCategoriesDto,
+  ) {
+    return this.categoryService.reorder(tenantId, dto);
   }
 
   @Get(':id')

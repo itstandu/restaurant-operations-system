@@ -7,7 +7,11 @@ import {
 
 import { PrismaService } from '../prisma';
 
-import { CreateCategoryDto, UpdateCategoryDto } from './dto';
+import {
+  CreateCategoryDto,
+  ReorderCategoriesDto,
+  UpdateCategoryDto,
+} from './dto';
 
 @Injectable()
 export class CategoryService {
@@ -116,5 +120,39 @@ export class CategoryService {
       where: { id },
       data: { deletedAt: new Date() },
     });
+  }
+
+  async reorder(tenantId: string, dto: ReorderCategoriesDto) {
+    // Verify all categories belong to tenant
+    const categoryIds = dto.categories.map((c) => c.id);
+    const categories = await this.prisma.category.findMany({
+      where: {
+        id: { in: categoryIds },
+        tenantId,
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+
+    const foundIds = new Set(categories.map((c) => c.id));
+    const invalidIds = categoryIds.filter((id) => !foundIds.has(id));
+
+    if (invalidIds.length > 0) {
+      throw new BadRequestException(
+        `Invalid category IDs: ${invalidIds.join(', ')}. Categories must belong to the current tenant.`,
+      );
+    }
+
+    // Update display orders in a transaction
+    await this.prisma.$transaction(
+      dto.categories.map((item) =>
+        this.prisma.category.update({
+          where: { id: item.id },
+          data: { displayOrder: item.displayOrder },
+        }),
+      ),
+    );
+
+    return this.findAll(tenantId);
   }
 }
