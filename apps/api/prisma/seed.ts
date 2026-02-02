@@ -1,12 +1,21 @@
 import { Logger } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcrypt';
-import 'dotenv/config';
+import { config } from 'dotenv';
+import { resolve } from 'path';
 
 import { PrismaClient } from '../src/generated/prisma/client';
 
+// Load .env from root directory (3 levels up from prisma/seed.ts)
+config({ path: resolve(__dirname, '../../../.env') });
+
+const databaseUrl = process.env['DATABASE_URL'];
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL is not set in environment variables');
+}
+
 const adapter = new PrismaPg({
-  connectionString: process.env['DATABASE_URL'],
+  connectionString: databaseUrl,
 });
 const prisma = new PrismaClient({ adapter });
 const logger = new Logger('Seed');
