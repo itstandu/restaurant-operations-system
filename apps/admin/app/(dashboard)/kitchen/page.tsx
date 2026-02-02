@@ -115,7 +115,7 @@ function useAudioNotification() {
 export default function KitchenPage() {
   const queryClient = useQueryClient();
   const [autoRefresh, setAutoRefresh] = React.useState(true);
-  const previousOrderCountRef = React.useRef<number | null>(null);
+  const previousConfirmedIdsRef = React.useRef<Set<string>>(new Set());
   const {
     soundEnabled,
     playNotification,
@@ -142,20 +142,22 @@ export default function KitchenPage() {
 
   const orders = React.useMemo(() => data?.data ?? [], [data?.data]);
 
-  // Check for new orders and play notification
   React.useEffect(() => {
-    const confirmedCount = orders.filter(
-      (o) => o.status === 'CONFIRMED',
-    ).length;
+    const confirmedIds = new Set(
+      orders.filter((o) => o.status === 'CONFIRMED').map((o) => o.id),
+    );
 
-    if (previousOrderCountRef.current !== null) {
-      // If there are more confirmed orders than before, play notification
-      if (confirmedCount > previousOrderCountRef.current) {
-        playNotification();
+    const prev = previousConfirmedIdsRef.current;
+    if (prev.size > 0) {
+      for (const id of confirmedIds) {
+        if (!prev.has(id)) {
+          playNotification();
+          break;
+        }
       }
     }
 
-    previousOrderCountRef.current = confirmedCount;
+    previousConfirmedIdsRef.current = confirmedIds;
   }, [orders, playNotification]);
 
   const updateItemMutation = useMutation({
@@ -174,6 +176,22 @@ export default function KitchenPage() {
     },
   });
 
+  const batchUpdateMutation = useMutation({
+    mutationFn: ({
+      orderId,
+      itemIds,
+      status,
+    }: {
+      orderId: string;
+      itemIds: string[];
+      status: OrderItemStatus;
+    }) => kitchenApi.batchUpdateItemStatus(orderId, { itemIds, status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['kitchen-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['kitchen-statistics'] });
+    },
+  });
+
   const handleItemStatusChange = (
     orderId: string,
     itemId: string,
@@ -182,6 +200,16 @@ export default function KitchenPage() {
     const nextStatus = NEXT_STATUS[currentStatus];
     if (nextStatus) {
       updateItemMutation.mutate({ orderId, itemId, status: nextStatus });
+    }
+  };
+
+  const handleBatchStatusChange = (
+    orderId: string,
+    itemIds: string[],
+    status: OrderItemStatus,
+  ) => {
+    if (itemIds.length > 0) {
+      batchUpdateMutation.mutate({ orderId, itemIds, status });
     }
   };
 
@@ -358,7 +386,11 @@ export default function KitchenPage() {
                   getElapsedTime={getElapsedTime}
                   getUrgencyClass={getUrgencyClass}
                   onItemStatusChange={handleItemStatusChange}
-                  isUpdating={updateItemMutation.isPending}
+                  onBatchStatusChange={handleBatchStatusChange}
+                  isUpdating={
+                    updateItemMutation.isPending ||
+                    batchUpdateMutation.isPending
+                  }
                 />
               ))}
             </div>
@@ -381,7 +413,11 @@ export default function KitchenPage() {
                   getElapsedTime={getElapsedTime}
                   getUrgencyClass={getUrgencyClass}
                   onItemStatusChange={handleItemStatusChange}
-                  isUpdating={updateItemMutation.isPending}
+                  onBatchStatusChange={handleBatchStatusChange}
+                  isUpdating={
+                    updateItemMutation.isPending ||
+                    batchUpdateMutation.isPending
+                  }
                 />
               ))}
             </div>
@@ -404,7 +440,11 @@ export default function KitchenPage() {
                   getElapsedTime={getElapsedTime}
                   getUrgencyClass={getUrgencyClass}
                   onItemStatusChange={handleItemStatusChange}
-                  isUpdating={updateItemMutation.isPending}
+                  onBatchStatusChange={handleBatchStatusChange}
+                  isUpdating={
+                    updateItemMutation.isPending ||
+                    batchUpdateMutation.isPending
+                  }
                 />
               ))}
             </div>
@@ -424,6 +464,11 @@ interface OrderCardProps {
     itemId: string,
     currentStatus: OrderItemStatus,
   ) => void;
+  onBatchStatusChange: (
+    orderId: string,
+    itemIds: string[],
+    status: OrderItemStatus,
+  ) => void;
   isUpdating: boolean;
 }
 
@@ -432,10 +477,19 @@ function OrderCard({
   getElapsedTime,
   getUrgencyClass,
   onItemStatusChange,
+  onBatchStatusChange,
   isUpdating,
 }: OrderCardProps) {
-  // Get items that are not yet served
   const activeItems = order.items.filter((item) => item.status !== 'SERVED');
+  const pendingIds = order.items
+    .filter((i) => i.status === 'PENDING')
+    .map((i) => i.id);
+  const preparingIds = order.items
+    .filter((i) => i.status === 'PREPARING')
+    .map((i) => i.id);
+  const readyIds = order.items
+    .filter((i) => i.status === 'READY')
+    .map((i) => i.id);
 
   return (
     <Card
@@ -467,6 +521,51 @@ function OrderCard({
 
       {/* Order Items */}
       <CardContent className="space-y-2 p-3">
+        {(pendingIds.length > 0 ||
+          preparingIds.length > 0 ||
+          readyIds.length > 0) && (
+          <div className="flex flex-wrap gap-1">
+            {pendingIds.length > 0 && (
+              <Button
+                size="sm"
+                variant="default"
+                className="h-7 text-xs"
+                disabled={isUpdating}
+                onClick={() =>
+                  onBatchStatusChange(order.id, pendingIds, 'PREPARING')
+                }
+              >
+                Bắt đầu nấu tất cả ({pendingIds.length})
+              </Button>
+            )}
+            {preparingIds.length > 0 && (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="h-7 text-xs"
+                disabled={isUpdating}
+                onClick={() =>
+                  onBatchStatusChange(order.id, preparingIds, 'READY')
+                }
+              >
+                Xong tất cả ({preparingIds.length})
+              </Button>
+            )}
+            {readyIds.length > 0 && (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="h-7 text-xs"
+                disabled={isUpdating}
+                onClick={() =>
+                  onBatchStatusChange(order.id, readyIds, 'SERVED')
+                }
+              >
+                Đã phục vụ tất cả ({readyIds.length})
+              </Button>
+            )}
+          </div>
+        )}
         {activeItems.length === 0 ? (
           <p className="py-4 text-center text-sm text-muted-foreground">
             Tất cả món đã được phục vụ

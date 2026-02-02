@@ -34,18 +34,18 @@ export class OrderService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Generate next order number for a tenant
+   * Generate next order number for a tenant (must be called inside transaction)
    */
-  private async generateOrderNumber(tenantId: string): Promise<string> {
-    // Get today's date in YYYYMMDD format
+  private async generateOrderNumber(
+    tenantId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<string> {
     const today = new Date();
     const dateStr = today.toISOString().slice(0, 10).replace(/-/g, '');
-
-    // Count orders created today for this tenant
     const startOfDay = new Date(today.setHours(0, 0, 0, 0));
     const endOfDay = new Date(today.setHours(23, 59, 59, 999));
 
-    const count = await this.prisma.order.count({
+    const count = await tx.order.count({
       where: {
         tenantId,
         createdAt: {
@@ -55,7 +55,6 @@ export class OrderService {
       },
     });
 
-    // Format: ORD-YYYYMMDD-XXXX (e.g., ORD-20260202-0001)
     const sequence = String(count + 1).padStart(4, '0');
     return `ORD-${dateStr}-${sequence}`;
   }
@@ -162,15 +161,13 @@ export class OrderService {
     // Calculate totals
     const totals = this.calculateTotals(orderItemsData);
 
-    // Generate order number
-    const orderNumber = await this.generateOrderNumber(dto.tenantId);
-
-    // Create order with items in a transaction
     const order = await this.prisma.$transaction(async (tx) => {
       const tenantId = dto.tenantId;
       if (!tenantId) {
         throw new Error('Tenant ID is required');
       }
+
+      const orderNumber = await this.generateOrderNumber(tenantId, tx);
 
       const newOrder = await tx.order.create({
         data: {

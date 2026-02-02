@@ -119,6 +119,12 @@ export class KitchenService {
     return order;
   }
 
+  private readonly ACTIVE_ORDER_STATUSES: OrderStatus[] = [
+    OrderStatus.CONFIRMED,
+    OrderStatus.PREPARING,
+    OrderStatus.READY,
+  ];
+
   /**
    * Update order item status (for kitchen staff)
    */
@@ -129,7 +135,6 @@ export class KitchenService {
     dto: UpdateItemStatusDto,
     userId?: string,
   ) {
-    // Verify order exists
     const order = await this.prisma.order.findFirst({
       where: {
         id: orderId,
@@ -142,6 +147,12 @@ export class KitchenService {
 
     if (!order) {
       throw new NotFoundException(`Order with id '${orderId}' not found`);
+    }
+
+    if (!this.ACTIVE_ORDER_STATUSES.includes(order.status)) {
+      throw new BadRequestException(
+        `Cannot update items on order with status ${order.status}`,
+      );
     }
 
     // Find the item
@@ -202,7 +213,6 @@ export class KitchenService {
     status: OrderItemStatus,
     userId?: string,
   ) {
-    // Verify order exists
     const order = await this.prisma.order.findFirst({
       where: {
         id: orderId,
@@ -215,6 +225,12 @@ export class KitchenService {
 
     if (!order) {
       throw new NotFoundException(`Order with id '${orderId}' not found`);
+    }
+
+    if (!this.ACTIVE_ORDER_STATUSES.includes(order.status)) {
+      throw new BadRequestException(
+        `Cannot update items on order with status ${order.status}`,
+      );
     }
 
     // Validate all items exist

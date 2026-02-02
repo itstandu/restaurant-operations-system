@@ -20,41 +20,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  type Order,
-  type OrderItemStatus,
-  ordersApi,
-  type OrderStatus,
-} from '@/lib/orders-api';
-import { cn } from '@/lib/utils';
+import { STATUS_COLORS, STATUS_LABELS } from '@/lib/order-constants';
+import { type Order, type OrderItemStatus, ordersApi } from '@/lib/orders-api';
+import { cn, formatDate, formatPrice } from '@/lib/utils';
 
 interface OrderDetailDialogProps {
   open: boolean;
   onClose: () => void;
   order: Order | null;
 }
-
-const STATUS_COLORS: Record<OrderStatus, string> = {
-  PENDING:
-    'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
-  CONFIRMED: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
-  PREPARING:
-    'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300',
-  READY: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
-  COMPLETED: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
-  PAID: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300',
-  CANCELLED: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-};
-
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  PENDING: 'Chờ xác nhận',
-  CONFIRMED: 'Đã xác nhận',
-  PREPARING: 'Đang chuẩn bị',
-  READY: 'Sẵn sàng',
-  COMPLETED: 'Hoàn thành',
-  PAID: 'Đã thanh toán',
-  CANCELLED: 'Đã hủy',
-};
 
 const ITEM_STATUS_COLORS: Record<OrderItemStatus, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
@@ -82,23 +56,6 @@ export function OrderDetailDialog({
   });
 
   const currentOrder = orderDetail || order;
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-    }).format(price);
-  };
-
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
 
   if (!currentOrder) return null;
 

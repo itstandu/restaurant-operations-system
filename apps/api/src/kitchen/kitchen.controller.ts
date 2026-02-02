@@ -15,7 +15,11 @@ import { TenantId } from '../auth/decorators/tenant-id.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TenantGuard } from '../auth/guards/tenant.guard';
 
-import { KitchenOrdersQueryDto, UpdateItemStatusDto } from './dto';
+import {
+  BatchUpdateItemStatusDto,
+  KitchenOrdersQueryDto,
+  UpdateItemStatusDto,
+} from './dto';
 import { KitchenService } from './kitchen.service';
 
 interface AuthenticatedRequest extends Request {
@@ -46,6 +50,22 @@ export class KitchenController {
   @Get('statistics')
   getKitchenStatistics(@TenantId() tenantId: string) {
     return this.kitchenService.getKitchenStatistics(tenantId);
+  }
+
+  @Patch('orders/:orderId/items/batch-status')
+  batchUpdateItemStatus(
+    @Param('orderId', ParseUUIDPipe) orderId: string,
+    @TenantId() tenantId: string,
+    @Body() dto: BatchUpdateItemStatusDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.kitchenService.batchUpdateItemStatus(
+      orderId,
+      dto.itemIds,
+      tenantId,
+      dto.status,
+      req.user?.id,
+    );
   }
 
   @Patch('orders/:orderId/items/:itemId/status')

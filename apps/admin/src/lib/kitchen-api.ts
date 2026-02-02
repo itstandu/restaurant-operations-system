@@ -63,6 +63,16 @@ export const kitchenApi = {
     );
   },
 
+  batchUpdateItemStatus: async (
+    orderId: string,
+    data: { itemIds: string[]; status: OrderItemStatus },
+  ): Promise<Order> => {
+    return api.patch<Order>(
+      `/kitchen/orders/${orderId}/items/batch-status`,
+      data,
+    );
+  },
+
   // Statistics
   getStatistics: async (): Promise<KitchenStatistics> => {
     return api.get<KitchenStatistics>('/kitchen/statistics');

@@ -26,6 +26,7 @@ import {
   ordersApi,
 } from '@/lib/orders-api';
 import { tablesApi } from '@/lib/tables-api';
+import { formatPrice } from '@/lib/utils';
 
 interface OrderItemRow extends CreateOrderItemDto {
   id: string;
@@ -158,12 +159,6 @@ export default function NewOrderPage() {
       return sum + (item ? Number(item.price) * row.quantity : 0);
     }, 0);
   }, [items, menuItems]);
-
-  const formatPrice = (price: number) =>
-    new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-    }).format(price);
 
   const isLoading = loadingTables || loadingCategories || loadingMenuItems;
 
