@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth';
+import { CategoryModule } from './category';
 import { PermissionModule } from './permission';
 import { PrismaModule } from './prisma';
 import { RoleModule } from './role';
@@ -22,6 +23,7 @@ import { UserModule } from './user';
     AuthModule,
     RoleModule,
     PermissionModule,
+    CategoryModule,
   ],
   controllers: [AppController],
   providers: [AppService],
