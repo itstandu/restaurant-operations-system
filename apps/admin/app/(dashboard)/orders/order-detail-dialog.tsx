@@ -20,8 +20,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { STATUS_COLORS, STATUS_LABELS } from '@/lib/order-constants';
-import { type Order, type OrderItemStatus, ordersApi } from '@/lib/orders-api';
+import {
+  ITEM_STATUS_COLORS,
+  ITEM_STATUS_LABELS,
+  STATUS_COLORS,
+  STATUS_LABELS,
+} from '@/lib/order-constants';
+import { type Order, ordersApi } from '@/lib/orders-api';
 import { cn, formatDate, formatPrice } from '@/lib/utils';
 
 interface OrderDetailDialogProps {
@@ -29,20 +34,6 @@ interface OrderDetailDialogProps {
   onClose: () => void;
   order: Order | null;
 }
-
-const ITEM_STATUS_COLORS: Record<OrderItemStatus, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  PREPARING: 'bg-orange-100 text-orange-800',
-  READY: 'bg-green-100 text-green-800',
-  SERVED: 'bg-gray-100 text-gray-800',
-};
-
-const ITEM_STATUS_LABELS: Record<OrderItemStatus, string> = {
-  PENDING: 'Chờ',
-  PREPARING: 'Đang làm',
-  READY: 'Sẵn sàng',
-  SERVED: 'Đã phục vụ',
-};
 
 export function OrderDetailDialog({
   open,

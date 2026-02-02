@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { PaginatedResult } from '../common/types/pagination.types';
 import {
   OrderItemStatus,
   OrderStatus,
@@ -12,16 +13,6 @@ import {
 import { PrismaService } from '../prisma';
 
 import { KitchenOrdersQueryDto, UpdateItemStatusDto } from './dto';
-
-export interface PaginatedResult<T> {
-  data: T[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
 
 @Injectable()
 export class KitchenService {
@@ -307,19 +298,28 @@ export class KitchenService {
       }),
       this.prisma.orderItem.count({
         where: {
-          order: { tenantId },
+          order: {
+            tenantId,
+            status: { in: this.ACTIVE_ORDER_STATUSES },
+          },
           status: OrderItemStatus.PENDING,
         },
       }),
       this.prisma.orderItem.count({
         where: {
-          order: { tenantId },
+          order: {
+            tenantId,
+            status: { in: this.ACTIVE_ORDER_STATUSES },
+          },
           status: OrderItemStatus.PREPARING,
         },
       }),
       this.prisma.orderItem.count({
         where: {
-          order: { tenantId },
+          order: {
+            tenantId,
+            status: { in: this.ACTIVE_ORDER_STATUSES },
+          },
           status: OrderItemStatus.READY,
         },
       }),

@@ -11,6 +11,7 @@ export {
   CardTitle,
 } from './card';
 export { Checkbox } from './checkbox';
+export { ConfirmDialog } from './confirm-dialog';
 export {
   Dialog,
   DialogClose,

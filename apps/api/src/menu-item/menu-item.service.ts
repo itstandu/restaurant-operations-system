@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { PaginatedResult } from '../common/types/pagination.types';
 import { PrismaService } from '../prisma';
 
 import {
@@ -11,16 +12,6 @@ import {
   MenuItemPaginationQueryDto,
   UpdateMenuItemDto,
 } from './dto';
-
-export interface PaginatedResult<T> {
-  data: T[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
 
 @Injectable()
 export class MenuItemService {

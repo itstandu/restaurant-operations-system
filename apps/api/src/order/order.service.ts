@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { PaginatedResult } from '../common/types/pagination.types';
 import {
   OrderItemStatus,
   OrderStatus,
@@ -19,16 +20,6 @@ import {
   UpdateOrderItemDto,
 } from './dto';
 
-export interface PaginatedResult<T> {
-  data: T[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
-
 @Injectable()
 export class OrderService {
   constructor(private readonly prisma: PrismaService) {}
@@ -41,9 +32,19 @@ export class OrderService {
     tx: Prisma.TransactionClient,
   ): Promise<string> {
     const today = new Date();
-    const dateStr = today.toISOString().slice(0, 10).replace(/-/g, '');
-    const startOfDay = new Date(today.setHours(0, 0, 0, 0));
-    const endOfDay = new Date(today.setHours(23, 59, 59, 999));
+    // Use UTC for both date string and range queries to ensure consistency
+    const year = today.getUTCFullYear();
+    const month = String(today.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(today.getUTCDate()).padStart(2, '0');
+    const dateStr = `${year}${month}${day}`;
+
+    // Create start and end of day boundaries in UTC
+    const startOfDay = new Date(
+      Date.UTC(year, today.getUTCMonth(), today.getUTCDate(), 0, 0, 0, 0),
+    );
+    const endOfDay = new Date(
+      Date.UTC(year, today.getUTCMonth(), today.getUTCDate(), 23, 59, 59, 999),
+    );
 
     const count = await tx.order.count({
       where: {
@@ -110,17 +111,20 @@ export class OrderService {
 
     // Fetch all menu items and validate
     const menuItemIds = dto.items.map((item) => item.menuItemId);
+    const uniqueMenuItemIds = Array.from(new Set(menuItemIds));
     const menuItems = await this.prisma.menuItem.findMany({
       where: {
-        id: { in: menuItemIds },
+        id: { in: uniqueMenuItemIds },
         tenantId: dto.tenantId,
         deletedAt: null,
       },
     });
 
-    if (menuItems.length !== menuItemIds.length) {
+    if (menuItems.length !== uniqueMenuItemIds.length) {
       const foundIds = menuItems.map((m) => m.id);
-      const notFoundIds = menuItemIds.filter((id) => !foundIds.includes(id));
+      const notFoundIds = uniqueMenuItemIds.filter(
+        (id) => !foundIds.includes(id),
+      );
       throw new NotFoundException(
         `Menu items not found: ${notFoundIds.join(', ')}`,
       );
