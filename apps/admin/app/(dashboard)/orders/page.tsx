@@ -40,7 +40,7 @@ import {
 import { STATUS_COLORS, STATUS_LABELS } from '@/lib/order-constants';
 import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
-import { cn, formatDate, formatPrice } from '@/lib/utils';
+import { cn, formatDate, formatPrice, getElapsedTime } from '@/lib/utils';
 
 import { ConfirmDialog } from './confirm-dialog';
 import { OrderDetailDialog } from './order-detail-dialog';
@@ -237,25 +237,6 @@ export default function OrdersPage() {
     } finally {
       setIsExporting(false);
     }
-  };
-
-  const getElapsedTime = (dateStr: string) => {
-    const now = new Date();
-    const created = new Date(dateStr);
-    const diffMs = now.getTime() - created.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) {
-      return 'Vừa xong';
-    }
-    if (diffMins < 60) {
-      return `${diffMins} phút trước`;
-    }
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) {
-      return `${diffHours} giờ trước`;
-    }
-    return `${Math.floor(diffHours / 24)} ngày trước`;
   };
 
   return (
@@ -491,7 +472,7 @@ export default function OrdersPage() {
                         {formatDate(order.createdAt)}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {getElapsedTime(order.createdAt)}
+                        {getElapsedTime(order.createdAt, 'long')}
                       </div>
                     </TableCell>
                     <TableCell className="text-right">

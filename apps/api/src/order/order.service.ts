@@ -514,23 +514,24 @@ export class OrderService {
       throw new NotFoundException(`Order item with id '${itemId}' not found`);
     }
 
-    // Ensure at least one item remains
-    if (order.items.length === 1) {
-      throw new BadRequestException(
-        'Cannot remove the last item. Delete the order instead.',
-      );
-    }
-
     // Remove item and recalculate totals
     const updatedOrder = await this.prisma.$transaction(async (tx) => {
+      // Delete the item first
       await tx.orderItem.delete({
         where: { id: itemId },
       });
 
-      // Recalculate totals
+      // Fetch remaining items to check count and recalculate totals
       const allItems = await tx.orderItem.findMany({
         where: { orderId },
       });
+
+      // Ensure at least one item remains (check inside transaction to prevent race condition)
+      if (allItems.length === 0) {
+        throw new BadRequestException(
+          'Cannot remove the last item. Delete the order instead.',
+        );
+      }
 
       const totals = this.calculateTotals(allItems);
 

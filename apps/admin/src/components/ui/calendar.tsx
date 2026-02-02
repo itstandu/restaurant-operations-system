@@ -100,6 +100,7 @@ function DateRangePicker({
             mode="single"
             selected={startDate}
             onSelect={onStartDateChange}
+            disabled={(date) => (endDate ? date > endDate : false)}
             initialFocus
           />
         </PopoverContent>

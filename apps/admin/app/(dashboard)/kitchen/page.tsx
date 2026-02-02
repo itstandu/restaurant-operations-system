@@ -19,7 +19,7 @@ import { Badge, Button, Card, CardContent, Spinner } from '@/components/ui';
 import { kitchenApi } from '@/lib/kitchen-api';
 import { ITEM_STATUS_COLORS, ITEM_STATUS_LABELS } from '@/lib/order-constants';
 import type { Order, OrderItem, OrderItemStatus } from '@/lib/orders-api';
-import { cn } from '@/lib/utils';
+import { cn, getElapsedTime } from '@/lib/utils';
 
 const ORDER_STATUS_COLORS: Record<string, string> = {
   CONFIRMED: 'bg-blue-500',
@@ -196,22 +196,6 @@ export default function KitchenPage() {
     }
   };
 
-  const getElapsedTime = (dateStr: string) => {
-    const now = new Date();
-    const created = new Date(dateStr);
-    const diffMs = now.getTime() - created.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) {
-      return '< 1 phút';
-    }
-    if (diffMins < 60) {
-      return `${diffMins} phút`;
-    }
-    const diffHours = Math.floor(diffMins / 60);
-    return `${diffHours}h ${diffMins % 60}p`;
-  };
-
   const getUrgencyClass = (dateStr: string) => {
     const now = new Date();
     const created = new Date(dateStr);
@@ -366,7 +350,6 @@ export default function KitchenPage() {
                 <OrderCard
                   key={order.id}
                   order={order}
-                  getElapsedTime={getElapsedTime}
                   getUrgencyClass={getUrgencyClass}
                   onItemStatusChange={handleItemStatusChange}
                   onBatchStatusChange={handleBatchStatusChange}
@@ -393,7 +376,6 @@ export default function KitchenPage() {
                 <OrderCard
                   key={order.id}
                   order={order}
-                  getElapsedTime={getElapsedTime}
                   getUrgencyClass={getUrgencyClass}
                   onItemStatusChange={handleItemStatusChange}
                   onBatchStatusChange={handleBatchStatusChange}
@@ -420,7 +402,6 @@ export default function KitchenPage() {
                 <OrderCard
                   key={order.id}
                   order={order}
-                  getElapsedTime={getElapsedTime}
                   getUrgencyClass={getUrgencyClass}
                   onItemStatusChange={handleItemStatusChange}
                   onBatchStatusChange={handleBatchStatusChange}
@@ -440,7 +421,6 @@ export default function KitchenPage() {
 
 interface OrderCardProps {
   order: Order;
-  getElapsedTime: (dateStr: string) => string;
   getUrgencyClass: (dateStr: string) => string;
   onItemStatusChange: (
     orderId: string,
@@ -457,7 +437,6 @@ interface OrderCardProps {
 
 function OrderCard({
   order,
-  getElapsedTime,
   getUrgencyClass,
   onItemStatusChange,
   onBatchStatusChange,
@@ -498,7 +477,7 @@ function OrderCard({
         </div>
         <div className="flex items-center gap-1 text-sm">
           <Clock className="h-4 w-4" />
-          {getElapsedTime(order.createdAt)}
+          {getElapsedTime(order.createdAt, 'short')}
         </div>
       </div>
 

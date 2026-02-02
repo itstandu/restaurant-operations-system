@@ -316,12 +316,23 @@ export default function NewOrderPage() {
                             <td className="p-2">
                               <Input
                                 value={row.note ?? ''}
-                                onChange={(e) =>
+                                onChange={(e) => {
+                                  const value = e.target.value;
                                   updateItemNote(
                                     row.id,
-                                    e.target.value.trim() || undefined,
-                                  )
-                                }
+                                    value ? value : undefined,
+                                  );
+                                }}
+                                onBlur={(e) => {
+                                  // Only trim on blur to preserve spaces while typing
+                                  const trimmed = e.target.value.trim();
+                                  if (trimmed !== e.target.value) {
+                                    updateItemNote(
+                                      row.id,
+                                      trimmed || undefined,
+                                    );
+                                  }
+                                }}
                                 placeholder="Ghi chú"
                                 className="h-8"
                               />
