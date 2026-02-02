@@ -156,11 +156,13 @@ export const ordersApi = {
     return api.post<Order>('/orders', data);
   },
 
+  // Order items management - Reserved for future order editing features
+  // Currently not used as orders can only be modified in PENDING status
+  // and the kitchen workflow doesn't require these operations
   update: async (id: string, data: UpdateOrderDto): Promise<Order> => {
     return api.patch<Order>(`/orders/${id}`, data);
   },
 
-  // Order items
   addItem: async (orderId: string, data: AddOrderItemDto): Promise<Order> => {
     return api.post<Order>(`/orders/${orderId}/items`, data);
   },
@@ -177,7 +179,6 @@ export const ordersApi = {
     return api.delete<Order>(`/orders/${orderId}/items/${itemId}`);
   },
 
-  // Order state machine
   confirm: async (id: string): Promise<Order> => {
     return api.patch<Order>(`/orders/${id}/confirm`);
   },
@@ -186,6 +187,8 @@ export const ordersApi = {
     return api.patch<Order>(`/orders/${id}/cancel`, { reason });
   },
 
+  // Manual state transitions - Reserved for future manual workflow features
+  // Currently kitchen workflow uses automatic transitions based on item statuses
   startPreparing: async (id: string): Promise<Order> => {
     return api.patch<Order>(`/orders/${id}/start-preparing`);
   },
@@ -202,7 +205,7 @@ export const ordersApi = {
     return api.patch<Order>(`/orders/${id}/mark-paid`);
   },
 
-  // Order history & transitions
+  // Order history & transitions - Reserved for order detail views
   getHistory: async (id: string): Promise<OrderStatusHistory[]> => {
     return api.get<OrderStatusHistory[]>(`/orders/${id}/history`);
   },
