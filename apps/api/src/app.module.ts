@@ -9,6 +9,7 @@ import { MenuItemModule } from './menu-item';
 import { PermissionModule } from './permission';
 import { PrismaModule } from './prisma';
 import { RoleModule } from './role';
+import { TableModule } from './table';
 import { TenantModule } from './tenant';
 import { UserModule } from './user';
 
@@ -26,6 +27,7 @@ import { UserModule } from './user';
     PermissionModule,
     CategoryModule,
     MenuItemModule,
+    TableModule,
   ],
   controllers: [AppController],
   providers: [AppService],
