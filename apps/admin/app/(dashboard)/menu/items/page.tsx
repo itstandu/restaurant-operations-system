@@ -2,12 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, Search } from 'lucide-react';
+import Link from 'next/link';
 import * as React from 'react';
 
 import {
   Button,
   Card,
   CardContent,
+  Checkbox,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -49,6 +51,9 @@ export default function MenuItemsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [itemToDelete, setItemToDelete] = React.useState<MenuItem | null>(
     null,
+  );
+  const [selectedItems, setSelectedItems] = React.useState<Set<string>>(
+    new Set(),
   );
 
   // Debounce search input
@@ -103,6 +108,64 @@ export default function MenuItemsPage() {
     },
   });
 
+  const bulkToggleMutation = useMutation({
+    mutationFn: async ({
+      itemIds,
+      isAvailable,
+    }: {
+      itemIds: string[];
+      isAvailable: boolean;
+    }) => {
+      // Toggle each item individually
+      await Promise.all(
+        itemIds.map(async (id) => {
+          const item = menuItems.find((i) => i.id === id);
+          if (item && item.isAvailable !== isAvailable) {
+            await menuItemsApi.toggleAvailability(id);
+          }
+        }),
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['menu-items'] });
+      setSelectedItems(new Set());
+    },
+  });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedItems(new Set(menuItems.map((item) => item.id)));
+    } else {
+      setSelectedItems(new Set());
+    }
+  };
+
+  const handleSelectItem = (itemId: string, checked: boolean) => {
+    const newSelected = new Set(selectedItems);
+    if (checked) {
+      newSelected.add(itemId);
+    } else {
+      newSelected.delete(itemId);
+    }
+    setSelectedItems(newSelected);
+  };
+
+  const handleBulkEnable = () => {
+    if (selectedItems.size === 0) return;
+    bulkToggleMutation.mutate({
+      itemIds: Array.from(selectedItems),
+      isAvailable: true,
+    });
+  };
+
+  const handleBulkDisable = () => {
+    if (selectedItems.size === 0) return;
+    bulkToggleMutation.mutate({
+      itemIds: Array.from(selectedItems),
+      isAvailable: false,
+    });
+  };
+
   const handleEdit = (item: MenuItem) => {
     setEditingItem(item);
     setDialogOpen(true);
@@ -153,11 +216,52 @@ export default function MenuItemsPage() {
             Quản lý menu items ({total} món ăn)
           </p>
         </div>
-        <Button onClick={handleCreate}>
-          <Plus className="mr-2 h-4 w-4" />
-          Thêm món ăn
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/menu/preview">Xem trước Menu</Link>
+          </Button>
+          <Button onClick={handleCreate}>
+            <Plus className="mr-2 h-4 w-4" />
+            Thêm món ăn
+          </Button>
+        </div>
       </div>
+
+      {/* Bulk Actions */}
+      {selectedItems.size > 0 && (
+        <Card>
+          <CardContent className="flex items-center justify-between py-3">
+            <span className="text-sm text-muted-foreground">
+              Đã chọn {selectedItems.size} món ăn
+            </span>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleBulkEnable}
+                disabled={bulkToggleMutation.isPending}
+              >
+                Bật tất cả
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleBulkDisable}
+                disabled={bulkToggleMutation.isPending}
+              >
+                Tắt tất cả
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedItems(new Set())}
+              >
+                Bỏ chọn
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Filters */}
       <div className="flex flex-col gap-4 md:flex-row">
@@ -243,6 +347,17 @@ export default function MenuItemsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-12">
+                    <Checkbox
+                      checked={
+                        menuItems.length > 0 &&
+                        menuItems.every((item) =>
+                          selectedItems.has(item.id),
+                        )
+                      }
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </TableHead>
                   <TableHead>Hình ảnh</TableHead>
                   <TableHead>Tên món</TableHead>
                   <TableHead>Danh mục</TableHead>
@@ -254,6 +369,14 @@ export default function MenuItemsPage() {
               <TableBody>
                 {menuItems.map((item) => (
                   <TableRow key={item.id}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedItems.has(item.id)}
+                        onCheckedChange={(checked) =>
+                          handleSelectItem(item.id, checked === true)
+                        }
+                      />
+                    </TableCell>
                     <TableCell>
                       {item.imageUrl ? (
                         <img
