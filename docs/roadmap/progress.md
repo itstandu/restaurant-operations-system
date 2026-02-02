@@ -343,6 +343,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 ## Notes
 
 ### Phase 1 ✅
+
 - **Phase 1 hoàn thành 100%**
 - API IAM module hoàn thành 100% với HTTP-only cookies
 - Admin UI foundation hoàn thành với dark mode, pagination
@@ -352,6 +353,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - CI/CD pipeline đã setup với GitHub Actions
 
 ### Phase 2 ✅
+
 - **Phase 2 hoàn thành 100%**
 - API Menu Management: Category và MenuItem modules với CRUD APIs
 - API Table & QR: Table và QR Code modules với generation và resolution
