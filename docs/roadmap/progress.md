@@ -316,6 +316,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 11. ✅ feat(admin): add role management with permission matrix
 12. ✅ feat(admin): add tenant settings page
 13. ✅ docs: Phase 1 completion - update roadmap and progress
+14. ✅ style: fix Prettier formatting for CI (docker-compose, pnpm-lock, next-env.d)
 
 ---
 
