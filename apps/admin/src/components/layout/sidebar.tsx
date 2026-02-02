@@ -26,10 +26,6 @@ const navigation = [
     name: 'Menu',
     href: '/menu/categories',
     icon: UtensilsCrossed,
-    children: [
-      { name: 'Danh mục', href: '/menu/categories' },
-      { name: 'Món ăn', href: '/menu/items' },
-    ],
   },
   { name: 'Bàn', href: '/tables', icon: Table },
   { name: 'Cài đặt', href: '/settings', icon: Settings },
