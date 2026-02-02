@@ -268,8 +268,8 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Order search (by ID, table, customer) ✅
 - [x] Order statistics cards ✅
 - [x] Auto-refresh mechanism (30 seconds) ✅
-- [ ] Order date range filter (deferred)
-- [ ] Order export (CSV/PDF) (deferred)
+- [x] Order date range filter ✅
+- [x] Order export (CSV) ✅
 
 **Deliverables:**
 
@@ -305,15 +305,17 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Order priority highlighting (urgency colors) ✅
 - [x] Time elapsed indicator per order ✅
 - [x] Kitchen statistics display ✅
-- [ ] Audio notification on new orders (deferred to Phase 5)
+- [x] Audio notification on new orders ✅
 - [ ] Kitchen view filters (by station - future)
 
-#### Admin UI: Order Monitoring Dashboard
+#### Admin UI: Order Monitoring Dashboard ✅
 
-- [ ] Active orders overview widget (deferred)
-- [ ] Orders by status chart (deferred)
-- [ ] Average preparation time widget (deferred)
-- [ ] Kitchen load indicator (deferred)
+- [x] Active orders overview widget ✅
+- [x] Average wait time calculation ✅
+- [x] Kitchen load indicator ✅
+- [x] Order status distribution (progress bars) ✅
+- [x] Urgency breakdown ✅
+- [x] Item statistics ✅
 
 **Deliverables:**
 
@@ -321,7 +323,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - ✅ Order item status management APIs
 - ✅ Order status auto-updates
 - ✅ Admin Kitchen Display UI complete
-- ✅ Basic kitchen monitoring dashboard
+- ✅ Kitchen monitoring dashboard complete
 
 ---
 
