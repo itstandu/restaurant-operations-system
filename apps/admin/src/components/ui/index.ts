@@ -42,6 +42,7 @@ export { Label } from './label';
 export { Pagination } from './pagination';
 export { Separator } from './separator';
 export { Spinner } from './spinner';
+export { Switch } from './switch';
 export {
   Table,
   TableBody,
@@ -52,6 +53,7 @@ export {
   TableHeader,
   TableRow,
 } from './table';
+export { Textarea } from './textarea';
 export { ThemeToggle } from './theme-toggle';
 export {
   Toast,
