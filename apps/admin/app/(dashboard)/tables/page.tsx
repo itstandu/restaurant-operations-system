@@ -20,6 +20,7 @@ import {
 } from '@/components/ui';
 import { tablesApi, type Table } from '@/lib/tables-api';
 
+import { BulkCreateTableDialog } from './bulk-create-dialog';
 import { ConfirmDialog } from './confirm-dialog';
 import { TableFormDialog } from './table-form-dialog';
 
@@ -30,6 +31,8 @@ export default function TablesPage() {
   const [editingTable, setEditingTable] = React.useState<Table | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [tableToDelete, setTableToDelete] = React.useState<Table | null>(null);
+  const [bulkCreateDialogOpen, setBulkCreateDialogOpen] =
+    React.useState(false);
 
   const { data: tables = [], isLoading } = useQuery({
     queryKey: ['tables'],
@@ -106,10 +109,15 @@ export default function TablesPage() {
             Quản lý bàn ăn ({filteredTables.length} bàn)
           </p>
         </div>
-        <Button onClick={handleCreate}>
-          <Plus className="mr-2 h-4 w-4" />
-          Thêm bàn
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setBulkCreateDialogOpen(true)}>
+            Tạo nhiều bàn
+          </Button>
+          <Button onClick={handleCreate}>
+            <Plus className="mr-2 h-4 w-4" />
+            Thêm bàn
+          </Button>
+        </div>
       </div>
 
       {/* Search */}
@@ -235,6 +243,12 @@ export default function TablesPage() {
         open={dialogOpen}
         onClose={handleCloseDialog}
         table={editingTable}
+      />
+
+      {/* Bulk Create Dialog */}
+      <BulkCreateTableDialog
+        open={bulkCreateDialogOpen}
+        onClose={() => setBulkCreateDialogOpen(false)}
       />
 
       {/* Delete Confirm Dialog */}
