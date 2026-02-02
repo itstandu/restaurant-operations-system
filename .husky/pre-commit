@@ -5,8 +5,6 @@
 # lint-staged sẽ tự động stage lại các file đã được format/fix
 pnpm exec lint-staged
 
-# Chạy type-check để đảm bảo không có lỗi type
-# (chỉ chạy nếu lint-staged thành công)
-# Note: Không chạy lint toàn bộ project vì lint-staged đã check staged files rồi
-# Chỉ cần type-check để đảm bảo không có lỗi type
-pnpm run type-check
+# Chạy validate để chặn commit nếu dự án không đạt chuẩn
+# (lint + format:check + type-check + build)
+pnpm run validate

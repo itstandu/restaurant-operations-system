@@ -1,4 +1,4 @@
-import { IsArray, IsEnum, IsUUID, ArrayMinSize } from 'class-validator';
+import { ArrayMinSize, IsArray, IsEnum, IsUUID } from 'class-validator';
 
 import { OrderItemStatus } from '../../generated/prisma/client';
 
