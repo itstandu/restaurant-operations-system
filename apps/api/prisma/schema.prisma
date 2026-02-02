@@ -177,7 +177,7 @@ model QRCode {
   id        String    @id @default(uuid())
   tenantId  String
   tableId   String    @unique
-  code      String    @unique @default(uuid())
+  code      String    @unique
   expiresAt DateTime?
   createdAt DateTime  @default(now())
 
