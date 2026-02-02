@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "nest start --watch",
-    "build": "nest build",
+    "build": "pnpm exec prisma generate && nest build",
     "start": "nest start",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
@@ -12,7 +12,7 @@
     "lint:fix": "eslint \"{src,apps,libs}/**/*.ts\" --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "type-check": "tsc --noEmit"
+    "type-check": "pnpm exec prisma generate && tsc --noEmit"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.11",
