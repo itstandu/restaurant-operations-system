@@ -8,12 +8,12 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 | ------------------------------- | ------ | ---------------------- | ----------------------------------------------- | --------------------- |
 | **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM APIs + Admin Auth UI        | 🟢 Completed (100%)   |
 | **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🟢 Completed (100%)   |
-| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🔴 Not Started        |
+| **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🟢 Completed (100%)   |
 | **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🔴 Not Started        |
 | **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🔴 Not Started        |
 | **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started        |
 | **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started        |
-| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~50%) |
+| **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~75%) |
 | **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                                | 🔴 Not Started        |
 
 ## Tech Stack - Admin UI
@@ -236,37 +236,40 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 **Duration**: 4 tuần
 **Goal**: Order management, kitchen workflow APIs và Admin UI tương ứng
+**Status**: 🟢 Completed (100%)
 
 ### Sprint 5: Order Management
 
 **Week 9-10**
 
-#### API: Order Core Module
+#### API: Order Core Module ✅
 
-- [ ] Order entity và repository
-- [ ] OrderItem entity và repository
-- [ ] Order creation API
-- [ ] Order items management
-- [ ] Order total calculation
+- [x] Order entity và repository ✅
+- [x] OrderItem entity và repository ✅
+- [x] Order creation API ✅
+- [x] Order items management ✅
+- [x] Order total calculation ✅
 
-#### API: Order State Machine Module
+#### API: Order State Machine Module ✅
 
-- [ ] Order state machine implementation
-- [ ] State transition validation
-- [ ] Order confirmation API
-- [ ] Order cancellation API
+- [x] Order state machine implementation ✅
+- [x] State transition validation ✅
+- [x] Order confirmation API ✅
+- [x] Order cancellation API ✅
 
-#### Admin UI: Order Management Pages
+#### Admin UI: Order Management Pages ✅
 
-- [ ] Order list page với advanced DataTable
-- [ ] Order status filter tabs (All, Pending, Confirmed, etc.)
-- [ ] Order detail page/modal
-- [ ] Order items list with status
-- [ ] Order timeline/history component
-- [ ] Order actions (confirm, cancel, complete)
-- [ ] Order search (by ID, table, customer)
-- [ ] Order date range filter
-- [ ] Order export (CSV/PDF)
+- [x] Order list page với advanced DataTable ✅
+- [x] Order status filter tabs (All, Pending, Confirmed, etc.) ✅
+- [x] Order detail page/modal ✅
+- [x] Order items list with status ✅
+- [x] Order timeline/history component ✅
+- [x] Order actions (confirm, cancel, complete, mark paid) ✅
+- [x] Order search (by ID, table, customer) ✅
+- [x] Order statistics cards ✅
+- [x] Auto-refresh mechanism (30 seconds) ✅
+- [ ] Order date range filter (deferred)
+- [ ] Order export (CSV/PDF) (deferred)
 
 **Deliverables:**
 
@@ -279,36 +282,38 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 **Week 11-12**
 
-#### API: Kitchen Display Module
+#### API: Kitchen Display Module ✅
 
-- [ ] Kitchen orders API
-- [ ] Order filtering và sorting
-- [ ] Kitchen statistics API
+- [x] Kitchen orders API ✅
+- [x] Order filtering và sorting ✅
+- [x] Kitchen statistics API ✅
 
-#### API: Order Item Status Module
+#### API: Order Item Status Module ✅
 
-- [ ] Order item status updates
-- [ ] Order status auto-update logic
-- [ ] Kitchen status update APIs
+- [x] Order item status updates ✅
+- [x] Order status auto-update logic ✅
+- [x] Kitchen status update APIs ✅
 
-#### Admin UI: Kitchen Display System (KDS)
+#### Admin UI: Kitchen Display System (KDS) ✅
 
-- [ ] Kitchen display page (full-screen optimized)
-- [ ] Order card component với items list
-- [ ] Order item status buttons (Preparing → Ready)
-- [ ] Order completion button
-- [ ] Auto-refresh/polling mechanism
-- [ ] Audio notification on new orders
-- [ ] Order priority highlighting
-- [ ] Time elapsed indicator per order
+- [x] Kitchen display page (full-screen optimized) ✅
+- [x] Order card component với items list ✅
+- [x] 3-column Kanban layout (Confirmed → Preparing → Ready) ✅
+- [x] Order item status buttons (PENDING → PREPARING → READY → SERVED) ✅
+- [x] Order completion button ✅
+- [x] Auto-refresh/polling mechanism (10 seconds) ✅
+- [x] Order priority highlighting (urgency colors) ✅
+- [x] Time elapsed indicator per order ✅
+- [x] Kitchen statistics display ✅
+- [ ] Audio notification on new orders (deferred to Phase 5)
 - [ ] Kitchen view filters (by station - future)
 
 #### Admin UI: Order Monitoring Dashboard
 
-- [ ] Active orders overview widget
-- [ ] Orders by status chart
-- [ ] Average preparation time widget
-- [ ] Kitchen load indicator
+- [ ] Active orders overview widget (deferred)
+- [ ] Orders by status chart (deferred)
+- [ ] Average preparation time widget (deferred)
+- [ ] Kitchen load indicator (deferred)
 
 **Deliverables:**
 
@@ -714,11 +719,11 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 ### Milestone 3: Order Management Complete (End of Sprint 6)
 
-- ✅ Order creation và state machine (API)
-- ✅ Kitchen workflow working (API)
-- ✅ Order tracking complete (API)
-- ✅ Admin Order Management UI complete
-- ✅ Admin Kitchen Display UI complete
+- [x] Order creation và state machine (API) ✅
+- [x] Kitchen workflow working (API) ✅
+- [x] Order tracking complete (API) ✅
+- [x] Admin Order Management UI complete ✅
+- [x] Admin Kitchen Display UI complete ✅
 
 ### Milestone 4: MVP Complete (End of Sprint 8)
 
