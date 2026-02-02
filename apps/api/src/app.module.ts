@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth';
 import { CategoryModule } from './category';
+import { MenuItemModule } from './menu-item';
 import { PermissionModule } from './permission';
 import { PrismaModule } from './prisma';
 import { RoleModule } from './role';
@@ -24,6 +25,7 @@ import { UserModule } from './user';
     RoleModule,
     PermissionModule,
     CategoryModule,
+    MenuItemModule,
   ],
   controllers: [AppController],
   providers: [AppService],
