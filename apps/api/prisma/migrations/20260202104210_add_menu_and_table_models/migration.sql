@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS "qr_codes" (
     "id" TEXT NOT NULL,
     "tenantId" TEXT NOT NULL,
     "tableId" TEXT NOT NULL,
-    "code" TEXT NOT NULL DEFAULT gen_random_uuid()::text,
+    "code" TEXT NOT NULL,
     "expiresAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
