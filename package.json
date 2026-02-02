@@ -21,7 +21,14 @@
     "docker:down": "docker-compose down",
     "docker:logs": "docker-compose logs -f",
     "docker:dev": "docker-compose -f docker-compose.dev.yml up --build",
-    "docker:dev:down": "docker-compose -f docker-compose.dev.yml down"
+    "docker:dev:down": "docker-compose -f docker-compose.dev.yml down",
+    "prisma:generate": "pnpm --filter api exec prisma generate",
+    "prisma:migrate": "pnpm --filter api exec prisma migrate dev --seed",
+    "prisma:migrate:deploy": "pnpm --filter api exec prisma migrate deploy",
+    "prisma:studio": "pnpm --filter api exec prisma studio",
+    "prisma:format": "pnpm --filter api exec prisma format",
+    "prisma:validate": "pnpm --filter api exec prisma validate",
+    "prisma:seed": "pnpm --filter api exec ts-node prisma/seed.ts"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
