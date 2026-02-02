@@ -20,7 +20,7 @@ import { UserModule } from './user';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['../../.env', '.env'],
+      envFilePath: '.env',
     }),
     PrismaModule,
     TenantModule,
