@@ -42,7 +42,7 @@
     "packages/**/*.{js,jsx,ts,tsx}": [
       "prettier --write"
     ],
-    "*.{json,css,scss,md}": [
+    "*.{json,css,scss,md,yaml,yml}": [
       "prettier --write"
     ]
   }
