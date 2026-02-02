@@ -5,7 +5,7 @@
 IAM là foundation context, cung cấp authentication, authorization, và user management.
 
 **Timeline**: Sprint 1
-**Status**: 🟡 In Progress
+**Status**: 🟢 Completed (Phase 1)
 
 **Modules:**
 

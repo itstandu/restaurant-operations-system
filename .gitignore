@@ -36,6 +36,9 @@ out/
 build
 dist
 
+# Prisma Generated
+**/generated/prisma
+
 # IDEs and editors
 /.idea
 .project
