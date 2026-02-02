@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 
 import {
-  OrderStatus,
   OrderItemStatus,
+  OrderStatus,
   Prisma,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
@@ -164,7 +164,7 @@ export class KitchenService {
     // Update item status in transaction
     const result = await this.prisma.$transaction(async (tx) => {
       // Update item status
-      const updatedItem = await tx.orderItem.update({
+      await tx.orderItem.update({
         where: { id: itemId },
         data: {
           status: dto.status,

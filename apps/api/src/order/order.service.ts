@@ -5,17 +5,17 @@ import {
 } from '@nestjs/common';
 
 import {
-  OrderStatus,
   OrderItemStatus,
+  OrderStatus,
   Prisma,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
 
 import {
+  AddOrderItemDto,
   CreateOrderDto,
   OrderPaginationQueryDto,
   UpdateOrderDto,
-  AddOrderItemDto,
   UpdateOrderItemDto,
 } from './dto';
 
@@ -140,7 +140,10 @@ export class OrderService {
 
     // Prepare order items with prices
     const orderItemsData = dto.items.map((item) => {
-      const menuItem = menuItemMap.get(item.menuItemId)!;
+      const menuItem = menuItemMap.get(item.menuItemId);
+      if (!menuItem) {
+        throw new Error(`Menu item not found: ${item.menuItemId}`);
+      }
       const unitPrice = Number(menuItem.price);
       const totalPrice = unitPrice * item.quantity;
 
@@ -164,9 +167,14 @@ export class OrderService {
 
     // Create order with items in a transaction
     const order = await this.prisma.$transaction(async (tx) => {
+      const tenantId = dto.tenantId;
+      if (!tenantId) {
+        throw new Error('Tenant ID is required');
+      }
+
       const newOrder = await tx.order.create({
         data: {
-          tenantId: dto.tenantId!,
+          tenantId,
           tableId: dto.tableId,
           orderNumber,
           customerName: dto.customerName,

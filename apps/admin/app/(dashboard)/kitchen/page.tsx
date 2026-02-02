@@ -2,6 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  BarChart3,
+  Bell,
+  BellOff,
   ChefHat,
   Clock,
   CookingPot,
@@ -9,6 +12,7 @@ import {
   Timer,
   Utensils,
 } from 'lucide-react';
+import Link from 'next/link';
 import * as React from 'react';
 
 import { Badge, Button, Card, CardContent, Spinner } from '@/components/ui';
@@ -47,9 +51,78 @@ const NEXT_STATUS: Record<OrderItemStatus, OrderItemStatus | null> = {
   SERVED: null,
 };
 
+// Custom hook for audio notification
+function useAudioNotification() {
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const [soundEnabled, setSoundEnabled] = React.useState(true);
+  const [hasInteracted, setHasInteracted] = React.useState(false);
+
+  React.useEffect(() => {
+    // Create audio element with a notification sound
+    // Using a simple beep sound encoded as base64
+    const beepSound =
+      'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleSlChP/1TQQFFkRtepW1wLRkKQ4scpm85NNqGAomX6HI9bI9AwBLfJe82rdqHAkjYbPE9rY2AAM9dZO1yL9tHggiYLO/8LUyAANEfpK1xL9sHggiYLO/8LMwAANEfpK1xL9sHggiYLO+77MvAANEfpK1xL9sHggiYLO+77IuAANEfpK1xL9sHggiYLO+77IuAANEfpK1w79sHggiYLO+77IuAANEfpK1w79sHgghYLO+77ItAANEfpO1w79tHgghYLO+7rItAANEfpO1w79tHQghYLO+7rIsAANEf5O1w79tHQchYLO+7rIsAANFf5O1wr9uHQchYLS+7bIsAANFf5O1wr9uHAchYLS+7bIrAANFf5O1wr9uHAchYLS97bEqAANFf5O1wr5uHAchYLS97bEqAANFf5O1wb5uGwchYLS97LEpAANFf5S1wb5uGwYhYbS97LAoAANFgJS0wb5vGwYhYbS87K8nAANGgJS0wL5vGgYhYbS87K8mAANGgJSzwL5vGgYhYbS767AmAANGgJSzv75wGgYhYbW767AlAANGgJWzv75wGQUhYrW767AkAANGgJWzv71wGQUhYrW66q8jAANGgJWyvr1xGQUhYrW66a8iAANGgZWyvr1xGAUhYrW66a4hAANGgZWyvb1yGAQhY7a56a4gAANHgZWyu71yFwQhY7a56K0fAANHgZaxu7xzFwQiY7a56KweAANHgpaxurxzFgQiY7a45qwdAANHgpaxurx0FgQiZLe45qsbAANHgpawtrt0FQMiZLe45aoaAANHg5awtrp1FQMiZLe34qkZAANIg5avtbl1FAMiZbe34agYAANIg5evtbl2FAIiZri34KcXAANIg5eutbh2EwIjZ7i24KYWAANIhJeut7h3EwIjZ7i136UVAANJhJettrd3EgEjaLm136QUAANJhJettrd4EgEjaLm13qMTAANJhZestr13EQEjaLq13aIRAANJhZertrx4EQAjabq03aEQAANJhZertrx5EP8iabq03KAPAANKhpeqtbt5D/8ia7u028AOAANKhpeqtLp6Dv4ibLu028AOAANKh5eptr16Dv4ibLy02r8NAANKh5emtLl7Df0ibry017sLAANLh5eltLh7DP0jb7y017oKAANLiJelsbh8C/wjcL2z1bgJAANLiJijsbZ8CvsjcL6y07YIAANMiZiisbV9CfojcsKw0bQHAANNipmhsLN+CPkjdcWuzrEGAANPi5qfrrF/BvgkeciryK0EAANSL5ydrq9/BPYZAL+oz6kCAAA=';
+
+    audioRef.current = new Audio(beepSound);
+    audioRef.current.volume = 0.5;
+
+    // Check if sound was previously enabled
+    const savedSoundPref = localStorage.getItem('kitchen-sound-enabled');
+    if (savedSoundPref !== null) {
+      setSoundEnabled(savedSoundPref === 'true');
+    }
+  }, []);
+
+  const playNotification = React.useCallback(() => {
+    if (soundEnabled && hasInteracted && audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(() => {
+        // Ignore play errors (usually due to autoplay policy)
+      });
+    }
+  }, [soundEnabled, hasInteracted]);
+
+  const toggleSound = React.useCallback(() => {
+    const newValue = !soundEnabled;
+    setSoundEnabled(newValue);
+    localStorage.setItem('kitchen-sound-enabled', String(newValue));
+
+    // Mark as interacted when user clicks
+    if (!hasInteracted) {
+      setHasInteracted(true);
+    }
+
+    // Play test sound when enabling
+    if (newValue && audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(() => {});
+    }
+  }, [soundEnabled, hasInteracted]);
+
+  const enableInteraction = React.useCallback(() => {
+    setHasInteracted(true);
+  }, []);
+
+  return {
+    soundEnabled,
+    playNotification,
+    toggleSound,
+    enableInteraction,
+    hasInteracted,
+  };
+}
+
 export default function KitchenPage() {
   const queryClient = useQueryClient();
   const [autoRefresh, setAutoRefresh] = React.useState(true);
+  const previousOrderCountRef = React.useRef<number | null>(null);
+  const {
+    soundEnabled,
+    playNotification,
+    toggleSound,
+    enableInteraction,
+    hasInteracted,
+  } = useAudioNotification();
 
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ['kitchen-orders'],
@@ -67,7 +140,23 @@ export default function KitchenPage() {
     refetchInterval: autoRefresh ? 10000 : false,
   });
 
-  const orders = data?.data ?? [];
+  const orders = React.useMemo(() => data?.data ?? [], [data?.data]);
+
+  // Check for new orders and play notification
+  React.useEffect(() => {
+    const confirmedCount = orders.filter(
+      (o) => o.status === 'CONFIRMED',
+    ).length;
+
+    if (previousOrderCountRef.current !== null) {
+      // If there are more confirmed orders than before, play notification
+      if (confirmedCount > previousOrderCountRef.current) {
+        playNotification();
+      }
+    }
+
+    previousOrderCountRef.current = confirmedCount;
+  }, [orders, playNotification]);
 
   const updateItemMutation = useMutation({
     mutationFn: ({
@@ -102,8 +191,12 @@ export default function KitchenPage() {
     const diffMs = now.getTime() - created.getTime();
     const diffMins = Math.floor(diffMs / 60000);
 
-    if (diffMins < 1) return '< 1 phút';
-    if (diffMins < 60) return `${diffMins} phút`;
+    if (diffMins < 1) {
+      return '< 1 phút';
+    }
+    if (diffMins < 60) {
+      return `${diffMins} phút`;
+    }
     const diffHours = Math.floor(diffMins / 60);
     return `${diffHours}h ${diffMins % 60}p`;
   };
@@ -113,7 +206,9 @@ export default function KitchenPage() {
     const created = new Date(dateStr);
     const diffMins = Math.floor((now.getTime() - created.getTime()) / 60000);
 
-    if (diffMins >= 30) return 'border-red-500 bg-red-50 dark:bg-red-950';
+    if (diffMins >= 30) {
+      return 'border-red-500 bg-red-50 dark:bg-red-950';
+    }
     if (diffMins >= 15) {
       return 'border-orange-500 bg-orange-50 dark:bg-orange-950';
     }
@@ -121,6 +216,7 @@ export default function KitchenPage() {
   };
 
   const handleRefresh = () => {
+    enableInteraction();
     refetch();
     refetchStats();
   };
@@ -148,7 +244,7 @@ export default function KitchenPage() {
           {statistics && (
             <div className="flex items-center gap-4 rounded-lg border bg-card px-4 py-2">
               <div className="text-center">
-                <p className="text-xs text-muted-foreground">Chờ xác nhận</p>
+                <p className="text-xs text-muted-foreground">Chờ xử lý</p>
                 <p className="text-xl font-bold text-blue-500">
                   {statistics.orders.confirmed}
                 </p>
@@ -171,10 +267,32 @@ export default function KitchenPage() {
           )}
 
           {/* Controls */}
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/kitchen/monitor">
+              <BarChart3 className="mr-2 h-4 w-4" />
+              Monitor
+            </Link>
+          </Button>
+          <Button
+            variant={soundEnabled ? 'default' : 'outline'}
+            size="sm"
+            onClick={toggleSound}
+            title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+          >
+            {soundEnabled ? (
+              <Bell className="mr-2 h-4 w-4" />
+            ) : (
+              <BellOff className="mr-2 h-4 w-4" />
+            )}
+            {soundEnabled ? 'Âm thanh: BẬT' : 'Âm thanh: TẮT'}
+          </Button>
           <Button
             variant={autoRefresh ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setAutoRefresh(!autoRefresh)}
+            onClick={() => {
+              enableInteraction();
+              setAutoRefresh(!autoRefresh);
+            }}
           >
             <Timer className="mr-2 h-4 w-4" />
             {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}
@@ -192,6 +310,18 @@ export default function KitchenPage() {
           </Button>
         </div>
       </div>
+
+      {/* Sound activation notice */}
+      {!hasInteracted && soundEnabled && (
+        <button
+          type="button"
+          onClick={enableInteraction}
+          className="w-full cursor-pointer rounded-lg border border-yellow-500 bg-yellow-50 p-3 text-center text-sm text-yellow-800 transition-colors hover:bg-yellow-100 dark:bg-yellow-950 dark:text-yellow-200 dark:hover:bg-yellow-900"
+        >
+          <Bell className="mr-2 inline-block h-4 w-4" />
+          Nhấp vào đây để kích hoạt thông báo âm thanh
+        </button>
+      )}
 
       {/* Loading State */}
       {isLoading ? (

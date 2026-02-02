@@ -1,12 +1,14 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import {
   Ban,
   Check,
   ChefHat,
   Clock,
   CreditCard,
+  Download,
   Eye,
   MoreHorizontal,
   Plus,
@@ -19,6 +21,7 @@ import {
   Button,
   Card,
   CardContent,
+  DateRangePicker,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -84,10 +87,13 @@ export default function OrdersPage() {
     'ALL',
   );
   const [tableFilter, setTableFilter] = React.useState<string>('');
+  const [startDate, setStartDate] = React.useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = React.useState<Date | undefined>(undefined);
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = React.useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
   const [orderToCancel, setOrderToCancel] = React.useState<Order | null>(null);
+  const [isExporting, setIsExporting] = React.useState(false);
 
   // Debounce search input
   React.useEffect(() => {
@@ -104,7 +110,15 @@ export default function OrdersPage() {
   });
 
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['orders', page, debouncedSearch, statusFilter, tableFilter],
+    queryKey: [
+      'orders',
+      page,
+      debouncedSearch,
+      statusFilter,
+      tableFilter,
+      startDate?.toISOString(),
+      endDate?.toISOString(),
+    ],
     queryFn: () =>
       ordersApi.getAll({
         page,
@@ -112,6 +126,8 @@ export default function OrdersPage() {
         search: debouncedSearch || undefined,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         tableId: tableFilter || undefined,
+        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
+        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
       }),
     refetchInterval: 30000, // Auto-refresh every 30 seconds
   });
@@ -177,6 +193,73 @@ export default function OrdersPage() {
     }
   };
 
+  const handleExportCSV = async () => {
+    setIsExporting(true);
+    try {
+      // Fetch all orders with current filters (no pagination limit)
+      const allOrders = await ordersApi.getAll({
+        limit: 1000, // Get more orders for export
+        search: debouncedSearch || undefined,
+        status: statusFilter === 'ALL' ? undefined : statusFilter,
+        tableId: tableFilter || undefined,
+        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
+        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+      });
+
+      const ordersToExport = allOrders.data || [];
+
+      // Create CSV content
+      const headers = [
+        'Mã đơn',
+        'Bàn',
+        'Khách hàng',
+        'Số món',
+        'Tổng tiền',
+        'Trạng thái',
+        'Ngày tạo',
+        'Ghi chú',
+      ];
+
+      const rows = ordersToExport.map((order) => [
+        order.orderNumber,
+        order.table ? `Bàn ${order.table.number}` : '-',
+        order.customerName || '-',
+        order.items.length.toString(),
+        order.total.toString(),
+        STATUS_LABELS[order.status],
+        formatDate(order.createdAt),
+        order.note || '-',
+      ]);
+
+      const csvContent = [
+        headers.join(','),
+        ...rows.map((row) =>
+          row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(','),
+        ),
+      ].join('\n');
+
+      // Add BOM for Excel UTF-8 compatibility
+      const BOM = '\uFEFF';
+      const blob = new Blob([BOM + csvContent], {
+        type: 'text/csv;charset=utf-8;',
+      });
+
+      // Download file
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `orders_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      // Export failed silently
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
@@ -200,10 +283,16 @@ export default function OrdersPage() {
     const diffMs = now.getTime() - created.getTime();
     const diffMins = Math.floor(diffMs / 60000);
 
-    if (diffMins < 1) return 'Vừa xong';
-    if (diffMins < 60) return `${diffMins} phút trước`;
+    if (diffMins < 1) {
+      return 'Vừa xong';
+    }
+    if (diffMins < 60) {
+      return `${diffMins} phút trước`;
+    }
     const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours} giờ trước`;
+    if (diffHours < 24) {
+      return `${diffHours} giờ trước`;
+    }
     return `${Math.floor(diffHours / 24)} ngày trước`;
   };
 
@@ -225,6 +314,14 @@ export default function OrdersPage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExportCSV}
+            disabled={isExporting || orders.length === 0}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            {isExporting ? 'Đang xuất...' : 'Xuất CSV'}
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/kitchen">
               <ChefHat className="mr-2 h-4 w-4" />
@@ -316,7 +413,7 @@ export default function OrdersPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-4 md:flex-row">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -341,6 +438,18 @@ export default function OrdersPage() {
             </option>
           ))}
         </select>
+        <DateRangePicker
+          startDate={startDate}
+          endDate={endDate}
+          onStartDateChange={(date) => {
+            setStartDate(date);
+            setPage(1);
+          }}
+          onEndDateChange={(date) => {
+            setEndDate(date);
+            setPage(1);
+          }}
+        />
         <Button variant="outline" onClick={() => refetch()}>
           Làm mới
         </Button>
@@ -356,12 +465,20 @@ export default function OrdersPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <ChefHat className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch || statusFilter !== 'ALL' || tableFilter
+              {debouncedSearch ||
+              statusFilter !== 'ALL' ||
+              tableFilter ||
+              startDate ||
+              endDate
                 ? 'Không tìm thấy đơn hàng'
                 : 'Chưa có đơn hàng nào'}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch || statusFilter !== 'ALL' || tableFilter
+              {debouncedSearch ||
+              statusFilter !== 'ALL' ||
+              tableFilter ||
+              startDate ||
+              endDate
                 ? 'Thử tìm kiếm với bộ lọc khác'
                 : 'Các đơn hàng mới sẽ xuất hiện ở đây'}
             </p>
