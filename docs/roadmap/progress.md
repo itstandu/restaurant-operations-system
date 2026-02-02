@@ -4,15 +4,15 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Tổng quan
 
-**Current Status**: 🟢 Phase 1 - Foundation (Completed)  
-**Completion**: ~25%  
+**Current Status**: 🟢 Phase 1 - Foundation (Completed)
+**Completion**: ~25%
 **Last Updated**: 2026-02-02
 
 ---
 
 ## Phase 1: Foundation (Sprint 1-2)
 
-**Status**: 🟢 Completed  
+**Status**: 🟢 Completed
 **Progress**: 100%
 
 ### Infrastructure Setup ✅
@@ -96,7 +96,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Phase 2: Core Features (Sprint 3-4)
 
-**Status**: 🔴 Not Started  
+**Status**: 🔴 Not Started
 **Progress**: 0%
 
 ### API: Menu Management ⚪
@@ -132,7 +132,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Phase 3: Kitchen & Workflow (Sprint 5-6)
 
-**Status**: 🔴 Not Started  
+**Status**: 🔴 Not Started
 **Progress**: 0%
 
 ### API: Order Management ⚪
@@ -166,7 +166,7 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Phase 4: MVP Completion (Sprint 7-8)
 
-**Status**: 🔴 Not Started  
+**Status**: 🔴 Not Started
 **Progress**: 0%
 
 ### API: Payment & Testing ⚪
