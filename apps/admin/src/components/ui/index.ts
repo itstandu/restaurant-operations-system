@@ -1,6 +1,5 @@
 export { Avatar, AvatarFallback, AvatarImage } from './avatar';
 export { Button, buttonVariants } from './button';
-export { Checkbox } from './checkbox';
 export {
   Card,
   CardContent,
@@ -9,6 +8,7 @@ export {
   CardHeader,
   CardTitle,
 } from './card';
+export { Checkbox } from './checkbox';
 export {
   Dialog,
   DialogClose,

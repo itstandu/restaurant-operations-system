@@ -1,9 +1,9 @@
 'use client';
 
-import { GripVertical } from 'lucide-react';
-import * as React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { GripVertical } from 'lucide-react';
+import * as React from 'react';
 
 import {
   Button,
@@ -98,9 +98,7 @@ export function CategoryListItem({
                   Chỉnh sửa
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() =>
-                    onToggleStatus(category.id, category.isActive)
-                  }
+                  onClick={() => onToggleStatus(category.id, category.isActive)}
                 >
                   {category.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
                 </DropdownMenuItem>

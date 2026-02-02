@@ -54,8 +54,9 @@ export const menuItemsApi = {
     if (params?.limit) searchParams.set('limit', String(params.limit));
     if (params?.search) searchParams.set('search', params.search);
     if (params?.categoryId) searchParams.set('categoryId', params.categoryId);
-    if (params?.isAvailable !== undefined)
+    if (params?.isAvailable !== undefined) {
       searchParams.set('isAvailable', String(params.isAvailable));
+    }
 
     const queryString = searchParams.toString();
     const url = queryString ? `/menu-items?${queryString}` : '/menu-items';

@@ -93,10 +93,7 @@ export class MenuItemService {
         include: {
           category: true,
         },
-        orderBy: [
-          { category: { displayOrder: 'asc' } },
-          { createdAt: 'desc' },
-        ],
+        orderBy: [{ category: { displayOrder: 'asc' } }, { createdAt: 'desc' }],
         skip,
         take: limit,
       }),

@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Printer, QrCode, RefreshCw } from 'lucide-react';
-import * as React from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import * as React from 'react';
 
 import {
   Button,
@@ -91,9 +91,7 @@ export default function QRCodePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">
-            QR Code - Bàn {table.number}
-          </h1>
+          <h1 className="text-2xl font-bold">QR Code - Bàn {table.number}</h1>
           <p className="text-muted-foreground">
             Quản lý QR code cho bàn {table.number}
           </p>
@@ -153,7 +151,8 @@ export default function QRCodePage() {
                 </p>
                 {qrCode.expiresAt && (
                   <p className="text-xs text-muted-foreground">
-                    Hết hạn: {new Date(qrCode.expiresAt).toLocaleString('vi-VN')}
+                    Hết hạn:{' '}
+                    {new Date(qrCode.expiresAt).toLocaleString('vi-VN')}
                   </p>
                 )}
               </div>

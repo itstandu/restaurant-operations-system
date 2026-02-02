@@ -7,9 +7,9 @@ import {
   Menu as MenuIcon,
   Settings,
   Shield,
+  Table,
   Users,
   UtensilsCrossed,
-  Table,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

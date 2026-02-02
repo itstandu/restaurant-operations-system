@@ -20,9 +20,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { categoriesApi } from '@/lib/categories-api';
 import {
-  menuItemsApi,
-  type MenuItem,
   type CreateMenuItemDto,
+  type MenuItem,
+  menuItemsApi,
   type UpdateMenuItemDto,
 } from '@/lib/menu-items-api';
 
@@ -31,7 +31,11 @@ const menuItemSchema = z.object({
   name: z.string().min(1, 'Tên món ăn không được để trống'),
   description: z.string().optional(),
   price: z.number().min(0, 'Giá phải lớn hơn hoặc bằng 0'),
-  imageUrl: z.string().url('URL hình ảnh không hợp lệ').optional().or(z.literal('')),
+  imageUrl: z
+    .string()
+    .url('URL hình ảnh không hợp lệ')
+    .optional()
+    .or(z.literal('')),
 });
 
 type FormData = z.infer<typeof menuItemSchema>;

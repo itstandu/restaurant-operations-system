@@ -17,7 +17,7 @@ import {
   Label,
   Spinner,
 } from '@/components/ui';
-import { tablesApi, type CreateTableDto } from '@/lib/tables-api';
+import { type CreateTableDto, tablesApi } from '@/lib/tables-api';
 
 const bulkCreateSchema = z.object({
   count: z.number().int().min(1).max(50),
@@ -73,9 +73,9 @@ export function BulkCreateTableDialog({
         try {
           const result = await tablesApi.create(table);
           results.push(result);
-        } catch (error) {
+        } catch {
           // Continue with next table if one fails
-          console.error(`Failed to create table ${table.number}:`, error);
+          // Error is silently ignored to allow bulk creation to continue
         }
       }
       return results;

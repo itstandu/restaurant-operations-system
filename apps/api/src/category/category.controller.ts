@@ -40,10 +40,7 @@ export class CategoryController {
   }
 
   @Patch('reorder')
-  reorder(
-    @TenantId() tenantId: string,
-    @Body() dto: ReorderCategoriesDto,
-  ) {
+  reorder(@TenantId() tenantId: string, @Body() dto: ReorderCategoriesDto) {
     return this.categoryService.reorder(tenantId, dto);
   }
 

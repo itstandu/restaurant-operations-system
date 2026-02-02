@@ -27,10 +27,7 @@ import {
   TableRow,
 } from '@/components/ui';
 import { categoriesApi } from '@/lib/categories-api';
-import {
-  menuItemsApi,
-  type MenuItem,
-} from '@/lib/menu-items-api';
+import { type MenuItem, menuItemsApi } from '@/lib/menu-items-api';
 
 import { ConfirmDialog } from './confirm-dialog';
 import { MenuItemFormDialog } from './menu-item-form-dialog';
@@ -49,9 +46,7 @@ export default function MenuItemsPage() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingItem, setEditingItem] = React.useState<MenuItem | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
-  const [itemToDelete, setItemToDelete] = React.useState<MenuItem | null>(
-    null,
-  );
+  const [itemToDelete, setItemToDelete] = React.useState<MenuItem | null>(null);
   const [selectedItems, setSelectedItems] = React.useState<Set<string>>(
     new Set(),
   );
@@ -300,11 +295,7 @@ export default function MenuItemsPage() {
           onChange={(e) => {
             const value = e.target.value;
             setAvailabilityFilter(
-              value === ''
-                ? undefined
-                : value === 'available'
-                  ? true
-                  : false,
+              value === '' ? undefined : value === 'available' ? true : false,
             );
             setPage(1);
           }}
@@ -322,12 +313,16 @@ export default function MenuItemsPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch || categoryFilter || availabilityFilter !== undefined
+              {debouncedSearch ||
+              categoryFilter ||
+              availabilityFilter !== undefined
                 ? 'Không tìm thấy món ăn'
                 : 'Chưa có món ăn nào'}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch || categoryFilter || availabilityFilter !== undefined
+              {debouncedSearch ||
+              categoryFilter ||
+              availabilityFilter !== undefined
                 ? 'Thử tìm kiếm với từ khóa khác'
                 : 'Thêm món ăn mới để bắt đầu'}
             </p>
@@ -351,9 +346,7 @@ export default function MenuItemsPage() {
                     <Checkbox
                       checked={
                         menuItems.length > 0 &&
-                        menuItems.every((item) =>
-                          selectedItems.has(item.id),
-                        )
+                        menuItems.every((item) => selectedItems.has(item.id))
                       }
                       onCheckedChange={handleSelectAll}
                     />

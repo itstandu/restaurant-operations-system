@@ -50,10 +50,7 @@ export class TableService {
       include: {
         qrCode: true,
       },
-      orderBy: [
-        { number: 'asc' },
-        { createdAt: 'asc' },
-      ],
+      orderBy: [{ number: 'asc' }, { createdAt: 'asc' }],
     });
   }
 

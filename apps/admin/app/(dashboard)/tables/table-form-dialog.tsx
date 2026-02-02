@@ -18,9 +18,9 @@ import {
   Spinner,
 } from '@/components/ui';
 import {
-  tablesApi,
-  type Table,
   type CreateTableDto,
+  type Table,
+  tablesApi,
   type UpdateTableDto,
 } from '@/lib/tables-api';
 
@@ -134,9 +134,7 @@ export function TableFormDialog({
               })}
             />
             {errors.capacity && (
-              <p className="text-sm text-red-500">
-                {errors.capacity.message}
-              </p>
+              <p className="text-sm text-red-500">{errors.capacity.message}</p>
             )}
           </div>
 

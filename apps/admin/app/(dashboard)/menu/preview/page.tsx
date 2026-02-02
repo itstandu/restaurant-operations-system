@@ -5,7 +5,14 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import * as React from 'react';
 
-import { Button, Card, CardContent, CardHeader, CardTitle, Spinner } from '@/components/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Spinner,
+} from '@/components/ui';
 import { categoriesApi } from '@/lib/categories-api';
 import { menuItemsApi } from '@/lib/menu-items-api';
 
@@ -20,7 +27,10 @@ export default function MenuPreviewPage() {
     queryFn: () => menuItemsApi.getAll({ limit: 1000 }),
   });
 
-  const menuItems = menuItemsData?.data ?? [];
+  const menuItems = React.useMemo(
+    () => menuItemsData?.data ?? [],
+    [menuItemsData?.data],
+  );
   const isLoading = categoriesLoading || itemsLoading;
 
   const menuItemsByCategory = React.useMemo(() => {

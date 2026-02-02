@@ -1,14 +1,13 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  DndContext,
   closestCenter,
+  DndContext,
+  type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent,
 } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -16,16 +15,11 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search } from 'lucide-react';
 import * as React from 'react';
 
-import {
-  Button,
-  Card,
-  CardContent,
-  Input,
-  Spinner,
-} from '@/components/ui';
+import { Button, Card, CardContent, Input, Spinner } from '@/components/ui';
 import { categoriesApi, type Category } from '@/lib/categories-api';
 
 import { CategoryFormDialog } from './category-form-dialog';
@@ -102,9 +96,7 @@ export default function CategoriesPage() {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const oldIndex = localCategories.findIndex(
-        (cat) => cat.id === active.id,
-      );
+      const oldIndex = localCategories.findIndex((cat) => cat.id === active.id);
       const newIndex = localCategories.findIndex((cat) => cat.id === over.id);
 
       const newCategories = arrayMove(localCategories, oldIndex, newIndex);
