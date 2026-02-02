@@ -5,7 +5,9 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth';
 import { CategoryModule } from './category';
+import { KitchenModule } from './kitchen';
 import { MenuItemModule } from './menu-item';
+import { OrderModule } from './order';
 import { PermissionModule } from './permission';
 import { PrismaModule } from './prisma';
 import { QRCodeModule } from './qr-code';
@@ -30,6 +32,8 @@ import { UserModule } from './user';
     MenuItemModule,
     TableModule,
     QRCodeModule,
+    OrderModule,
+    KitchenModule,
   ],
   controllers: [AppController],
   providers: [AppService],

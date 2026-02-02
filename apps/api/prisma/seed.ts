@@ -438,6 +438,153 @@ async function main() {
     logger.log(`Created table: ${table.number} (capacity: ${table.capacity})`);
   }
 
+  // Create demo orders
+  logger.log('Creating demo orders...');
+
+  // Get menu items for creating orders
+  const allMenuItems = await prisma.menuItem.findMany({
+    where: { tenantId: tenant.id, deletedAt: null },
+  });
+
+  // Get tables
+  const allTables = await prisma.table.findMany({
+    where: { tenantId: tenant.id, deletedAt: null },
+  });
+
+  // Check if orders already exist
+  const existingOrders = await prisma.order.count({
+    where: { tenantId: tenant.id },
+  });
+
+  if (existingOrders === 0 && allMenuItems.length > 0 && allTables.length > 0) {
+    // Create sample orders with different statuses
+    const orderConfigs = [
+      {
+        tableIndex: 0,
+        customerName: 'Nguyễn Văn A',
+        status: 'PENDING' as const,
+        items: [0, 5], // Cà phê đen, Phở bò
+      },
+      {
+        tableIndex: 1,
+        customerName: 'Trần Thị B',
+        status: 'CONFIRMED' as const,
+        items: [1, 3, 8], // Cà phê sữa, Gỏi cuốn, Chè đậu xanh
+      },
+      {
+        tableIndex: 2,
+        customerName: 'Lê Văn C',
+        status: 'PREPARING' as const,
+        items: [6, 2], // Bún chả, Nước cam
+      },
+      {
+        tableIndex: 3,
+        customerName: 'Phạm Thị D',
+        status: 'READY' as const,
+        items: [7, 4, 9], // Cơm gà, Chả giò, Kem dừa
+      },
+    ];
+
+    for (let i = 0; i < orderConfigs.length; i++) {
+      const config = orderConfigs[i];
+      const table = allTables[config.tableIndex % allTables.length];
+      const orderItems = config.items.map(
+        (idx) => allMenuItems[idx % allMenuItems.length],
+      );
+
+      // Calculate totals
+      let subtotal = 0;
+      const itemsData = orderItems.map((item, idx) => {
+        const quantity = (idx % 2) + 1; // 1 or 2
+        const unitPrice = Number(item.price);
+        const totalPrice = unitPrice * quantity;
+        subtotal += totalPrice;
+        return {
+          menuItemId: item.id,
+          quantity,
+          unitPrice,
+          totalPrice,
+          menuItemName: item.name,
+          menuItemImage: item.imageUrl,
+          status:
+            config.status === 'PENDING'
+              ? ('PENDING' as const)
+              : config.status === 'CONFIRMED'
+                ? ('PENDING' as const)
+                : config.status === 'PREPARING'
+                  ? ('PREPARING' as const)
+                  : ('READY' as const),
+        };
+      });
+
+      const orderNumber = `ORD-DEMO-${String(i + 1).padStart(4, '0')}`;
+
+      const order = await prisma.order.create({
+        data: {
+          tenantId: tenant.id,
+          tableId: table?.id,
+          orderNumber,
+          customerName: config.customerName,
+          status: config.status,
+          subtotal,
+          tax: 0,
+          total: subtotal,
+          confirmedAt: config.status !== 'PENDING' ? new Date() : null,
+          items: {
+            create: itemsData,
+          },
+        },
+      });
+
+      // Create status history
+      await prisma.orderStatusHistory.create({
+        data: {
+          orderId: order.id,
+          fromStatus: null,
+          toStatus: 'PENDING',
+          note: 'Order created (seed)',
+        },
+      });
+
+      if (config.status !== 'PENDING') {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: 'PENDING',
+            toStatus: 'CONFIRMED',
+            note: 'Order confirmed (seed)',
+          },
+        });
+      }
+
+      if (config.status === 'PREPARING' || config.status === 'READY') {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: 'CONFIRMED',
+            toStatus: 'PREPARING',
+            note: 'Order preparing (seed)',
+          },
+        });
+      }
+
+      if (config.status === 'READY') {
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: order.id,
+            fromStatus: 'PREPARING',
+            toStatus: 'READY',
+            note: 'Order ready (seed)',
+          },
+        });
+      }
+
+      logger.log(`Created order: ${orderNumber} (${config.status})`);
+    }
+  } else if (existingOrders > 0) {
+    logger.log(`Orders already exist (${existingOrders}), skipping...`);
+  }
+
   logger.log('Seed completed!');
 }
 
