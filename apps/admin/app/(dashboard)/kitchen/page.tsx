@@ -99,6 +99,7 @@ export default function KitchenPage() {
   const queryClient = useQueryClient();
   const [autoRefresh, setAutoRefresh] = React.useState(true);
   const previousConfirmedIdsRef = React.useRef<Set<string>>(new Set());
+  const isInitialLoadRef = React.useRef(true);
   const {
     soundEnabled,
     playNotification,
@@ -131,7 +132,9 @@ export default function KitchenPage() {
     );
 
     const prev = previousConfirmedIdsRef.current;
-    if (prev.size > 0) {
+
+    // Skip notification only on the very first load, not when going from 0 to 1 orders
+    if (!isInitialLoadRef.current) {
       for (const id of confirmedIds) {
         if (!prev.has(id)) {
           playNotification();
@@ -141,6 +144,7 @@ export default function KitchenPage() {
     }
 
     previousConfirmedIdsRef.current = confirmedIds;
+    isInitialLoadRef.current = false;
   }, [orders, playNotification]);
 
   const updateItemMutation = useMutation({

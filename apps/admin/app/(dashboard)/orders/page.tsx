@@ -37,12 +37,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { STATUS_COLORS, STATUS_LABELS } from '@/lib/order-constants';
 import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
 import { cn, formatDate, formatPrice, getElapsedTime } from '@/lib/utils';
 
-import { ConfirmDialog } from './confirm-dialog';
 import { OrderDetailDialog } from './order-detail-dialog';
 
 const ITEMS_PER_PAGE = 10;
