@@ -50,7 +50,6 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
         collapsed ? 'w-16' : 'w-64',
       )}
     >
-      {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b px-4">
         {!collapsed && (
           <Link href="/" className="flex items-center gap-2">
@@ -75,7 +74,6 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
         )}
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 space-y-1 overflow-y-auto p-2">
         {navigation.map((item) => {
           const isActive =
@@ -102,7 +100,6 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
         })}
       </nav>
 
-      {/* Footer */}
       <div className="border-t p-2">
         <Button
           variant="ghost"

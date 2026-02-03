@@ -2,7 +2,6 @@ import type { PaginatedResponse } from '@/types';
 
 import api from './api-client';
 
-// Order statuses
 export type OrderStatus =
   | 'PENDING'
   | 'CONFIRMED'
@@ -130,7 +129,6 @@ export interface OrderTransitions {
 }
 
 export const ordersApi = {
-  // Orders CRUD
   getAll: async (
     params?: OrdersQueryParams,
   ): Promise<PaginatedResponse<Order>> => {
@@ -156,9 +154,6 @@ export const ordersApi = {
     return api.post<Order>('/orders', data);
   },
 
-  // Order items management - Reserved for future order editing features
-  // Currently not used as orders can only be modified in PENDING status
-  // and the kitchen workflow doesn't require these operations
   update: async (id: string, data: UpdateOrderDto): Promise<Order> => {
     return api.patch<Order>(`/orders/${id}`, data);
   },
@@ -187,8 +182,6 @@ export const ordersApi = {
     return api.patch<Order>(`/orders/${id}/cancel`, { reason });
   },
 
-  // Manual state transitions - Reserved for future manual workflow features
-  // Currently kitchen workflow uses automatic transitions based on item statuses
   startPreparing: async (id: string): Promise<Order> => {
     return api.patch<Order>(`/orders/${id}/start-preparing`);
   },
@@ -205,7 +198,6 @@ export const ordersApi = {
     return api.patch<Order>(`/orders/${id}/mark-paid`);
   },
 
-  // Order history & transitions - Reserved for order detail views
   getHistory: async (id: string): Promise<OrderStatusHistory[]> => {
     return api.get<OrderStatusHistory[]>(`/orders/${id}/history`);
   },
@@ -214,7 +206,6 @@ export const ordersApi = {
     return api.get<OrderTransitions>(`/orders/${id}/available-transitions`);
   },
 
-  // Statistics
   getStatistics: async (): Promise<OrderStatistics> => {
     return api.get<OrderStatistics>('/orders/statistics');
   },
