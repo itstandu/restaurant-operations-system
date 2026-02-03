@@ -35,7 +35,6 @@ export class AuthController {
   ) {
     const result = await this.authService.login(dto);
 
-    // Set HTTP-only cookie
     const isProduction = this.configService.get('NODE_ENV') === 'production';
     res.cookie(COOKIE_NAME, result.accessToken, {
       httpOnly: true,
@@ -45,7 +44,6 @@ export class AuthController {
       path: '/',
     });
 
-    // Return user info without exposing token in response body
     return {
       user: result.user,
     };

@@ -143,7 +143,7 @@ apps/admin/
 │       └── constants/
 │
 └── components/
-    ├── ui/                            # UI components (@repo/ui)
+    ├── ui/                            # UI components
     └── shared/                        # Shared components
 ```
 

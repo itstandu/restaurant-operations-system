@@ -9,13 +9,10 @@ import { type JwtPayload } from '../interfaces';
 
 const COOKIE_NAME = 'access_token';
 
-// Extract JWT from cookie or Authorization header
 const cookieOrHeaderExtractor = (req: Request): string | null => {
-  // First try cookie
   if (req.cookies && req.cookies[COOKIE_NAME]) {
     return req.cookies[COOKIE_NAME];
   }
-  // Fallback to Authorization header
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
     return authHeader.substring(7);

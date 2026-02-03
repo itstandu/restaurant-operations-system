@@ -25,8 +25,6 @@ This is a Turborepo monorepo containing:
 │   ├── api/          # NestJS backend API
 │   └── admin/        # Next.js admin frontend
 └── packages/
-    ├── @repo/api/              # Shared API types, DTOs, entities
-    ├── @repo/ui/               # Shared React components
     ├── @repo/eslint-config/    # Shared ESLint configurations
     └── @repo/typescript-config/ # Shared TypeScript configurations
 ```

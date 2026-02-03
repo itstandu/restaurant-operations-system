@@ -19,5 +19,5 @@ export class CreateTableDto {
   capacity: number;
 
   @IsOptional()
-  tenantId?: string; // Set by controller from TenantGuard
+  tenantId?: string;
 }

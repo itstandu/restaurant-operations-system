@@ -1,5 +1,5 @@
 export interface JwtPayload {
-  sub: string; // user id
+  sub: string;
   email: string;
   tenantId: string;
   roles: string[];

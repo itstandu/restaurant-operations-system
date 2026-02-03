@@ -49,5 +49,5 @@ export class CreateOrderDto {
   items: CreateOrderItemDto[];
 
   @IsOptional()
-  tenantId?: string; // Set by controller from TenantGuard
+  tenantId?: string;
 }

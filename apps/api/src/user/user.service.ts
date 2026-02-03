@@ -16,16 +16,6 @@ import {
 
 const SALT_ROUNDS = 10;
 
-export interface PaginatedResult<T> {
-  data: T[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
-
 function excludePassword<T extends { passwordHash: string }>(
   user: T,
 ): Omit<T, 'passwordHash'> {
