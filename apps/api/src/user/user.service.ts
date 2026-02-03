@@ -19,7 +19,8 @@ const SALT_ROUNDS = 10;
 function excludePassword<T extends { passwordHash: string }>(
   user: T,
 ): Omit<T, 'passwordHash'> {
-  const { passwordHash: _, ...rest } = user;
+  const { passwordHash: _passwordHash, ...rest } = user;
+  void _passwordHash;
   return rest as Omit<T, 'passwordHash'>;
 }
 
