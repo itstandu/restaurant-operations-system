@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, Search, Shield, ShieldPlus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -27,6 +28,7 @@ import { RoleFormDialog } from './role-form-dialog';
 
 export default function RolesPage() {
   const queryClient = useQueryClient();
+  const t = useTranslations('UI.roles');
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingRole, setEditingRole] = React.useState<Role | null>(null);
@@ -91,21 +93,19 @@ export default function RolesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Quản lý vai trò</h1>
-          <p className="text-muted-foreground">
-            Quản lý vai trò và phân quyền trong hệ thống
-          </p>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
         <Button onClick={handleCreate}>
           <ShieldPlus className="mr-2 h-4 w-4" />
-          Thêm vai trò
+          {t('addRole')}
         </Button>
       </div>
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Tìm kiếm vai trò..."
+          placeholder={t('searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -116,11 +116,11 @@ export default function RolesPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
-            <p className="text-lg font-medium">Chưa có vai trò nào</p>
-            <p className="text-muted-foreground">Thêm vai trò mới để bắt đầu</p>
+            <p className="text-lg font-medium">{t('noRoles')}</p>
+            <p className="text-muted-foreground">{t('noRolesDesc')}</p>
             <Button className="mt-4" onClick={handleCreate}>
               <ShieldPlus className="mr-2 h-4 w-4" />
-              Thêm vai trò
+              {t('addRole')}
             </Button>
           </CardContent>
         </Card>
@@ -156,7 +156,7 @@ export default function RolesPage() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => handleEdit(role)}>
-                      {role.isSystemRole ? 'Xem chi tiết' : 'Chỉnh sửa'}
+                      {role.isSystemRole ? t('viewDetails') : t('edit')}
                     </DropdownMenuItem>
                     {!role.isSystemRole && (
                       <>
@@ -165,7 +165,7 @@ export default function RolesPage() {
                           className="text-red-600"
                           onClick={() => handleDeleteClick(role)}
                         >
-                          Xóa
+                          {t('delete')}
                         </DropdownMenuItem>
                       </>
                     )}
@@ -175,7 +175,7 @@ export default function RolesPage() {
               <CardContent>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">
-                    {role.rolePermissions?.length || 0} quyền
+                    {role.rolePermissions?.length || 0} {t('permissions')}
                   </span>
                   <span
                     className={`rounded-full px-2 py-1 text-xs font-medium ${
@@ -184,7 +184,7 @@ export default function RolesPage() {
                         : 'bg-gray-100 text-gray-700'
                     }`}
                   >
-                    {role.isSystemRole ? 'Hệ thống' : 'Tùy chỉnh'}
+                    {role.isSystemRole ? t('systemRole') : t('customRole')}
                   </span>
                 </div>
               </CardContent>
@@ -206,9 +206,9 @@ export default function RolesPage() {
           setRoleToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title="Xóa vai trò"
-        description={`Bạn có chắc muốn xóa vai trò "${roleToDelete?.name}"? Hành động này không thể hoàn tác.`}
-        confirmText="Xóa"
+        title={t('deleteTitle')}
+        description={t('deleteMessage', { name: roleToDelete?.name || '' })}
+        confirmText={t('delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}
       />

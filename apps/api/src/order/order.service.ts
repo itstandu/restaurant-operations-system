@@ -1,9 +1,10 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PaginatedResult } from '../common/types/pagination.types';
 import {
   OrderItemStatus,
@@ -107,7 +108,9 @@ export class OrderService {
     });
 
     if (!table) {
-      throw new NotFoundException(`Table with id '${tableId}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.ORDER_TABLE_NOT_FOUND, {
+        tableId,
+      });
     }
   }
 
@@ -142,16 +145,16 @@ export class OrderService {
       const notFoundIds = uniqueMenuItemIds.filter(
         (id) => !foundIds.includes(id),
       );
-      throw new NotFoundException(
-        `Menu items not found: ${notFoundIds.join(', ')}`,
-      );
+      throw new AppNotFoundException(MESSAGE_KEYS.ORDER_ITEMS_NOT_FOUND, {
+        menuItemIds: notFoundIds,
+      });
     }
 
     const unavailableItems = menuItems.filter((m) => !m.isAvailable);
     if (unavailableItems.length > 0) {
-      throw new BadRequestException(
-        `Menu items not available: ${unavailableItems.map((m) => m.name).join(', ')}`,
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.MENU_ITEM_NOT_AVAILABLE, {
+        menuItemNames: unavailableItems.map((m) => m.name),
+      });
     }
 
     return new Map(menuItems.map((m) => [m.id, m]));
@@ -193,7 +196,7 @@ export class OrderService {
 
   async create(dto: CreateOrderDto) {
     if (!dto.tenantId) {
-      throw new BadRequestException('Tenant ID is required');
+      throw new AppBadRequestException(MESSAGE_KEYS.TENANT_REQUIRED);
     }
 
     if (dto.tableId) {
@@ -323,24 +326,21 @@ export class OrderService {
     });
 
     if (!order) {
-      throw new NotFoundException(`Order with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.ORDER_NOT_FOUND, { id });
     }
 
     return order;
   }
 
-  private ensureOrderPending(status: OrderStatus, message: string) {
+  private ensureOrderPending(status: OrderStatus) {
     if (status !== OrderStatus.PENDING) {
-      throw new BadRequestException(message);
+      throw new AppBadRequestException(MESSAGE_KEYS.ORDER_CANNOT_MODIFY);
     }
   }
 
   async update(id: string, tenantId: string, dto: UpdateOrderDto) {
     const order = await this.findOne(id, tenantId);
-    this.ensureOrderPending(
-      order.status,
-      'Order can only be updated when in PENDING status',
-    );
+    this.ensureOrderPending(order.status);
 
     if (dto.tableId) {
       await this.validateTable(dto.tableId, tenantId);
@@ -365,10 +365,7 @@ export class OrderService {
 
   async addItem(orderId: string, tenantId: string, dto: AddOrderItemDto) {
     const order = await this.findOne(orderId, tenantId);
-    this.ensureOrderPending(
-      order.status,
-      'Items can only be added when order is in PENDING status',
-    );
+    this.ensureOrderPending(order.status);
 
     const menuItem = await this.prisma.menuItem.findFirst({
       where: {
@@ -379,15 +376,15 @@ export class OrderService {
     });
 
     if (!menuItem) {
-      throw new NotFoundException(
-        `Menu item with id '${dto.menuItemId}' not found`,
-      );
+      throw new AppNotFoundException(MESSAGE_KEYS.MENU_ITEM_NOT_FOUND, {
+        menuItemId: dto.menuItemId,
+      });
     }
 
     if (!menuItem.isAvailable) {
-      throw new BadRequestException(
-        `Menu item '${menuItem.name}' is not available`,
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.MENU_ITEM_NOT_AVAILABLE, {
+        menuItemName: menuItem.name,
+      });
     }
 
     const unitPrice = Number(menuItem.price);
@@ -429,14 +426,13 @@ export class OrderService {
     dto: UpdateOrderItemDto,
   ) {
     const order = await this.findOne(orderId, tenantId);
-    this.ensureOrderPending(
-      order.status,
-      'Items can only be updated when order is in PENDING status',
-    );
+    this.ensureOrderPending(order.status);
 
     const item = order.items.find((i) => i.id === itemId);
     if (!item) {
-      throw new NotFoundException(`Order item with id '${itemId}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.ORDER_ITEM_NOT_FOUND, {
+        itemId,
+      });
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -468,14 +464,13 @@ export class OrderService {
 
   async removeItem(orderId: string, itemId: string, tenantId: string) {
     const order = await this.findOne(orderId, tenantId);
-    this.ensureOrderPending(
-      order.status,
-      'Items can only be removed when order is in PENDING status',
-    );
+    this.ensureOrderPending(order.status);
 
     const item = order.items.find((i) => i.id === itemId);
     if (!item) {
-      throw new NotFoundException(`Order item with id '${itemId}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.ORDER_ITEM_NOT_FOUND, {
+        itemId,
+      });
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -488,9 +483,7 @@ export class OrderService {
       });
 
       if (allItems.length === 0) {
-        throw new BadRequestException(
-          'Cannot remove the last item. Delete the order instead.',
-        );
+        throw new AppBadRequestException(MESSAGE_KEYS.ORDER_EMPTY_ITEMS);
       }
 
       const totals = this.calculateTotals(allItems);

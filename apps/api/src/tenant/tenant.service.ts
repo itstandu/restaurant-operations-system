@@ -1,9 +1,10 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppConflictException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { type Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
 
@@ -19,9 +20,9 @@ export class TenantService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Tenant with slug '${dto.slug}' already exists`,
-      );
+      throw new AppConflictException(MESSAGE_KEYS.TENANT_SLUG_ALREADY_EXISTS, {
+        slug: dto.slug,
+      });
     }
 
     return this.prisma.tenant.create({
@@ -47,7 +48,7 @@ export class TenantService {
     });
 
     if (!tenant) {
-      throw new NotFoundException(`Tenant with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.TENANT_NOT_FOUND, { id });
     }
 
     return tenant;
@@ -59,7 +60,7 @@ export class TenantService {
     });
 
     if (!tenant) {
-      throw new NotFoundException(`Tenant with slug '${slug}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.TENANT_NOT_FOUND, { slug });
     }
 
     return tenant;

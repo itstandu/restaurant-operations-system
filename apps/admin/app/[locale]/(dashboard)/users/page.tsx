@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, Search, UserPlus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -31,6 +32,7 @@ const ITEMS_PER_PAGE = 9;
 
 export default function UsersPage() {
   const queryClient = useQueryClient();
+  const t = useTranslations('UI.users');
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [page, setPage] = React.useState(1);
@@ -112,7 +114,7 @@ export default function UsersPage() {
   };
 
   const getRoleBadges = (user: User) => {
-    return user.userRoles.map((ur) => ur.role.name).join(', ') || 'No roles';
+    return user.userRoles.map((ur) => ur.role.name).join(', ') || t('noRoles');
   };
 
   if (isLoading) {
@@ -127,21 +129,21 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Quản lý người dùng</h1>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">
-            Quản lý tài khoản và phân quyền người dùng ({total} người dùng)
+            {t('subtitle')} ({total} {t('totalUsers')})
           </p>
         </div>
         <Button onClick={handleCreate}>
           <UserPlus className="mr-2 h-4 w-4" />
-          Thêm người dùng
+          {t('addUser')}
         </Button>
       </div>
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Tìm kiếm người dùng..."
+          placeholder={t('searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -153,19 +155,15 @@ export default function UsersPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch
-                ? 'Không tìm thấy người dùng'
-                : 'Chưa có người dùng nào'}
+              {debouncedSearch ? t('noResults') : t('noUsers')}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch
-                ? 'Thử tìm kiếm với từ khóa khác'
-                : 'Thêm người dùng mới để bắt đầu'}
+              {debouncedSearch ? t('noResultsDesc') : t('noUsersDesc')}
             </p>
             {!debouncedSearch && (
               <Button className="mt-4" onClick={handleCreate}>
                 <UserPlus className="mr-2 h-4 w-4" />
-                Thêm người dùng
+                {t('addUser')}
               </Button>
             )}
           </CardContent>
@@ -199,7 +197,7 @@ export default function UsersPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => handleEdit(user)}>
-                        Chỉnh sửa
+                        {t('edit')}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() =>
@@ -209,14 +207,14 @@ export default function UsersPage() {
                           })
                         }
                       >
-                        {user.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
+                        {user.isActive ? t('deactivate') : t('activate')}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         className="text-red-600"
                         onClick={() => handleDeleteClick(user)}
                       >
-                        Xóa
+                        {t('delete')}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -233,7 +231,7 @@ export default function UsersPage() {
                           : 'bg-gray-100 text-gray-700'
                       }`}
                     >
-                      {user.isActive ? 'Hoạt động' : 'Vô hiệu'}
+                      {user.isActive ? t('statusActive') : t('statusInactive')}
                     </span>
                   </div>
                 </CardContent>
@@ -266,9 +264,9 @@ export default function UsersPage() {
           setUserToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title="Xóa người dùng"
-        description={`Bạn có chắc muốn xóa người dùng "${userToDelete?.email}"? Hành động này không thể hoàn tác.`}
-        confirmText="Xóa"
+        title={t('deleteTitle')}
+        description={t('deleteMessage', { email: userToDelete?.email || '' })}
+        confirmText={t('delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}
       />

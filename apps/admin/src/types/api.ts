@@ -91,6 +91,25 @@ export interface RefreshResponse {
   expiresAt: string;
 }
 
+// API Error Response with messageKey for i18n
+export interface ApiErrorResponse {
+  success: false;
+  messageKey: string;
+  statusCode: number;
+  metadata?: Record<string, any>;
+  timestamp?: string;
+  path?: string;
+}
+
+// API Success Response
+export interface ApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  messageKey?: string;
+  metadata?: Record<string, any>;
+}
+
+// Legacy ApiError (for backward compatibility during migration)
 export interface ApiError {
   message: string;
   statusCode: number;

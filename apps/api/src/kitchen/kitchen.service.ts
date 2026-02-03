@@ -1,9 +1,10 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PaginatedResult } from '../common/types/pagination.types';
 import {
   OrderItemStatus,
@@ -99,7 +100,9 @@ export class KitchenService {
     });
 
     if (!order) {
-      throw new NotFoundException(`Order with id '${orderId}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.KITCHEN_ORDER_NOT_FOUND, {
+        orderId,
+      });
     }
 
     return order;
@@ -121,13 +124,13 @@ export class KitchenService {
     });
 
     if (!order) {
-      throw new NotFoundException(`Order not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.KITCHEN_ORDER_NOT_FOUND);
     }
 
     if (!this.isOrderActiveForKitchen(order.status)) {
-      throw new BadRequestException(
-        `Cannot update items on order with status ${order.status}`,
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.KITCHEN_INVALID_STATUS, {
+        status: order.status,
+      });
     }
 
     return order;
@@ -146,8 +149,13 @@ export class KitchenService {
     targetStatus: OrderItemStatus,
   ) {
     if (!this.isItemStatusValid(item.status, targetStatus)) {
-      throw new BadRequestException(
-        `Cannot transition item '${item.menuItemName}' from ${item.status} to ${targetStatus}`,
+      throw new AppBadRequestException(
+        MESSAGE_KEYS.ORDER_ITEM_INVALID_STATUS_TRANSITION,
+        {
+          menuItemName: item.menuItemName,
+          currentStatus: item.status,
+          targetStatus,
+        },
       );
     }
   }
@@ -163,7 +171,9 @@ export class KitchenService {
 
     const item = order.items.find((i) => i.id === itemId);
     if (!item) {
-      throw new NotFoundException(`Order item with id '${itemId}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.KITCHEN_ITEM_NOT_FOUND, {
+        itemId,
+      });
     }
 
     this.validateItemTransition(item, dto.status);
@@ -207,7 +217,7 @@ export class KitchenService {
 
     const foundItems = order.items.filter((i) => itemIds.includes(i.id));
     if (foundItems.length !== itemIds.length) {
-      throw new BadRequestException('Some items not found in order');
+      throw new AppBadRequestException(MESSAGE_KEYS.KITCHEN_ITEM_NOT_FOUND);
     }
 
     for (const item of foundItems) {

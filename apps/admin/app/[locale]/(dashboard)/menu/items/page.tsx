@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -37,6 +38,8 @@ const ITEMS_PER_PAGE = 10;
 
 export default function MenuItemsPage() {
   const queryClient = useQueryClient();
+  const t = useTranslations('UI.menu');
+  const tCommon = useTranslations('UI.common');
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [page, setPage] = React.useState(1);
@@ -198,18 +201,18 @@ export default function MenuItemsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Quản lý món ăn</h1>
+          <h1 className="text-2xl font-bold">{t('itemsTitle')}</h1>
           <p className="text-muted-foreground">
-            Quản lý menu items ({total} món ăn)
+            {t('itemsSubtitle')} ({total} {t('itemsCount')})
           </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild>
-            <Link href="/menu/preview">Xem trước Menu</Link>
+            <Link href="/menu/preview">{t('preview')}</Link>
           </Button>
           <Button onClick={handleCreate}>
             <Plus className="mr-2 h-4 w-4" />
-            Thêm món ăn
+            {t('addItem')}
           </Button>
         </div>
       </div>
@@ -218,7 +221,7 @@ export default function MenuItemsPage() {
         <Card>
           <CardContent className="flex items-center justify-between py-3">
             <span className="text-sm text-muted-foreground">
-              Đã chọn {selectedItems.size} món ăn
+              {tCommon('select')} {selectedItems.size} {t('itemsCount')}
             </span>
             <div className="flex gap-2">
               <Button
@@ -227,7 +230,7 @@ export default function MenuItemsPage() {
                 onClick={handleBulkEnable}
                 disabled={bulkToggleMutation.isPending}
               >
-                Bật tất cả
+                {t('activate')} {tCommon('all')}
               </Button>
               <Button
                 variant="outline"
@@ -235,14 +238,14 @@ export default function MenuItemsPage() {
                 onClick={handleBulkDisable}
                 disabled={bulkToggleMutation.isPending}
               >
-                Tắt tất cả
+                {t('deactivate')} {tCommon('all')}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedItems(new Set())}
               >
-                Bỏ chọn
+                {tCommon('clear')}
               </Button>
             </div>
           </CardContent>
@@ -253,7 +256,7 @@ export default function MenuItemsPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Tìm kiếm món ăn..."
+            placeholder={t('searchItemsPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -267,7 +270,7 @@ export default function MenuItemsPage() {
           }}
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="">Tất cả danh mục</option>
+          <option value="">{t('allCategories')}</option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
               {cat.name}
@@ -291,9 +294,9 @@ export default function MenuItemsPage() {
           }}
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="">Tất cả</option>
-          <option value="available">Có sẵn</option>
-          <option value="unavailable">Hết hàng</option>
+          <option value="">{tCommon('all')}</option>
+          <option value="available">{t('available')}</option>
+          <option value="unavailable">{t('unavailable')}</option>
         </select>
       </div>
 
@@ -305,22 +308,22 @@ export default function MenuItemsPage() {
               {debouncedSearch ||
               categoryFilter ||
               availabilityFilter !== undefined
-                ? 'Không tìm thấy món ăn'
-                : 'Chưa có món ăn nào'}
+                ? t('noResults')
+                : t('noItems')}
             </p>
             <p className="text-muted-foreground">
               {debouncedSearch ||
               categoryFilter ||
               availabilityFilter !== undefined
-                ? 'Thử tìm kiếm với từ khóa khác'
-                : 'Thêm món ăn mới để bắt đầu'}
+                ? t('noResultsDesc')
+                : t('noItemsDesc')}
             </p>
             {!debouncedSearch &&
               !categoryFilter &&
               availabilityFilter === undefined && (
                 <Button className="mt-4" onClick={handleCreate}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Thêm món ăn
+                  {t('addItem')}
                 </Button>
               )}
           </CardContent>
@@ -340,12 +343,14 @@ export default function MenuItemsPage() {
                       onCheckedChange={handleSelectAll}
                     />
                   </TableHead>
-                  <TableHead>Hình ảnh</TableHead>
-                  <TableHead>Tên món</TableHead>
-                  <TableHead>Danh mục</TableHead>
-                  <TableHead>Giá</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead>{t('image')}</TableHead>
+                  <TableHead>{t('itemName')}</TableHead>
+                  <TableHead>{t('category')}</TableHead>
+                  <TableHead>{t('price')}</TableHead>
+                  <TableHead>{t('status')}</TableHead>
+                  <TableHead className="text-right">
+                    {tCommon('actions')}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -403,7 +408,7 @@ export default function MenuItemsPage() {
                               : 'text-gray-500'
                           }`}
                         >
-                          {item.isAvailable ? 'Có sẵn' : 'Hết hàng'}
+                          {item.isAvailable ? t('available') : t('unavailable')}
                         </span>
                       </div>
                     </TableCell>
@@ -416,14 +421,14 @@ export default function MenuItemsPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleEdit(item)}>
-                            Chỉnh sửa
+                            {t('edit')}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-red-600"
                             onClick={() => handleDeleteClick(item)}
                           >
-                            Xóa
+                            {t('delete')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -459,9 +464,9 @@ export default function MenuItemsPage() {
           setItemToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title="Xóa món ăn"
-        description={`Bạn có chắc muốn xóa món ăn "${itemToDelete?.name}"? Hành động này không thể hoàn tác.`}
-        confirmText="Xóa"
+        title={t('deleteItem')}
+        description={t('deleteItemMessage', { name: itemToDelete?.name || '' })}
+        confirmText={t('delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}
       />

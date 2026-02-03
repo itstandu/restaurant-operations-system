@@ -15,6 +15,7 @@ import {
   Search,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -39,6 +40,7 @@ import {
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { STATUS_COLORS, STATUS_LABELS } from '@/lib/order-constants';
 import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
@@ -48,19 +50,11 @@ import { OrderDetailDialog } from './order-detail-dialog';
 
 const ITEMS_PER_PAGE = 10;
 
-const STATUS_TABS: { label: string; value: OrderStatus | 'ALL' }[] = [
-  { label: 'Tất cả', value: 'ALL' },
-  { label: 'Chờ xác nhận', value: 'PENDING' },
-  { label: 'Đã xác nhận', value: 'CONFIRMED' },
-  { label: 'Đang chuẩn bị', value: 'PREPARING' },
-  { label: 'Sẵn sàng', value: 'READY' },
-  { label: 'Hoàn thành', value: 'COMPLETED' },
-  { label: 'Đã hủy', value: 'CANCELLED' },
-];
-
 export default function OrdersPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const t = useTranslations('UI.orders');
+  const { translateError } = useErrorTranslation();
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [page, setPage] = React.useState(1);
@@ -75,6 +69,16 @@ export default function OrdersPage() {
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
   const [orderToCancel, setOrderToCancel] = React.useState<Order | null>(null);
   const [isExporting, setIsExporting] = React.useState(false);
+
+  const STATUS_TABS: { label: string; value: OrderStatus | 'ALL' }[] = [
+    { label: t('statusAll'), value: 'ALL' },
+    { label: t('statusPending'), value: 'PENDING' },
+    { label: t('statusConfirmed'), value: 'CONFIRMED' },
+    { label: t('statusPreparing'), value: 'PREPARING' },
+    { label: t('statusReady'), value: 'READY' },
+    { label: t('statusCompleted'), value: 'COMPLETED' },
+    { label: t('statusCancelled'), value: 'CANCELLED' },
+  ];
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -188,19 +192,19 @@ export default function OrdersPage() {
       const ordersToExport = allOrders.data || [];
 
       const headers = [
-        'Mã đơn',
-        'Bàn',
-        'Khách hàng',
-        'Số món',
-        'Tổng tiền',
-        'Trạng thái',
-        'Ngày tạo',
-        'Ghi chú',
+        t('orderNumber'),
+        t('table'),
+        t('customer'),
+        t('items'),
+        t('total'),
+        t('status'),
+        'Date', // Keep English for CSV
+        t('note'),
       ];
 
       const rows = ordersToExport.map((order) => [
         order.orderNumber,
-        order.table ? `Bàn ${order.table.number}` : '-',
+        order.table ? `${t('table')} ${order.table.number}` : '-',
         order.customerName || '-',
         order.items.length.toString(),
         order.total.toString(),
@@ -231,8 +235,8 @@ export default function OrdersPage() {
       URL.revokeObjectURL(url);
     } catch (err) {
       toast({
-        title: 'Xuất CSV thất bại',
-        description: err instanceof Error ? err.message : 'Đã xảy ra lỗi.',
+        title: t('exportFailed'),
+        description: translateError(err),
         variant: 'destructive',
       });
     } finally {
@@ -244,15 +248,17 @@ export default function OrdersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Quản lý đơn hàng</h1>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">
             {statistics ? (
               <>
-                Hôm nay: {statistics.todayOrders} đơn | Doanh thu:{' '}
-                {formatPrice(statistics.todayRevenue)}
+                {t('todayStats', {
+                  count: statistics.todayOrders.toString(),
+                  revenue: formatPrice(statistics.todayRevenue),
+                })}
               </>
             ) : (
-              `${total} đơn hàng`
+              `${total} ${t('subtitle')}`
             )}
           </p>
         </div>
@@ -263,18 +269,18 @@ export default function OrdersPage() {
             disabled={isExporting || orders.length === 0}
           >
             <Download className="mr-2 h-4 w-4" />
-            {isExporting ? 'Đang xuất...' : 'Xuất CSV'}
+            {isExporting ? t('exporting') : t('exportCsv')}
           </Button>
           <Button variant="outline" asChild>
             <Link href="/kitchen">
               <ChefHat className="mr-2 h-4 w-4" />
-              Kitchen Display
+              {t('kitchenDisplay')}
             </Link>
           </Button>
           <Button asChild>
             <Link href="/orders/new">
               <Plus className="mr-2 h-4 w-4" />
-              Tạo đơn mới
+              {t('addOrder')}
             </Link>
           </Button>
         </div>
@@ -286,7 +292,9 @@ export default function OrdersPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Chờ xác nhận</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('statsPending')}
+                  </p>
                   <p className="text-2xl font-bold">
                     {statistics.pendingOrders}
                   </p>
@@ -299,7 +307,9 @@ export default function OrdersPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Đang chuẩn bị</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('statsPreparing')}
+                  </p>
                   <p className="text-2xl font-bold">
                     {statistics.confirmedOrders + statistics.preparingOrders}
                   </p>
@@ -312,7 +322,9 @@ export default function OrdersPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">Sẵn sàng</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('statsReady')}
+                  </p>
                   <p className="text-2xl font-bold">{statistics.readyOrders}</p>
                 </div>
                 <Check className="h-8 w-8 text-green-500" />
@@ -324,7 +336,7 @@ export default function OrdersPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    Hoàn thành hôm nay
+                    {t('statsCompleted')}
                   </p>
                   <p className="text-2xl font-bold">
                     {statistics.completedOrders}
@@ -357,7 +369,7 @@ export default function OrdersPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Tìm theo mã đơn, tên khách..."
+            placeholder={t('searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -371,10 +383,10 @@ export default function OrdersPage() {
           }}
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="">Tất cả bàn</option>
+          <option value="">{t('allTables')}</option>
           {tables.map((table) => (
             <option key={table.id} value={table.id}>
-              Bàn {table.number}
+              {t('table')} {table.number}
             </option>
           ))}
         </select>
@@ -391,7 +403,7 @@ export default function OrdersPage() {
           }}
         />
         <Button variant="outline" onClick={() => refetch()}>
-          Làm mới
+          {t('refresh')}
         </Button>
       </div>
 
@@ -409,8 +421,8 @@ export default function OrdersPage() {
               tableFilter ||
               startDate ||
               endDate
-                ? 'Không tìm thấy đơn hàng'
-                : 'Chưa có đơn hàng nào'}
+                ? t('noResults')
+                : t('noOrders')}
             </p>
             <p className="text-muted-foreground">
               {debouncedSearch ||
@@ -418,8 +430,8 @@ export default function OrdersPage() {
               tableFilter ||
               startDate ||
               endDate
-                ? 'Thử tìm kiếm với bộ lọc khác'
-                : 'Các đơn hàng mới sẽ xuất hiện ở đây'}
+                ? t('noResultsDesc')
+                : t('noOrdersDesc')}
             </p>
           </CardContent>
         </Card>
@@ -429,14 +441,14 @@ export default function OrdersPage() {
             <TableComponent>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Mã đơn</TableHead>
-                  <TableHead>Bàn</TableHead>
-                  <TableHead>Khách hàng</TableHead>
-                  <TableHead>Số món</TableHead>
-                  <TableHead>Tổng tiền</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Thời gian</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead>{t('orderNumber')}</TableHead>
+                  <TableHead>{t('table')}</TableHead>
+                  <TableHead>{t('customer')}</TableHead>
+                  <TableHead>{t('items')}</TableHead>
+                  <TableHead>{t('total')}</TableHead>
+                  <TableHead>{t('status')}</TableHead>
+                  <TableHead>{t('time')}</TableHead>
+                  <TableHead className="text-right">{t('actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -446,10 +458,14 @@ export default function OrdersPage() {
                       {order.orderNumber}
                     </TableCell>
                     <TableCell>
-                      {order.table ? `Bàn ${order.table.number}` : '-'}
+                      {order.table
+                        ? `${t('table')} ${order.table.number}`
+                        : '-'}
                     </TableCell>
                     <TableCell>{order.customerName || '-'}</TableCell>
-                    <TableCell>{order.items.length} món</TableCell>
+                    <TableCell>
+                      {order.items.length} {t('itemsUnit')}
+                    </TableCell>
                     <TableCell className="font-medium">
                       {formatPrice(order.total)}
                     </TableCell>
@@ -483,7 +499,7 @@ export default function OrdersPage() {
                             onClick={() => handleViewOrder(order)}
                           >
                             <Eye className="mr-2 h-4 w-4" />
-                            Xem chi tiết
+                            {t('viewDetails')}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
 
@@ -494,14 +510,14 @@ export default function OrdersPage() {
                                 disabled={confirmMutation.isPending}
                               >
                                 <Check className="mr-2 h-4 w-4" />
-                                Xác nhận đơn
+                                {t('confirm')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="text-red-600"
                                 onClick={() => handleCancelClick(order)}
                               >
                                 <Ban className="mr-2 h-4 w-4" />
-                                Hủy đơn
+                                {t('cancel')}
                               </DropdownMenuItem>
                             </>
                           )}
@@ -512,7 +528,7 @@ export default function OrdersPage() {
                               onClick={() => handleCancelClick(order)}
                             >
                               <Ban className="mr-2 h-4 w-4" />
-                              Hủy đơn
+                              {t('cancel')}
                             </DropdownMenuItem>
                           )}
 
@@ -522,7 +538,7 @@ export default function OrdersPage() {
                               disabled={completeMutation.isPending}
                             >
                               <Check className="mr-2 h-4 w-4" />
-                              Hoàn thành
+                              {t('complete')}
                             </DropdownMenuItem>
                           )}
 
@@ -532,7 +548,7 @@ export default function OrdersPage() {
                               disabled={markPaidMutation.isPending}
                             >
                               <CreditCard className="mr-2 h-4 w-4" />
-                              Đã thanh toán
+                              {t('markPaid')}
                             </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>
@@ -572,9 +588,11 @@ export default function OrdersPage() {
           setOrderToCancel(null);
         }}
         onConfirm={handleConfirmCancel}
-        title="Hủy đơn hàng"
-        description={`Bạn có chắc muốn hủy đơn hàng "${orderToCancel?.orderNumber}"? Hành động này không thể hoàn tác.`}
-        confirmText="Hủy đơn"
+        title={t('cancelTitle')}
+        description={t('cancelMessage', {
+          orderNumber: orderToCancel?.orderNumber || '',
+        })}
+        confirmText={t('cancel')}
         variant="danger"
         isLoading={cancelMutation.isPending}
       />

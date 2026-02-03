@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { Button, Card, CardContent, Input, Spinner } from '@/components/ui';
@@ -28,6 +29,7 @@ import { ConfirmDialog } from './confirm-dialog';
 
 export default function CategoriesPage() {
   const queryClient = useQueryClient();
+  const t = useTranslations('UI.menu');
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCategory, setEditingCategory] = React.useState<Category | null>(
@@ -152,21 +154,22 @@ export default function CategoriesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Quản lý danh mục</h1>
+          <h1 className="text-2xl font-bold">{t('categoriesTitle')}</h1>
           <p className="text-muted-foreground">
-            Quản lý danh mục món ăn ({filteredCategories.length} danh mục)
+            {t('categoriesSubtitle')} ({filteredCategories.length}{' '}
+            {t('categories')})
           </p>
         </div>
         <Button onClick={handleCreate}>
           <Plus className="mr-2 h-4 w-4" />
-          Thêm danh mục
+          {t('addCategory')}
         </Button>
       </div>
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Tìm kiếm danh mục..."
+          placeholder={t('searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -178,17 +181,15 @@ export default function CategoriesPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {search ? 'Không tìm thấy danh mục' : 'Chưa có danh mục nào'}
+              {search ? t('noResults') : t('noCategories')}
             </p>
             <p className="text-muted-foreground">
-              {search
-                ? 'Thử tìm kiếm với từ khóa khác'
-                : 'Thêm danh mục mới để bắt đầu'}
+              {search ? t('noResultsDesc') : t('noCategoriesDesc')}
             </p>
             {!search && (
               <Button className="mt-4" onClick={handleCreate}>
                 <Plus className="mr-2 h-4 w-4" />
-                Thêm danh mục
+                {t('addCategory')}
               </Button>
             )}
           </CardContent>
@@ -233,9 +234,11 @@ export default function CategoriesPage() {
           setCategoryToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title="Xóa danh mục"
-        description={`Bạn có chắc muốn xóa danh mục "${categoryToDelete?.name}"? Hành động này không thể hoàn tác.`}
-        confirmText="Xóa"
+        title={t('deleteCategory')}
+        description={t('deleteCategoryMessage', {
+          name: categoryToDelete?.name || '',
+        })}
+        confirmText={t('delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}
       />

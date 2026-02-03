@@ -13,6 +13,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { Badge, Button, Card, CardContent, Spinner } from '@/components/ui';
@@ -89,6 +90,7 @@ function useAudioNotification() {
 
 export default function KitchenPage() {
   const queryClient = useQueryClient();
+  const t = useTranslations('UI.kitchen');
   const [autoRefresh, setAutoRefresh] = React.useState(true);
   const previousConfirmedIdsRef = React.useRef<Set<string>>(new Set());
   const isInitialLoadRef = React.useRef(true);
@@ -221,31 +223,31 @@ export default function KitchenPage() {
         <div className="flex items-center gap-3">
           <ChefHat className="h-8 w-8 text-primary" />
           <div>
-            <h1 className="text-2xl font-bold">Kitchen Display</h1>
-            <p className="text-sm text-muted-foreground">
-              Màn hình hiển thị bếp
-            </p>
+            <h1 className="text-2xl font-bold">{t('title')}</h1>
+            <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           {statistics && (
             <div className="flex items-center gap-4 rounded-lg border bg-card px-4 py-2">
               <div className="text-center">
-                <p className="text-xs text-muted-foreground">Chờ xử lý</p>
+                <p className="text-xs text-muted-foreground">{t('pending')}</p>
                 <p className="text-xl font-bold text-blue-500">
                   {statistics.orders.confirmed}
                 </p>
               </div>
               <div className="h-8 w-px bg-border" />
               <div className="text-center">
-                <p className="text-xs text-muted-foreground">Đang nấu</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('preparing')}
+                </p>
                 <p className="text-xl font-bold text-orange-500">
                   {statistics.orders.preparing}
                 </p>
               </div>
               <div className="h-8 w-px bg-border" />
               <div className="text-center">
-                <p className="text-xs text-muted-foreground">Sẵn sàng</p>
+                <p className="text-xs text-muted-foreground">{t('ready')}</p>
                 <p className="text-xl font-bold text-green-500">
                   {statistics.orders.ready}
                 </p>
@@ -256,21 +258,21 @@ export default function KitchenPage() {
           <Button variant="outline" size="sm" asChild>
             <Link href="/kitchen/monitor">
               <BarChart3 className="mr-2 h-4 w-4" />
-              Monitor
+              {t('monitor')}
             </Link>
           </Button>
           <Button
             variant={soundEnabled ? 'default' : 'outline'}
             size="sm"
             onClick={toggleSound}
-            title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            title={soundEnabled ? t('soundOn') : t('soundOff')}
           >
             {soundEnabled ? (
               <Bell className="mr-2 h-4 w-4" />
             ) : (
               <BellOff className="mr-2 h-4 w-4" />
             )}
-            {soundEnabled ? 'Âm thanh: BẬT' : 'Âm thanh: TẮT'}
+            {soundEnabled ? t('soundOn') : t('soundOff')}
           </Button>
           <Button
             variant={autoRefresh ? 'default' : 'outline'}
@@ -281,7 +283,7 @@ export default function KitchenPage() {
             }}
           >
             <Timer className="mr-2 h-4 w-4" />
-            {autoRefresh ? 'Auto: ON' : 'Auto: OFF'}
+            {autoRefresh ? t('autoOn') : t('autoOff')}
           </Button>
           <Button
             variant="outline"
@@ -292,7 +294,7 @@ export default function KitchenPage() {
             <RefreshCw
               className={cn('mr-2 h-4 w-4', isFetching && 'animate-spin')}
             />
-            Làm mới
+            {t('refresh')}
           </Button>
         </div>
       </div>
@@ -304,7 +306,7 @@ export default function KitchenPage() {
           className="w-full cursor-pointer rounded-lg border border-yellow-500 bg-yellow-50 p-3 text-center text-sm text-yellow-800 transition-colors hover:bg-yellow-100 dark:bg-yellow-950 dark:text-yellow-200 dark:hover:bg-yellow-900"
         >
           <Bell className="mr-2 inline-block h-4 w-4" />
-          Nhấp vào đây để kích hoạt thông báo âm thanh
+          {t('enableSound')}
         </button>
       )}
 
@@ -316,10 +318,8 @@ export default function KitchenPage() {
         <Card className="flex h-96 items-center justify-center">
           <CardContent className="text-center">
             <ChefHat className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-            <h3 className="text-lg font-medium">Không có đơn nào trong bếp</h3>
-            <p className="text-muted-foreground">
-              Các đơn hàng mới sẽ xuất hiện ở đây
-            </p>
+            <h3 className="text-lg font-medium">{t('noOrders')}</h3>
+            <p className="text-muted-foreground">{t('noOrdersDesc')}</p>
           </CardContent>
         </Card>
       ) : (
@@ -327,7 +327,7 @@ export default function KitchenPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2 text-white">
               <Clock className="h-5 w-5" />
-              <span className="font-semibold">Chờ xử lý</span>
+              <span className="font-semibold">{t('pending')}</span>
               <Badge variant="secondary" className="ml-auto">
                 {confirmedOrders.length}
               </Badge>
@@ -352,7 +352,7 @@ export default function KitchenPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-white">
               <CookingPot className="h-5 w-5" />
-              <span className="font-semibold">Đang nấu</span>
+              <span className="font-semibold">{t('preparing')}</span>
               <Badge variant="secondary" className="ml-auto">
                 {preparingOrders.length}
               </Badge>
@@ -377,7 +377,7 @@ export default function KitchenPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-white">
               <Utensils className="h-5 w-5" />
-              <span className="font-semibold">Sẵn sàng phục vụ</span>
+              <span className="font-semibold">{t('ready')}</span>
               <Badge variant="secondary" className="ml-auto">
                 {readyOrders.length}
               </Badge>
@@ -427,6 +427,8 @@ function OrderCard({
   onBatchStatusChange,
   isUpdating,
 }: OrderCardProps) {
+  const t = useTranslations('UI.kitchen');
+  const tOrders = useTranslations('UI.orders');
   const activeItems = order.items.filter((item) => item.status !== 'SERVED');
   const pendingIds = order.items
     .filter((i) => i.status === 'PENDING')
@@ -455,7 +457,7 @@ function OrderCard({
           <span className="text-lg font-bold">{order.orderNumber}</span>
           {order.table && (
             <Badge variant="secondary" className="bg-white/20">
-              Bàn {order.table.number}
+              {tOrders('table')} {order.table.number}
             </Badge>
           )}
         </div>
@@ -480,7 +482,7 @@ function OrderCard({
                   onBatchStatusChange(order.id, pendingIds, 'PREPARING')
                 }
               >
-                Bắt đầu nấu tất cả ({pendingIds.length})
+                {t('startCookingAll')} ({pendingIds.length})
               </Button>
             )}
             {preparingIds.length > 0 && (
@@ -493,7 +495,7 @@ function OrderCard({
                   onBatchStatusChange(order.id, preparingIds, 'READY')
                 }
               >
-                Xong tất cả ({preparingIds.length})
+                {t('doneAll')} ({preparingIds.length})
               </Button>
             )}
             {readyIds.length > 0 && (
@@ -506,14 +508,14 @@ function OrderCard({
                   onBatchStatusChange(order.id, readyIds, 'SERVED')
                 }
               >
-                Đã phục vụ tất cả ({readyIds.length})
+                {t('servedAll')} ({readyIds.length})
               </Button>
             )}
           </div>
         )}
         {activeItems.length === 0 ? (
           <p className="py-4 text-center text-sm text-muted-foreground">
-            Tất cả món đã được phục vụ
+            {t('allServed')}
           </p>
         ) : (
           activeItems.map((item) => (
@@ -529,7 +531,7 @@ function OrderCard({
 
         {order.note && (
           <div className="mt-2 rounded border-l-4 border-yellow-500 bg-yellow-50 p-2 text-sm dark:bg-yellow-950">
-            <strong>Ghi chú:</strong> {order.note}
+            <strong>{t('note')}:</strong> {order.note}
           </div>
         )}
       </CardContent>
@@ -549,6 +551,7 @@ interface ItemRowProps {
 }
 
 function ItemRow({ item, orderId, onStatusChange, isUpdating }: ItemRowProps) {
+  const t = useTranslations('UI.kitchen');
   const nextStatus = NEXT_STATUS[item.status];
   const canAdvance = nextStatus !== null;
 
@@ -587,9 +590,9 @@ function ItemRow({ item, orderId, onStatusChange, isUpdating }: ItemRowProps) {
             disabled={isUpdating}
             className="h-8 whitespace-nowrap text-xs"
           >
-            {item.status === 'PENDING' && 'Bắt đầu nấu'}
-            {item.status === 'PREPARING' && 'Xong'}
-            {item.status === 'READY' && 'Đã phục vụ'}
+            {item.status === 'PENDING' && t('startCooking')}
+            {item.status === 'PREPARING' && t('done')}
+            {item.status === 'READY' && t('served')}
           </Button>
         )}
       </div>

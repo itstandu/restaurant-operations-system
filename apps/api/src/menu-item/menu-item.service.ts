@@ -1,9 +1,10 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PaginatedResult } from '../common/types/pagination.types';
 import { PrismaService } from '../prisma';
 
@@ -31,13 +32,18 @@ export class MenuItemService {
     });
 
     if (!category) {
-      throw new NotFoundException(`Category with id '${categoryId}' not found`);
+      throw new AppNotFoundException(
+        MESSAGE_KEYS.MENU_ITEM_CATEGORY_NOT_FOUND,
+        {
+          categoryId,
+        },
+      );
     }
   }
 
   async create(dto: CreateMenuItemDto) {
     if (!dto.tenantId) {
-      throw new BadRequestException('Tenant ID is required');
+      throw new AppBadRequestException(MESSAGE_KEYS.TENANT_REQUIRED);
     }
 
     await this.validateCategory(dto.categoryId, dto.tenantId);
@@ -114,7 +120,7 @@ export class MenuItemService {
     });
 
     if (!menuItem) {
-      throw new NotFoundException(`Menu item with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.MENU_ITEM_NOT_FOUND, { id });
     }
 
     return menuItem;

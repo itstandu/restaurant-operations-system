@@ -1,10 +1,11 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppConflictException,
+  AppForbiddenException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PrismaService } from '../prisma';
 
 import { type CreateRoleDto, type UpdateRoleDto } from './dto';
@@ -25,9 +26,9 @@ export class RoleService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Role with name '${dto.name}' already exists in this tenant`,
-      );
+      throw new AppConflictException(MESSAGE_KEYS.ROLE_NAME_ALREADY_EXISTS, {
+        name: dto.name,
+      });
     }
 
     return this.prisma.role.create({
@@ -61,7 +62,7 @@ export class RoleService {
     });
 
     if (!role) {
-      throw new NotFoundException(`Role with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.ROLE_NOT_FOUND, { id });
     }
 
     return role;
@@ -72,7 +73,11 @@ export class RoleService {
     action: string,
   ) {
     if (role.isSystemRole) {
-      throw new ForbiddenException(`System roles cannot be ${action}`);
+      const messageKey =
+        action === 'modified'
+          ? MESSAGE_KEYS.ROLE_SYSTEM_CANNOT_UPDATE
+          : MESSAGE_KEYS.ROLE_SYSTEM_CANNOT_DELETE;
+      throw new AppForbiddenException(messageKey);
     }
   }
 
@@ -88,9 +93,9 @@ export class RoleService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Role with name '${name}' already exists in this tenant`,
-      );
+      throw new AppConflictException(MESSAGE_KEYS.ROLE_NAME_ALREADY_EXISTS, {
+        name,
+      });
     }
   }
 

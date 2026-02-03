@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -17,19 +17,24 @@ import {
   Label,
   Spinner,
 } from '@/components/ui';
+import { useErrorTranslation } from '@/hooks/useErrorTranslation';
+import { useRouter } from '@/lib/i18n/routing';
 import { useAuth } from '@/providers/auth-provider';
 
-const loginSchema = z.object({
-  email: z.string().email('Email không hợp lệ'),
-  password: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
-
 export default function LoginPage() {
+  const t = useTranslations('UI.login');
+  const tValidation = useTranslations('VALIDATION');
   const router = useRouter();
   const { login } = useAuth();
+  const { translateError } = useErrorTranslation();
   const [error, setError] = React.useState<string | null>(null);
+
+  const loginSchema = z.object({
+    email: z.string().email(tValidation('INVALID_FORMAT')),
+    password: z.string().min(6, tValidation('MIN_LENGTH')),
+  });
+
+  type LoginFormData = z.infer<typeof loginSchema>;
 
   const {
     register,
@@ -49,8 +54,7 @@ export default function LoginPage() {
       await login(data);
       router.push('/');
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Đăng nhập thất bại';
-      setError(message);
+      setError(translateError(err));
     }
   };
 
@@ -58,8 +62,8 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Đăng nhập</CardTitle>
-          <CardDescription>Hệ thống quản lý vận hành nhà hàng</CardDescription>
+          <CardTitle className="text-2xl font-bold">{t('title')}</CardTitle>
+          <CardDescription>{t('subtitle')}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -70,11 +74,11 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('emailLabel')}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="admin@example.com"
+                placeholder={t('emailPlaceholder')}
                 {...register('email')}
               />
               {errors.email && (
@@ -83,11 +87,11 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Mật khẩu</Label>
+              <Label htmlFor="password">{t('passwordLabel')}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="******"
+                placeholder={t('passwordPlaceholder')}
                 {...register('password')}
               />
               {errors.password && (
@@ -101,10 +105,10 @@ export default function LoginPage() {
               {isSubmitting ? (
                 <>
                   <Spinner size="sm" className="mr-2" />
-                  Đang đăng nhập...
+                  {t('submittingButton')}
                 </>
               ) : (
-                'Đăng nhập'
+                t('submitButton')
               )}
             </Button>
           </form>

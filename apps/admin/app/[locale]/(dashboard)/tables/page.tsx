@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, QrCode, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -26,6 +27,7 @@ import { TableFormDialog } from './table-form-dialog';
 
 export default function TablesPage() {
   const queryClient = useQueryClient();
+  const t = useTranslations('UI.tables');
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingTable, setEditingTable] = React.useState<Table | null>(null);
@@ -103,9 +105,9 @@ export default function TablesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Quản lý bàn</h1>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">
-            Quản lý bàn ăn ({filteredTables.length} bàn)
+            {t('subtitle')} ({filteredTables.length} {t('totalTables')})
           </p>
         </div>
         <div className="flex gap-2">
@@ -113,11 +115,11 @@ export default function TablesPage() {
             variant="outline"
             onClick={() => setBulkCreateDialogOpen(true)}
           >
-            Tạo nhiều bàn
+            {t('createMultiple')}
           </Button>
           <Button onClick={handleCreate}>
             <Plus className="mr-2 h-4 w-4" />
-            Thêm bàn
+            {t('addTable')}
           </Button>
         </div>
       </div>
@@ -125,7 +127,7 @@ export default function TablesPage() {
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Tìm kiếm bàn..."
+          placeholder={t('searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -137,17 +139,15 @@ export default function TablesPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {search ? 'Không tìm thấy bàn' : 'Chưa có bàn nào'}
+              {search ? t('noResults') : t('noTables')}
             </p>
             <p className="text-muted-foreground">
-              {search
-                ? 'Thử tìm kiếm với từ khóa khác'
-                : 'Thêm bàn mới để bắt đầu'}
+              {search ? t('noResultsDesc') : t('noTablesDesc')}
             </p>
             {!search && (
               <Button className="mt-4" onClick={handleCreate}>
                 <Plus className="mr-2 h-4 w-4" />
-                Thêm bàn
+                {t('addTable')}
               </Button>
             )}
           </CardContent>
@@ -158,9 +158,11 @@ export default function TablesPage() {
             <Card key={table.id}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <div>
-                  <CardTitle className="text-lg">Bàn {table.number}</CardTitle>
+                  <CardTitle className="text-lg">
+                    {t('tableNumber')} {table.number}
+                  </CardTitle>
                   <p className="text-sm text-muted-foreground">
-                    Sức chứa: {table.capacity} người
+                    {t('capacity')}: {table.capacity} {t('capacityLabel')}
                   </p>
                 </div>
                 <DropdownMenu>
@@ -171,7 +173,7 @@ export default function TablesPage() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => handleEdit(table)}>
-                      Chỉnh sửa
+                      {t('edit')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() =>
@@ -181,14 +183,14 @@ export default function TablesPage() {
                         })
                       }
                     >
-                      {table.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
+                      {table.isActive ? t('deactivate') : t('activate')}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       className="text-red-600"
                       onClick={() => handleDeleteClick(table)}
                     >
-                      Xóa
+                      {t('delete')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -200,12 +202,12 @@ export default function TablesPage() {
                       <>
                         <QrCode className="h-4 w-4 text-green-600" />
                         <span className="text-sm text-green-600">
-                          Đã có QR Code
+                          {t('hasQrCode')}
                         </span>
                       </>
                     ) : (
                       <span className="text-sm text-muted-foreground">
-                        Chưa có QR Code
+                        {t('noQrCode')}
                       </span>
                     )}
                   </div>
@@ -216,7 +218,7 @@ export default function TablesPage() {
                         : 'bg-gray-100 text-gray-700'
                     }`}
                   >
-                    {table.isActive ? 'Hoạt động' : 'Vô hiệu'}
+                    {table.isActive ? t('statusActive') : t('statusInactive')}
                   </span>
                 </div>
                 {table.qrCode && (
@@ -229,7 +231,7 @@ export default function TablesPage() {
                     }}
                   >
                     <QrCode className="mr-2 h-4 w-4" />
-                    Quản lý QR Code
+                    {t('manageQrCode')}
                   </Button>
                 )}
               </CardContent>
@@ -256,9 +258,11 @@ export default function TablesPage() {
           setTableToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title="Xóa bàn"
-        description={`Bạn có chắc muốn xóa bàn "${tableToDelete?.number}"? Hành động này không thể hoàn tác.`}
-        confirmText="Xóa"
+        title={t('deleteTitle')}
+        description={t('deleteMessage', {
+          number: tableToDelete?.number || '',
+        })}
+        confirmText={t('delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}
       />
