@@ -19,9 +19,9 @@ const SALT_ROUNDS = 10;
 function excludePassword<T extends { passwordHash: string }>(
   user: T,
 ): Omit<T, 'passwordHash'> {
-  const result = { ...user };
-  delete result.passwordHash;
-  return result as Omit<T, 'passwordHash'>;
+  const { passwordHash, ...rest } = user;
+  void passwordHash;
+  return rest as Omit<T, 'passwordHash'>;
 }
 
 @Injectable()

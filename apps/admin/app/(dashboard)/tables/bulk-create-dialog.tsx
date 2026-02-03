@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -17,6 +16,7 @@ import {
   Label,
   Spinner,
 } from '@/components/ui';
+import { useToast } from '@/hooks/use-toast';
 import { type CreateTableDto, tablesApi } from '@/lib/tables-api';
 
 const bulkCreateSchema = z.object({
@@ -28,6 +28,17 @@ const bulkCreateSchema = z.object({
 
 type FormData = z.infer<typeof bulkCreateSchema>;
 
+function buildTableDtos(data: FormData): CreateTableDto[] {
+  const tables: CreateTableDto[] = [];
+  for (let i = 0; i < data.count; i++) {
+    const number = data.prefix
+      ? `${data.prefix}${data.startNumber + i}`
+      : String(data.startNumber + i);
+    tables.push({ number, capacity: data.capacity });
+  }
+  return tables;
+}
+
 interface BulkCreateTableDialogProps {
   open: boolean;
   onClose: () => void;
@@ -38,6 +49,7 @@ export function BulkCreateTableDialog({
   onClose,
 }: BulkCreateTableDialogProps) {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   const {
     register,
@@ -56,34 +68,47 @@ export function BulkCreateTableDialog({
 
   const bulkCreateMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      const tables: CreateTableDto[] = [];
-      for (let i = 0; i < data.count; i++) {
-        const number = data.prefix
-          ? `${data.prefix}${data.startNumber + i}`
-          : String(data.startNumber + i);
-        tables.push({
-          number,
-          capacity: data.capacity,
-        });
-      }
-
+      const tables = buildTableDtos(data);
       const results = [];
+      let failed = 0;
       for (const table of tables) {
-        const result = await tablesApi.create(table);
-        results.push(result);
+        try {
+          results.push(await tablesApi.create(table));
+        } catch {
+          failed += 1;
+        }
       }
-      return results;
+      return { results, failed };
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      const created = data.results.length;
+      if (data.failed > 0 && created === 0) {
+        toast({
+          title: 'Tạo bàn thất bại',
+          description: `Không thể tạo bàn nào. ${data.failed} lần thử đã thất bại (có thể trùng số).`,
+          variant: 'destructive',
+        });
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: ['tables'] });
       onClose();
       reset();
+      if (data.failed > 0) {
+        toast({
+          title: 'Tạo bàn một phần',
+          description: `Đã tạo ${created} bàn, ${data.failed} thất bại (có thể trùng số).`,
+          variant: 'destructive',
+        });
+      } else if (created > 0) {
+        toast({
+          title: 'Đã tạo bàn',
+          description: `Đã tạo ${created} bàn thành công.`,
+        });
+      }
     },
   });
 
-  const onSubmit = async (data: FormData) => {
-    await bulkCreateMutation.mutateAsync(data);
-  };
+  const onSubmit = (data: FormData) => bulkCreateMutation.mutateAsync(data);
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>

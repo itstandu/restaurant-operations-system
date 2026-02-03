@@ -41,10 +41,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   React.useEffect(() => {
     const initAuth = async () => {
-      if (authApi.hasTenant()) {
-        await refreshUser();
+      try {
+        if (authApi.hasTenant()) {
+          await refreshUser();
+        }
+      } catch {
+        setUser(null);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
     void initAuth();
   }, [refreshUser]);
