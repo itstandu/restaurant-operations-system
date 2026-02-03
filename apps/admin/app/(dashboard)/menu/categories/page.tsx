@@ -50,8 +50,6 @@ export default function CategoriesPage() {
     queryFn: categoriesApi.getAll,
   });
 
-  // Chỉ update localCategories khi categories thực sự thay đổi về mặt nội dung
-  // Sử dụng useRef để track previous categories IDs và displayOrder
   const prevCategoriesRef = React.useRef<string>('');
 
   React.useEffect(() => {
@@ -165,7 +163,6 @@ export default function CategoriesPage() {
         </Button>
       </div>
 
-      {/* Search */}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -176,7 +173,6 @@ export default function CategoriesPage() {
         />
       </div>
 
-      {/* Categories List */}
       {filteredCategories.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
@@ -224,14 +220,12 @@ export default function CategoriesPage() {
         </DndContext>
       )}
 
-      {/* Category Form Dialog */}
       <CategoryFormDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         category={editingCategory}
       />
 
-      {/* Delete Confirm Dialog */}
       <ConfirmDialog
         open={deleteDialogOpen}
         onClose={() => {

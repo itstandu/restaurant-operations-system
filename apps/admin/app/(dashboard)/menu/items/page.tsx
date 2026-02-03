@@ -52,7 +52,6 @@ export default function MenuItemsPage() {
     new Set(),
   );
 
-  // Debounce search input
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -112,7 +111,6 @@ export default function MenuItemsPage() {
       itemIds: string[];
       isAvailable: boolean;
     }) => {
-      // Toggle each item individually
       await Promise.all(
         itemIds.map(async (id) => {
           const item = menuItems.find((i) => i.id === id);
@@ -216,7 +214,6 @@ export default function MenuItemsPage() {
         </div>
       </div>
 
-      {/* Bulk Actions */}
       {selectedItems.size > 0 && (
         <Card>
           <CardContent className="flex items-center justify-between py-3">
@@ -252,7 +249,6 @@ export default function MenuItemsPage() {
         </Card>
       )}
 
-      {/* Filters */}
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -301,7 +297,6 @@ export default function MenuItemsPage() {
         </select>
       </div>
 
-      {/* Menu Items Table */}
       {menuItems.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
@@ -439,7 +434,6 @@ export default function MenuItemsPage() {
             </Table>
           </Card>
 
-          {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
@@ -452,14 +446,12 @@ export default function MenuItemsPage() {
         </>
       )}
 
-      {/* Menu Item Form Dialog */}
       <MenuItemFormDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         menuItem={editingItem}
       />
 
-      {/* Delete Confirm Dialog */}
       <ConfirmDialog
         open={deleteDialogOpen}
         onClose={() => {

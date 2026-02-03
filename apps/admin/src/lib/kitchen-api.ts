@@ -29,7 +29,6 @@ export interface UpdateItemStatusDto {
 }
 
 export const kitchenApi = {
-  // Kitchen orders
   getOrders: async (
     params?: KitchenOrdersQueryParams,
   ): Promise<PaginatedResponse<Order>> => {
@@ -47,13 +46,10 @@ export const kitchenApi = {
     return api.get<PaginatedResponse<Order>>(url);
   },
 
-  // Reserved for future detailed order view in kitchen display
-  // Currently not needed as order details are shown inline in the list
   getOrder: async (id: string): Promise<Order> => {
     return api.get<Order>(`/kitchen/orders/${id}`);
   },
 
-  // Item status updates
   updateItemStatus: async (
     orderId: string,
     itemId: string,
@@ -75,7 +71,6 @@ export const kitchenApi = {
     );
   },
 
-  // Statistics
   getStatistics: async (): Promise<KitchenStatistics> => {
     return api.get<KitchenStatistics>('/kitchen/statistics');
   },

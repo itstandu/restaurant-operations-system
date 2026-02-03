@@ -9,28 +9,41 @@ import { PrismaService } from '../prisma';
 
 import { CreateTableDto, UpdateTableDto } from './dto';
 
+const TABLE_INCLUDE = {
+  qrCode: true,
+};
+
 @Injectable()
 export class TableService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateTableDto) {
-    if (!dto.tenantId) {
-      throw new BadRequestException('Tenant ID is required');
-    }
-
+  private async validateTableNumberUnique(
+    number: string,
+    tenantId: string,
+    excludeId?: string,
+  ) {
     const existing = await this.prisma.table.findFirst({
       where: {
-        tenantId: dto.tenantId,
-        number: dto.number,
+        tenantId,
+        number,
+        ...(excludeId && { id: { not: excludeId } }),
         deletedAt: null,
       },
     });
 
     if (existing) {
       throw new ConflictException(
-        `Table with number '${dto.number}' already exists in this tenant`,
+        `Table with number '${number}' already exists in this tenant`,
       );
     }
+  }
+
+  async create(dto: CreateTableDto) {
+    if (!dto.tenantId) {
+      throw new BadRequestException('Tenant ID is required');
+    }
+
+    await this.validateTableNumberUnique(dto.number, dto.tenantId);
 
     return this.prisma.table.create({
       data: {
@@ -47,9 +60,7 @@ export class TableService {
         tenantId,
         deletedAt: null,
       },
-      include: {
-        qrCode: true,
-      },
+      include: TABLE_INCLUDE,
       orderBy: [{ number: 'asc' }, { createdAt: 'asc' }],
     });
   }
@@ -61,9 +72,7 @@ export class TableService {
         tenantId,
         deletedAt: null,
       },
-      include: {
-        qrCode: true,
-      },
+      include: TABLE_INCLUDE,
     });
 
     if (!table) {
@@ -76,37 +85,20 @@ export class TableService {
   async update(id: string, tenantId: string, dto: UpdateTableDto) {
     await this.findOne(id, tenantId);
 
-    // Check for number conflict if number is being updated
     if (dto.number) {
-      const existing = await this.prisma.table.findFirst({
-        where: {
-          tenantId,
-          number: dto.number,
-          id: { not: id },
-          deletedAt: null,
-        },
-      });
-
-      if (existing) {
-        throw new ConflictException(
-          `Table with number '${dto.number}' already exists in this tenant`,
-        );
-      }
+      await this.validateTableNumberUnique(dto.number, tenantId, id);
     }
 
     return this.prisma.table.update({
       where: { id },
       data: dto,
-      include: {
-        qrCode: true,
-      },
+      include: TABLE_INCLUDE,
     });
   }
 
   async remove(id: string, tenantId: string) {
     await this.findOne(id, tenantId);
 
-    // Soft delete
     return this.prisma.table.update({
       where: { id },
       data: { deletedAt: new Date() },

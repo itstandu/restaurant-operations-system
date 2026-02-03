@@ -122,7 +122,6 @@ export default function TablesPage() {
         </div>
       </div>
 
-      {/* Search */}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -133,7 +132,6 @@ export default function TablesPage() {
         />
       </div>
 
-      {/* Tables Grid */}
       {filteredTables.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
@@ -240,20 +238,17 @@ export default function TablesPage() {
         </div>
       )}
 
-      {/* Table Form Dialog */}
       <TableFormDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         table={editingTable}
       />
 
-      {/* Bulk Create Dialog */}
       <BulkCreateTableDialog
         open={bulkCreateDialogOpen}
         onClose={() => setBulkCreateDialogOpen(false)}
       />
 
-      {/* Delete Confirm Dialog */}
       <ConfirmDialog
         open={deleteDialogOpen}
         onClose={() => {

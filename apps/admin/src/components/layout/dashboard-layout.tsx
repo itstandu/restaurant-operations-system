@@ -17,7 +17,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Desktop Sidebar */}
       <div className="hidden lg:block">
         <Sidebar
           collapsed={sidebarCollapsed}
@@ -25,7 +24,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         />
       </div>
 
-      {/* Mobile Sidebar Overlay */}
       {mobileMenuOpen && (
         <button
           type="button"
@@ -35,7 +33,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         />
       )}
 
-      {/* Mobile Sidebar */}
       <div
         className={cn(
           'fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 lg:hidden',
@@ -45,7 +42,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <Sidebar onToggle={() => setMobileMenuOpen(false)} />
       </div>
 
-      {/* Main content */}
       <div
         className={cn(
           'flex min-h-screen flex-col transition-all duration-300',

@@ -203,7 +203,7 @@ export default function NewOrderPage() {
                   className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="">— Không chọn —</option>
-                  {(Array.isArray(tables) ? tables : []).map((t) => (
+                  {tables.map((t) => (
                     <option key={t.id} value={t.id}>
                       Bàn {t.number} ({t.capacity} chỗ)
                     </option>
@@ -318,13 +318,9 @@ export default function NewOrderPage() {
                                 value={row.note ?? ''}
                                 onChange={(e) => {
                                   const value = e.target.value;
-                                  updateItemNote(
-                                    row.id,
-                                    value ? value : undefined,
-                                  );
+                                  updateItemNote(row.id, value || undefined);
                                 }}
                                 onBlur={(e) => {
-                                  // Only trim on blur to preserve spaces while typing
                                   const trimmed = e.target.value.trim();
                                   if (trimmed !== e.target.value) {
                                     updateItemNote(

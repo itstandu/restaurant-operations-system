@@ -33,5 +33,5 @@ export class CreateMenuItemDto {
   imageUrl?: string;
 
   @IsOptional()
-  tenantId?: string; // Set by controller from TenantGuard
+  tenantId?: string;
 }

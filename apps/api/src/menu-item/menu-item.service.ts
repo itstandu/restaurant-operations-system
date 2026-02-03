@@ -13,29 +13,34 @@ import {
   UpdateMenuItemDto,
 } from './dto';
 
+const MENU_ITEM_INCLUDE = {
+  category: true,
+};
+
 @Injectable()
 export class MenuItemService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private async validateCategory(categoryId: string, tenantId: string) {
+    const category = await this.prisma.category.findFirst({
+      where: {
+        id: categoryId,
+        tenantId,
+        deletedAt: null,
+      },
+    });
+
+    if (!category) {
+      throw new NotFoundException(`Category with id '${categoryId}' not found`);
+    }
+  }
 
   async create(dto: CreateMenuItemDto) {
     if (!dto.tenantId) {
       throw new BadRequestException('Tenant ID is required');
     }
 
-    // Verify category exists and belongs to tenant
-    const category = await this.prisma.category.findFirst({
-      where: {
-        id: dto.categoryId,
-        tenantId: dto.tenantId,
-        deletedAt: null,
-      },
-    });
-
-    if (!category) {
-      throw new NotFoundException(
-        `Category with id '${dto.categoryId}' not found`,
-      );
-    }
+    await this.validateCategory(dto.categoryId, dto.tenantId);
 
     return this.prisma.menuItem.create({
       data: {
@@ -46,9 +51,7 @@ export class MenuItemService {
         categoryId: dto.categoryId,
         tenantId: dto.tenantId,
       },
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
   }
 
@@ -81,9 +84,7 @@ export class MenuItemService {
     const [menuItems, total] = await Promise.all([
       this.prisma.menuItem.findMany({
         where: whereClause,
-        include: {
-          category: true,
-        },
+        include: MENU_ITEM_INCLUDE,
         orderBy: [{ category: { displayOrder: 'asc' } }, { createdAt: 'desc' }],
         skip,
         take: limit,
@@ -109,9 +110,7 @@ export class MenuItemService {
         tenantId,
         deletedAt: null,
       },
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
 
     if (!menuItem) {
@@ -124,36 +123,20 @@ export class MenuItemService {
   async update(id: string, tenantId: string, dto: UpdateMenuItemDto) {
     await this.findOne(id, tenantId);
 
-    // Verify category exists if being updated
     if (dto.categoryId) {
-      const category = await this.prisma.category.findFirst({
-        where: {
-          id: dto.categoryId,
-          tenantId,
-          deletedAt: null,
-        },
-      });
-
-      if (!category) {
-        throw new NotFoundException(
-          `Category with id '${dto.categoryId}' not found`,
-        );
-      }
+      await this.validateCategory(dto.categoryId, tenantId);
     }
 
     return this.prisma.menuItem.update({
       where: { id },
       data: dto,
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
   }
 
   async remove(id: string, tenantId: string) {
     await this.findOne(id, tenantId);
 
-    // Soft delete
     return this.prisma.menuItem.update({
       where: { id },
       data: { deletedAt: new Date() },
@@ -168,9 +151,7 @@ export class MenuItemService {
       data: {
         isAvailable: !menuItem.isAvailable,
       },
-      include: {
-        category: true,
-      },
+      include: MENU_ITEM_INCLUDE,
     });
   }
 }

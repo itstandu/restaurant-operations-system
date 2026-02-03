@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 
-/* Light theme (default) */
 @theme {
-  /* Colors */
   --color-background: hsl(0 0% 100%);
   --color-foreground: hsl(222.2 84% 4.9%);
   --color-card: hsl(0 0% 100%);
@@ -31,13 +29,11 @@
   --color-sidebar-border: hsl(220 13% 91%);
   --color-sidebar-ring: hsl(217.2 91.2% 59.8%);
 
-  /* Border radius */
   --radius-lg: 0.5rem;
   --radius-md: calc(0.5rem - 2px);
   --radius-sm: calc(0.5rem - 4px);
 }
 
-/* Dark theme - via class */
 .dark {
   --color-background: hsl(222.2 84% 4.9%);
   --color-foreground: hsl(210 40% 98%);
@@ -68,11 +64,8 @@
   --color-sidebar-ring: hsl(217.2 91.2% 59.8%);
 }
 
-/* System preference fallback - inherits from .dark class to avoid duplication */
 @media (prefers-color-scheme: dark) {
   :root:not(.light):not(.dark) {
-    /* Dark theme variables are inherited from the .dark class defined above */
-    /* This ensures single source of truth for dark theme colors */
   }
 }
 

@@ -41,14 +41,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   React.useEffect(() => {
     const initAuth = async () => {
-      // Check if we have a tenant selected, then try to get user info
-      // The actual auth check is done by the HTTP-only cookie
       if (authApi.hasTenant()) {
         await refreshUser();
       }
       setIsLoading(false);
     };
-    initAuth();
+    void initAuth();
   }, [refreshUser]);
 
   const login = React.useCallback(

@@ -67,16 +67,10 @@ export function BulkCreateTableDialog({
         });
       }
 
-      // Create tables sequentially to avoid conflicts
       const results = [];
       for (const table of tables) {
-        try {
-          const result = await tablesApi.create(table);
-          results.push(result);
-        } catch {
-          // Continue with next table if one fails
-          // Error is silently ignored to allow bulk creation to continue
-        }
+        const result = await tablesApi.create(table);
+        results.push(result);
       }
       return results;
     },

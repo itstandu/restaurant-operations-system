@@ -23,8 +23,6 @@ restaurant-operations-system/
 │   ├── api/              # NestJS backend API
 │   └── admin/           # Next.js admin frontend
 └── packages/
-    ├── @repo/api/              # Shared API types, DTOs, entities
-    ├── @repo/ui/               # Shared React components
     ├── @repo/eslint-config/    # Shared ESLint configurations
     └── @repo/typescript-config/ # Shared TypeScript configurations
 ```
@@ -46,12 +44,8 @@ restaurant-operations-system/
 
 **Packages** (`packages/`):
 
-- **@repo/api**: Shared TypeScript types, DTOs, and entities
-  - Ensures type safety across frontend and backend
-  - Single source of truth for API contracts
-- **@repo/ui**: Shared React component library
-  - Reusable UI components
-  - Consistent design system
+- **@repo/eslint-config**: Shared ESLint configurations
+- **@repo/typescript-config**: Shared TypeScript configurations
 
 ## Kiến trúc tổng thể
 

@@ -16,14 +16,12 @@ import {
 
 const SALT_ROUNDS = 10;
 
-export interface PaginatedResult<T> {
-  data: T[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
+function excludePassword<T extends { passwordHash: string }>(
+  user: T,
+): Omit<T, 'passwordHash'> {
+  const result = { ...user };
+  delete result.passwordHash;
+  return result as Omit<T, 'passwordHash'>;
 }
 
 @Injectable()
@@ -41,7 +39,6 @@ export class UserService {
       );
     }
 
-    // Validate that all roleIds belong to the tenant
     if (dto.roleIds?.length) {
       await this.validateRolesBelongToTenant(dto.roleIds, dto.tenantId);
     }
@@ -68,7 +65,7 @@ export class UserService {
       },
     });
 
-    return this.excludePassword(user);
+    return excludePassword(user);
   }
 
   async findAll(tenantId: string, query?: PaginationQueryDto) {
@@ -105,7 +102,7 @@ export class UserService {
     ]);
 
     return {
-      data: users.map((user) => this.excludePassword(user)),
+      data: users.map((user) => excludePassword(user)),
       meta: {
         total,
         page,
@@ -129,7 +126,7 @@ export class UserService {
       throw new NotFoundException(`User with id '${id}' not found`);
     }
 
-    return this.excludePassword(user);
+    return excludePassword(user);
   }
 
   async findByEmail(email: string, tenantId: string) {
@@ -147,10 +144,6 @@ export class UserService {
     });
   }
 
-  /**
-   * Find user by email across all tenants (for login without tenantId)
-   * Since email is unique per tenant, we find the first active user with this email
-   */
   async findByEmailGlobal(email: string) {
     return this.prisma.user.findFirst({
       where: { email, deletedAt: null },
@@ -170,7 +163,6 @@ export class UserService {
   async update(id: string, tenantId: string, dto: UpdateUserDto) {
     await this.findOne(id, tenantId);
 
-    // Validate that all roleIds belong to the tenant
     if (dto.roleIds?.length) {
       await this.validateRolesBelongToTenant(dto.roleIds, tenantId);
     }
@@ -184,7 +176,6 @@ export class UserService {
     if (dto.lastName !== undefined) data.lastName = dto.lastName;
     if (dto.isActive !== undefined) data.isActive = dto.isActive;
 
-    // Update roles if provided
     if (dto.roleIds) {
       await this.prisma.userRole.deleteMany({ where: { userId: id } });
       if (dto.roleIds.length > 0) {
@@ -204,35 +195,22 @@ export class UserService {
       },
     });
 
-    return this.excludePassword(user);
+    return excludePassword(user);
   }
 
   async remove(id: string, tenantId: string) {
     await this.findOne(id, tenantId);
 
-    // Soft delete
     return this.prisma.user.update({
       where: { id },
       data: { deletedAt: new Date() },
     });
   }
 
-  private excludePassword<T extends { passwordHash: string }>(
-    user: T,
-  ): Omit<T, 'passwordHash'> {
-    const { passwordHash: _password, ...userWithoutPassword } = user;
-    void _password;
-    return userWithoutPassword;
-  }
-
-  /**
-   * Validate that all role IDs belong to the specified tenant.
-   * Prevents cross-tenant role assignment vulnerabilities.
-   */
   private async validateRolesBelongToTenant(
     roleIds: string[],
     tenantId: string,
-  ): Promise<void> {
+  ) {
     const roles = await this.prisma.role.findMany({
       where: {
         id: { in: roleIds },

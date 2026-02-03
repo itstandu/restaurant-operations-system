@@ -7,7 +7,6 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Enable CORS with credentials for cookie support
   const corsOrigins = process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
     : [process.env.ADMIN_URL || 'http://localhost:3333'];
@@ -21,7 +20,6 @@ async function bootstrap() {
         return;
       }
 
-      // Auto allow localhost in development
       if (
         isDevelopment &&
         (origin.startsWith('http://localhost:') ||
@@ -40,7 +38,6 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Enable cookie parser
   app.use(cookieParser());
 
   app.useGlobalPipes(

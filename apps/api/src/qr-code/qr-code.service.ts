@@ -9,16 +9,30 @@ import { PrismaService } from '../prisma';
 
 import { GenerateQRCodeDto } from './dto';
 
+const QR_CODE_INCLUDE = {
+  table: true,
+};
+
+const QR_CODE_RESOLVE_INCLUDE = {
+  table: {
+    include: {
+      tenant: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          isActive: true,
+        },
+      },
+    },
+  },
+};
+
 @Injectable()
 export class QRCodeService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async generateForTable(
-    tableId: string,
-    tenantId: string,
-    dto?: GenerateQRCodeDto,
-  ) {
-    // Verify table exists and belongs to tenant
+  private async verifyTable(tableId: string, tenantId: string) {
     const table = await this.prisma.table.findFirst({
       where: {
         id: tableId,
@@ -31,7 +45,16 @@ export class QRCodeService {
       throw new NotFoundException(`Table with id '${tableId}' not found`);
     }
 
-    // Check if QR code already exists
+    return table;
+  }
+
+  async generateForTable(
+    tableId: string,
+    tenantId: string,
+    dto?: GenerateQRCodeDto,
+  ) {
+    const table = await this.verifyTable(tableId, tenantId);
+
     const existing = await this.prisma.qRCode.findUnique({
       where: { tableId },
     });
@@ -51,31 +74,16 @@ export class QRCodeService {
         tenantId,
         expiresAt: dto?.expiresAt,
       },
-      include: {
-        table: true,
-      },
+      include: QR_CODE_INCLUDE,
     });
   }
 
   async getByTable(tableId: string, tenantId: string) {
-    // Verify table exists and belongs to tenant
-    const table = await this.prisma.table.findFirst({
-      where: {
-        id: tableId,
-        tenantId,
-        deletedAt: null,
-      },
-    });
-
-    if (!table) {
-      throw new NotFoundException(`Table with id '${tableId}' not found`);
-    }
+    const table = await this.verifyTable(tableId, tenantId);
 
     const qrCode = await this.prisma.qRCode.findUnique({
       where: { tableId },
-      include: {
-        table: true,
-      },
+      include: QR_CODE_INCLUDE,
     });
 
     if (!qrCode) {
@@ -92,22 +100,10 @@ export class QRCodeService {
     tenantId: string,
     dto?: GenerateQRCodeDto,
   ) {
-    // Verify table exists and belongs to tenant
-    const table = await this.prisma.table.findFirst({
-      where: {
-        id: tableId,
-        tenantId,
-        deletedAt: null,
-      },
-    });
-
-    if (!table) {
-      throw new NotFoundException(`Table with id '${tableId}' not found`);
-    }
+    await this.verifyTable(tableId, tenantId);
 
     const code = uuidv4();
 
-    // Delete existing QR code if exists, then create new one
     await this.prisma.qRCode.deleteMany({
       where: { tableId },
     });
@@ -119,46 +115,28 @@ export class QRCodeService {
         tenantId,
         expiresAt: dto?.expiresAt,
       },
-      include: {
-        table: true,
-      },
+      include: QR_CODE_INCLUDE,
     });
   }
 
   async resolveCode(code: string) {
     const qrCode = await this.prisma.qRCode.findUnique({
       where: { code },
-      include: {
-        table: {
-          include: {
-            tenant: {
-              select: {
-                id: true,
-                name: true,
-                slug: true,
-                isActive: true,
-              },
-            },
-          },
-        },
-      },
+      include: QR_CODE_RESOLVE_INCLUDE,
     });
 
     if (!qrCode) {
       throw new NotFoundException(`QR code '${code}' not found`);
     }
 
-    // Check if expired
     if (qrCode.expiresAt && qrCode.expiresAt < new Date()) {
       throw new BadRequestException('QR code has expired');
     }
 
-    // Check if table is active
     if (!qrCode.table.isActive || qrCode.table.deletedAt) {
       throw new BadRequestException('Table is not available');
     }
 
-    // Check if tenant is active
     if (!qrCode.table.tenant.isActive) {
       throw new BadRequestException('Tenant is not active');
     }

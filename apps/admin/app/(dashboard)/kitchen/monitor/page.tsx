@@ -51,7 +51,6 @@ export default function KitchenMonitorPage() {
 
   const orders = kitchenOrders?.data ?? [];
 
-  // Calculate average preparation time (mock calculation based on order age)
   const getAverageWaitTime = () => {
     if (orders.length === 0) {
       return 0;
@@ -64,7 +63,6 @@ export default function KitchenMonitorPage() {
     return Math.round(totalMins / orders.length);
   };
 
-  // Count orders by urgency
   const getUrgencyStats = () => {
     const now = new Date();
     let normal = 0;
@@ -87,7 +85,6 @@ export default function KitchenMonitorPage() {
     return { normal, warning, critical };
   };
 
-  // Get orders by status distribution
   const getStatusDistribution = () => {
     const confirmed = orders.filter((o) => o.status === 'CONFIRMED').length;
     const preparing = orders.filter((o) => o.status === 'PREPARING').length;
@@ -105,7 +102,6 @@ export default function KitchenMonitorPage() {
     };
   };
 
-  // Get kitchen load indicator
   const getKitchenLoad = () => {
     const totalActiveOrders =
       (kitchenStats?.orders.confirmed ?? 0) +
@@ -160,7 +156,6 @@ export default function KitchenMonitorPage() {
 
   return (
     <div className="space-y-6 p-4">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" asChild>
@@ -182,9 +177,7 @@ export default function KitchenMonitorPage() {
         </div>
       </div>
 
-      {/* Main Stats */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* Active Orders */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">
@@ -201,7 +194,6 @@ export default function KitchenMonitorPage() {
           </CardContent>
         </Card>
 
-        {/* Average Wait Time */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">
@@ -215,7 +207,6 @@ export default function KitchenMonitorPage() {
           </CardContent>
         </Card>
 
-        {/* Kitchen Load */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Tải bếp</CardTitle>
@@ -239,7 +230,6 @@ export default function KitchenMonitorPage() {
           </CardContent>
         </Card>
 
-        {/* Completed Today */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">
@@ -262,7 +252,6 @@ export default function KitchenMonitorPage() {
         </Card>
       </div>
 
-      {/* Order Status Distribution */}
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -273,7 +262,6 @@ export default function KitchenMonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {/* Confirmed */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2">
@@ -292,7 +280,6 @@ export default function KitchenMonitorPage() {
                 </div>
               </div>
 
-              {/* Preparing */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2">
@@ -311,7 +298,6 @@ export default function KitchenMonitorPage() {
                 </div>
               </div>
 
-              {/* Ready */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2">
@@ -333,7 +319,6 @@ export default function KitchenMonitorPage() {
           </CardContent>
         </Card>
 
-        {/* Urgency Overview */}
         <Card>
           <CardHeader>
             <CardTitle>Đơn theo mức độ khẩn cấp</CardTitle>
@@ -341,7 +326,6 @@ export default function KitchenMonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {/* Normal */}
               <div className="flex items-center justify-between rounded-lg border p-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900">
@@ -359,7 +343,6 @@ export default function KitchenMonitorPage() {
                 </span>
               </div>
 
-              {/* Warning */}
               <div className="flex items-center justify-between rounded-lg border p-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900">
@@ -375,7 +358,6 @@ export default function KitchenMonitorPage() {
                 </span>
               </div>
 
-              {/* Critical */}
               <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900">
@@ -397,7 +379,6 @@ export default function KitchenMonitorPage() {
         </Card>
       </div>
 
-      {/* Item Statistics */}
       {kitchenStats && (
         <Card>
           <CardHeader>
@@ -448,7 +429,6 @@ export default function KitchenMonitorPage() {
         </Card>
       )}
 
-      {/* Quick Actions */}
       <Card>
         <CardHeader>
           <CardTitle>Thao tác nhanh</CardTitle>

@@ -22,11 +22,6 @@ export function formatDate(dateStr: string) {
   });
 }
 
-/**
- * Get elapsed time from a date string
- * @param dateStr ISO date string
- * @param format 'short' for compact (e.g. "5h 30p") or 'long' for full (e.g. "5 giờ trước")
- */
 export function getElapsedTime(
   dateStr: string,
   format: 'short' | 'long' = 'long',
@@ -37,7 +32,6 @@ export function getElapsedTime(
   const diffMins = Math.floor(diffMs / 60000);
 
   if (format === 'short') {
-    // Compact format for kitchen display
     if (diffMins < 1) {
       return '< 1 phút';
     }
@@ -47,7 +41,6 @@ export function getElapsedTime(
     const diffHours = Math.floor(diffMins / 60);
     return `${diffHours}h ${diffMins % 60}p`;
   } else {
-    // Long format for order list
     if (diffMins < 1) {
       return 'Vừa xong';
     }

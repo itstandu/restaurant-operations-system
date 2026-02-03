@@ -9,6 +9,12 @@ import { PrismaService } from '../prisma';
 
 import { type CreateRoleDto, type UpdateRoleDto } from './dto';
 
+const ROLE_INCLUDE = {
+  rolePermissions: {
+    include: { permission: true },
+  },
+};
+
 @Injectable()
 export class RoleService {
   constructor(private readonly prisma: PrismaService) {}
@@ -36,22 +42,14 @@ export class RoleService {
           },
         }),
       },
-      include: {
-        rolePermissions: {
-          include: { permission: true },
-        },
-      },
+      include: ROLE_INCLUDE,
     });
   }
 
   async findAll(tenantId: string) {
     return this.prisma.role.findMany({
       where: { tenantId },
-      include: {
-        rolePermissions: {
-          include: { permission: true },
-        },
-      },
+      include: ROLE_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -59,11 +57,7 @@ export class RoleService {
   async findOne(id: string, tenantId: string) {
     const role = await this.prisma.role.findFirst({
       where: { id, tenantId },
-      include: {
-        rolePermissions: {
-          include: { permission: true },
-        },
-      },
+      include: ROLE_INCLUDE,
     });
 
     if (!role) {
@@ -73,27 +67,41 @@ export class RoleService {
     return role;
   }
 
+  private validateNotSystemRole(
+    role: { isSystemRole: boolean },
+    action: string,
+  ) {
+    if (role.isSystemRole) {
+      throw new ForbiddenException(`System roles cannot be ${action}`);
+    }
+  }
+
+  private async validateRoleNameUnique(
+    name: string,
+    tenantId: string,
+    excludeCurrentName?: string,
+  ) {
+    if (name === excludeCurrentName) return;
+
+    const existing = await this.prisma.role.findFirst({
+      where: { tenantId, name },
+    });
+
+    if (existing) {
+      throw new ConflictException(
+        `Role with name '${name}' already exists in this tenant`,
+      );
+    }
+  }
+
   async update(id: string, tenantId: string, dto: UpdateRoleDto) {
     const role = await this.findOne(id, tenantId);
+    this.validateNotSystemRole(role, 'modified');
 
-    if (role.isSystemRole) {
-      throw new ForbiddenException('System roles cannot be modified');
+    if (dto.name) {
+      await this.validateRoleNameUnique(dto.name, tenantId, role.name);
     }
 
-    // Check name uniqueness if name is being updated
-    if (dto.name && dto.name !== role.name) {
-      const existing = await this.prisma.role.findFirst({
-        where: { tenantId, name: dto.name },
-      });
-
-      if (existing) {
-        throw new ConflictException(
-          `Role with name '${dto.name}' already exists in this tenant`,
-        );
-      }
-    }
-
-    // Update permissions if provided
     if (dto.permissionIds) {
       await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
       if (dto.permissionIds.length > 0) {
@@ -112,22 +120,14 @@ export class RoleService {
         ...(dto.name && { name: dto.name }),
         ...(dto.description !== undefined && { description: dto.description }),
       },
-      include: {
-        rolePermissions: {
-          include: { permission: true },
-        },
-      },
+      include: ROLE_INCLUDE,
     });
   }
 
   async remove(id: string, tenantId: string) {
     const role = await this.findOne(id, tenantId);
+    this.validateNotSystemRole(role, 'deleted');
 
-    if (role.isSystemRole) {
-      throw new ForbiddenException('System roles cannot be deleted');
-    }
-
-    // Delete role permissions first, then the role
     await this.prisma.rolePermission.deleteMany({ where: { roleId: id } });
     await this.prisma.userRole.deleteMany({ where: { roleId: id } });
 

@@ -83,7 +83,6 @@ export class TenantService {
   async remove(id: string) {
     await this.findOne(id);
 
-    // Soft delete
     return this.prisma.tenant.update({
       where: { id },
       data: { deletedAt: new Date() },

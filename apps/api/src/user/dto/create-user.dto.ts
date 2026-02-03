@@ -32,7 +32,7 @@ export class CreateUserDto {
 
   @IsUUID()
   @IsOptional()
-  tenantId?: string; // Set by controller from TenantGuard
+  tenantId?: string;
 
   @IsArray()
   @IsUUID('4', { each: true })

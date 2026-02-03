@@ -119,7 +119,6 @@ export default function TenantSettingsPage() {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Basic Info */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -174,7 +173,6 @@ export default function TenantSettingsPage() {
           </CardContent>
         </Card>
 
-        {/* Business Hours */}
         <Card>
           <CardHeader>
             <CardTitle>Giờ hoạt động</CardTitle>
@@ -205,7 +203,6 @@ export default function TenantSettingsPage() {
           </CardContent>
         </Card>
 
-        {/* Save Button */}
         <div className="flex justify-end">
           <Button type="submit" disabled={!isDirty || updateMutation.isPending}>
             {updateMutation.isPending ? (

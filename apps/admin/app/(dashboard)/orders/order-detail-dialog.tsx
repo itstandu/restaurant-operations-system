@@ -73,7 +73,6 @@ export function OrderDetailDialog({
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Order Info */}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-muted-foreground">Bàn</p>
@@ -103,7 +102,6 @@ export function OrderDetailDialog({
 
             <Separator />
 
-            {/* Order Items */}
             <div>
               <h3 className="mb-3 font-semibold flex items-center gap-2">
                 <Package className="h-4 w-4" />
@@ -159,7 +157,6 @@ export function OrderDetailDialog({
 
             <Separator />
 
-            {/* Order Totals */}
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span>Tạm tính</span>
@@ -176,7 +173,6 @@ export function OrderDetailDialog({
               </div>
             </div>
 
-            {/* Status History */}
             {currentOrder.statusHistory &&
               currentOrder.statusHistory.length > 0 && (
                 <>
