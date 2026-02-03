@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -26,13 +27,15 @@ import {
 } from '@/lib/roles-api';
 import type { Permission, Role } from '@/types';
 
-const roleSchema = z.object({
-  name: z.string().min(1, 'Tên vai trò không được để trống'),
-  description: z.string().optional(),
-  permissionIds: z.array(z.string()).optional(),
-});
+function createRoleSchema(t: ReturnType<typeof useTranslations>) {
+  return z.object({
+    name: z.string().min(1, t('UI.roles.nameRequired')),
+    description: z.string().optional(),
+    permissionIds: z.array(z.string()).optional(),
+  });
+}
 
-type RoleFormData = z.infer<typeof roleSchema>;
+type RoleFormData = z.infer<ReturnType<typeof createRoleSchema>>;
 
 interface RoleFormDialogProps {
   open: boolean;
@@ -57,9 +60,12 @@ function groupPermissionsByResource(
 }
 
 export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
+  const t = useTranslations('UI.roles');
   const queryClient = useQueryClient();
   const isEditing = !!role;
   const isReadOnly = role?.isSystemRole ?? false;
+
+  const roleSchema = React.useMemo(() => createRoleSchema(t), [t]);
 
   const { data: permissions = [] } = useQuery({
     queryKey: ['permissions'],
@@ -185,19 +191,19 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
         <DialogHeader>
           <DialogTitle>
             {isReadOnly
-              ? `Chi tiết vai trò: ${role?.name}`
+              ? t('roleDetailsTitle', { name: role?.name || '' })
               : isEditing
-                ? 'Chỉnh sửa vai trò'
-                : 'Thêm vai trò mới'}
+                ? t('editRole')
+                : t('createRole')}
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Tên vai trò</Label>
+            <Label htmlFor="name">{t('name')}</Label>
             <Input
               id="name"
-              placeholder="Nhập tên vai trò"
+              placeholder={t('namePlaceholder')}
               disabled={isReadOnly}
               {...register('name')}
             />
@@ -207,17 +213,17 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Mô tả</Label>
+            <Label htmlFor="description">{t('description')}</Label>
             <Input
               id="description"
-              placeholder="Mô tả vai trò"
+              placeholder={t('descriptionPlaceholder')}
               disabled={isReadOnly}
               {...register('description')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Quyền hạn</Label>
+            <Label>{t('permissionsLabel')}</Label>
             <div className="max-h-80 space-y-4 overflow-y-auto rounded-md border p-3">
               {Object.entries(groupedPermissions).map(([resource, perms]) => {
                 const allSelected = perms.every((p) =>
@@ -274,19 +280,19 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              {isReadOnly ? 'Đóng' : 'Hủy'}
+              {isReadOnly ? t('close') : t('cancel')}
             </Button>
             {!isReadOnly && (
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Spinner size="sm" className="mr-2" />
-                    Đang lưu...
+                    {t('saving')}
                   </>
                 ) : isEditing ? (
-                  'Cập nhật'
+                  t('update')
                 ) : (
-                  'Tạo'
+                  t('create')
                 )}
               </Button>
             )}

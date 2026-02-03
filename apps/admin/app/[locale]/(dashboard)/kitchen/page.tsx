@@ -18,7 +18,10 @@ import * as React from 'react';
 
 import { Badge, Button, Card, CardContent, Spinner } from '@/components/ui';
 import { kitchenApi } from '@/lib/kitchen-api';
-import { ITEM_STATUS_COLORS, ITEM_STATUS_LABELS } from '@/lib/order-constants';
+import {
+  getOrderItemStatusLabel,
+  ITEM_STATUS_COLORS,
+} from '@/lib/order-constants';
 import type { Order, OrderItem, OrderItemStatus } from '@/lib/orders-api';
 import { cn, getElapsedTime } from '@/lib/utils';
 
@@ -552,6 +555,7 @@ interface ItemRowProps {
 
 function ItemRow({ item, orderId, onStatusChange, isUpdating }: ItemRowProps) {
   const t = useTranslations('UI.kitchen');
+  const tOrders = useTranslations('UI.orders');
   const nextStatus = NEXT_STATUS[item.status];
   const canAdvance = nextStatus !== null;
 
@@ -579,7 +583,7 @@ function ItemRow({ item, orderId, onStatusChange, isUpdating }: ItemRowProps) {
           variant="outline"
           className={cn('text-xs', ITEM_STATUS_COLORS[item.status])}
         >
-          {ITEM_STATUS_LABELS[item.status]}
+          {getOrderItemStatusLabel(item.status, tOrders)}
         </Badge>
 
         {canAdvance && (

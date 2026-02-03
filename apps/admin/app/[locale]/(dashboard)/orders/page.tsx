@@ -41,7 +41,7 @@ import {
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
-import { STATUS_COLORS, STATUS_LABELS } from '@/lib/order-constants';
+import { getOrderStatusLabel, STATUS_COLORS } from '@/lib/order-constants';
 import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
 import { cn, formatDate, formatPrice, getElapsedTime } from '@/lib/utils';
@@ -208,7 +208,7 @@ export default function OrdersPage() {
         order.customerName || '-',
         order.items.length.toString(),
         order.total.toString(),
-        STATUS_LABELS[order.status],
+        getOrderStatusLabel(order.status, t),
         formatDate(order.createdAt),
         order.note || '-',
       ]);
@@ -476,7 +476,7 @@ export default function OrdersPage() {
                           STATUS_COLORS[order.status],
                         )}
                       >
-                        {STATUS_LABELS[order.status]}
+                        {getOrderStatusLabel(order.status, t)}
                       </span>
                     </TableCell>
                     <TableCell>

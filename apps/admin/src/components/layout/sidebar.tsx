@@ -12,26 +12,26 @@ import {
   Users,
   UtensilsCrossed,
 } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui';
+import { Link, usePathname } from '@/lib/i18n/routing';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/providers/auth-provider';
 
 const navigation = [
-  { name: 'Dashboard', href: '/', icon: Home },
-  { name: 'Đơn hàng', href: '/orders', icon: ClipboardList },
-  { name: 'Bếp', href: '/kitchen', icon: ChefHat },
-  { name: 'Người dùng', href: '/users', icon: Users },
-  { name: 'Vai trò', href: '/roles', icon: Shield },
+  { key: 'dashboard', href: '/', icon: Home },
+  { key: 'orders', href: '/orders', icon: ClipboardList },
+  { key: 'kitchen', href: '/kitchen', icon: ChefHat },
+  { key: 'users', href: '/users', icon: Users },
+  { key: 'roles', href: '/roles', icon: Shield },
   {
-    name: 'Menu',
+    key: 'menu',
     href: '/menu/categories',
     icon: UtensilsCrossed,
   },
-  { name: 'Bàn', href: '/tables', icon: Table },
-  { name: 'Cài đặt', href: '/settings', icon: Settings },
+  { key: 'tables', href: '/tables', icon: Table },
+  { key: 'settings', href: '/settings', icon: Settings },
 ];
 
 interface SidebarProps {
@@ -42,6 +42,8 @@ interface SidebarProps {
 export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
   const pathname = usePathname();
   const { logout } = useAuth();
+  const t = useTranslations('UI.nav');
+  const tCommon = useTranslations('UI.common');
 
   return (
     <aside
@@ -54,7 +56,7 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
         {!collapsed && (
           <Link href="/" className="flex items-center gap-2">
             <ChefHat className="h-8 w-8 text-primary" />
-            <span className="text-lg font-semibold">Restaurant</span>
+            <span className="text-lg font-semibold">{tCommon('appName')}</span>
           </Link>
         )}
         {collapsed && (
@@ -79,10 +81,11 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
           const isActive =
             pathname === item.href ||
             (item.href !== '/' && pathname.startsWith(item.href));
+          const itemName = t(item.key);
 
           return (
             <Link
-              key={item.name}
+              key={item.key}
               href={item.href}
               className={cn(
                 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
@@ -91,10 +94,10 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
                   : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                 collapsed && 'justify-center px-2',
               )}
-              title={collapsed ? item.name : undefined}
+              title={collapsed ? itemName : undefined}
             >
               <item.icon className="h-5 w-5 shrink-0" />
-              {!collapsed && <span>{item.name}</span>}
+              {!collapsed && <span>{itemName}</span>}
             </Link>
           );
         })}
@@ -110,7 +113,7 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
           onClick={() => logout()}
         >
           <LogOut className="h-5 w-5" />
-          {!collapsed && <span>Đăng xuất</span>}
+          {!collapsed && <span>{t('logout')}</span>}
         </Button>
       </div>
     </aside>

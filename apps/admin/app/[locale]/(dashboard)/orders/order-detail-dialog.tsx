@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Package } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -21,10 +22,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
+  getOrderItemStatusLabel,
+  getOrderStatusLabel,
   ITEM_STATUS_COLORS,
-  ITEM_STATUS_LABELS,
   STATUS_COLORS,
-  STATUS_LABELS,
 } from '@/lib/order-constants';
 import { type Order, ordersApi } from '@/lib/orders-api';
 import { cn, formatDate, formatPrice } from '@/lib/utils';
@@ -40,6 +41,7 @@ export function OrderDetailDialog({
   onClose,
   order,
 }: OrderDetailDialogProps) {
+  const t = useTranslations('UI.orders');
   const { data: orderDetail, isLoading } = useQuery({
     queryKey: ['order', order?.id],
     queryFn: () => (order ? ordersApi.getById(order.id) : null),
@@ -62,7 +64,7 @@ export function OrderDetailDialog({
                 STATUS_COLORS[currentOrder.status],
               )}
             >
-              {STATUS_LABELS[currentOrder.status]}
+              {getOrderStatusLabel(currentOrder.status, t)}
             </span>
           </DialogTitle>
         </DialogHeader>
@@ -146,7 +148,7 @@ export function OrderDetailDialog({
                             ITEM_STATUS_COLORS[item.status],
                           )}
                         >
-                          {ITEM_STATUS_LABELS[item.status]}
+                          {getOrderItemStatusLabel(item.status, t)}
                         </span>
                       </TableCell>
                     </TableRow>
@@ -194,14 +196,14 @@ export function OrderDetailDialog({
                           <div className="flex-1">
                             {history.fromStatus ? (
                               <span>
-                                {STATUS_LABELS[history.fromStatus]} →{' '}
+                                {getOrderStatusLabel(history.fromStatus, t)} →{' '}
                                 <span className="font-medium">
-                                  {STATUS_LABELS[history.toStatus]}
+                                  {getOrderStatusLabel(history.toStatus, t)}
                                 </span>
                               </span>
                             ) : (
                               <span className="font-medium">
-                                {STATUS_LABELS[history.toStatus]}
+                                {getOrderStatusLabel(history.toStatus, t)}
                               </span>
                             )}
                             {history.note && (

@@ -12,16 +12,6 @@ export const STATUS_COLORS: Record<OrderStatus, string> = {
   CANCELLED: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
 };
 
-export const STATUS_LABELS: Record<OrderStatus, string> = {
-  PENDING: 'Chờ xác nhận',
-  CONFIRMED: 'Đã xác nhận',
-  PREPARING: 'Đang chuẩn bị',
-  READY: 'Sẵn sàng',
-  COMPLETED: 'Hoàn thành',
-  PAID: 'Đã thanh toán',
-  CANCELLED: 'Đã hủy',
-};
-
 export const ITEM_STATUS_COLORS: Record<OrderItemStatus, string> = {
   PENDING:
     'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300 border-yellow-300',
@@ -33,9 +23,31 @@ export const ITEM_STATUS_COLORS: Record<OrderItemStatus, string> = {
     'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 border-gray-300',
 };
 
-export const ITEM_STATUS_LABELS: Record<OrderItemStatus, string> = {
-  PENDING: 'Chờ',
-  PREPARING: 'Đang làm',
-  READY: 'Sẵn sàng',
-  SERVED: 'Đã phục vụ',
-};
+export function getOrderStatusLabel(
+  status: OrderStatus,
+  t: (key: string) => string,
+): string {
+  const statusKeyMap: Record<OrderStatus, string> = {
+    PENDING: 'statusPending',
+    CONFIRMED: 'statusConfirmed',
+    PREPARING: 'statusPreparing',
+    READY: 'statusReady',
+    COMPLETED: 'statusCompleted',
+    PAID: 'statusPaid',
+    CANCELLED: 'statusCancelled',
+  };
+  return t(statusKeyMap[status]);
+}
+
+export function getOrderItemStatusLabel(
+  status: OrderItemStatus,
+  t: (key: string) => string,
+): string {
+  const statusKeyMap: Record<OrderItemStatus, string> = {
+    PENDING: 'itemStatusPending',
+    PREPARING: 'itemStatusPreparing',
+    READY: 'itemStatusReady',
+    SERVED: 'itemStatusServed',
+  };
+  return t(statusKeyMap[status]);
+}

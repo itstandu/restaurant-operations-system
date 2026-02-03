@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -26,19 +27,21 @@ import {
   type UpdateMenuItemDto,
 } from '@/lib/menu-items-api';
 
-const menuItemSchema = z.object({
-  categoryId: z.string().min(1, 'Vui lòng chọn danh mục'),
-  name: z.string().min(1, 'Tên món ăn không được để trống'),
-  description: z.string().optional(),
-  price: z.number().min(0, 'Giá phải lớn hơn hoặc bằng 0'),
-  imageUrl: z
-    .string()
-    .url('URL hình ảnh không hợp lệ')
-    .optional()
-    .or(z.literal('')),
-});
+function createMenuItemSchema(t: ReturnType<typeof useTranslations>) {
+  return z.object({
+    categoryId: z.string().min(1, t('UI.menu.categoryRequired')),
+    name: z.string().min(1, t('UI.menu.itemNameRequired')),
+    description: z.string().optional(),
+    price: z.number().min(0, t('UI.menu.priceMin')),
+    imageUrl: z
+      .string()
+      .url(t('UI.menu.imageUrlInvalid'))
+      .optional()
+      .or(z.literal('')),
+  });
+}
 
-type FormData = z.infer<typeof menuItemSchema>;
+type FormData = z.infer<ReturnType<typeof createMenuItemSchema>>;
 
 interface MenuItemFormDialogProps {
   open: boolean;
@@ -51,8 +54,11 @@ export function MenuItemFormDialog({
   onClose,
   menuItem,
 }: MenuItemFormDialogProps) {
+  const t = useTranslations('UI.menu');
   const queryClient = useQueryClient();
   const isEditing = !!menuItem;
+
+  const menuItemSchema = React.useMemo(() => createMenuItemSchema(t), [t]);
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -134,19 +140,19 @@ export function MenuItemFormDialog({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Chỉnh sửa món ăn' : 'Thêm món ăn mới'}
+            {isEditing ? t('editItem') : t('createItem')}
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="categoryId">Danh mục *</Label>
+            <Label htmlFor="categoryId">{t('category')} *</Label>
             <select
               id="categoryId"
               {...register('categoryId')}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             >
-              <option value="">Chọn danh mục</option>
+              <option value="">{t('selectCategory')}</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
@@ -161,10 +167,10 @@ export function MenuItemFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="name">Tên món ăn *</Label>
+            <Label htmlFor="name">{t('itemName')} *</Label>
             <Input
               id="name"
-              placeholder="Ví dụ: Phở Bò..."
+              placeholder={t('itemNamePlaceholder')}
               {...register('name')}
             />
             {errors.name && (
@@ -173,10 +179,10 @@ export function MenuItemFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Mô tả</Label>
+            <Label htmlFor="description">{t('itemDescription')}</Label>
             <Textarea
               id="description"
-              placeholder="Mô tả về món ăn..."
+              placeholder={t('itemDescriptionPlaceholder')}
               rows={3}
               {...register('description')}
             />
@@ -184,13 +190,13 @@ export function MenuItemFormDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="price">Giá (VND) *</Label>
+              <Label htmlFor="price">{t('price')} *</Label>
               <Input
                 id="price"
                 type="number"
                 min="0"
                 step="1000"
-                placeholder="50000"
+                placeholder={t('pricePlaceholder')}
                 {...register('price', { valueAsNumber: true, value: 0 })}
               />
               {errors.price && (
@@ -199,11 +205,11 @@ export function MenuItemFormDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="imageUrl">URL hình ảnh</Label>
+              <Label htmlFor="imageUrl">{t('imageUrl')}</Label>
               <Input
                 id="imageUrl"
                 type="url"
-                placeholder="https://example.com/image.jpg"
+                placeholder={t('imageUrlPlaceholder')}
                 {...register('imageUrl')}
               />
               {errors.imageUrl && (
@@ -216,18 +222,18 @@ export function MenuItemFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Hủy
+              {t('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Spinner size="sm" className="mr-2" />
-                  Đang lưu...
+                  {t('saving')}
                 </>
               ) : isEditing ? (
-                'Cập nhật'
+                t('update')
               ) : (
-                'Tạo'
+                t('create')
               )}
             </Button>
           </DialogFooter>

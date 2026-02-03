@@ -1,7 +1,7 @@
 'use client';
 
 import { Building2, Shield } from 'lucide-react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 import {
   Card,
@@ -10,28 +10,29 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
+import { Link } from '@/lib/i18n/routing';
 
 const settingsLinks = [
   {
-    title: 'Cài đặt nhà hàng',
-    description: 'Quản lý thông tin và cài đặt của nhà hàng',
+    key: 'tenant',
     href: '/settings/tenant',
     icon: Building2,
   },
   {
-    title: 'Vai trò & Quyền',
-    description: 'Quản lý vai trò và phân quyền người dùng',
+    key: 'roles',
     href: '/roles',
     icon: Shield,
   },
 ];
 
 export default function SettingsPage() {
+  const t = useTranslations('UI.settings');
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Cài đặt</h1>
-        <p className="text-muted-foreground">Quản lý các cài đặt hệ thống</p>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -41,12 +42,20 @@ export default function SettingsPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <link.icon className="h-5 w-5" />
-                  {link.title}
+                  {link.key === 'tenant'
+                    ? t('tenantSettingsTitle')
+                    : t('rolesPermissionsTitle')}
                 </CardTitle>
-                <CardDescription>{link.description}</CardDescription>
+                <CardDescription>
+                  {link.key === 'tenant'
+                    ? t('tenantSettingsDescription')
+                    : t('rolesPermissionsDescription')}
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <span className="text-sm text-primary">Xem chi tiết →</span>
+                <span className="text-sm text-primary">
+                  {t('viewDetails')} →
+                </span>
               </CardContent>
             </Card>
           </Link>

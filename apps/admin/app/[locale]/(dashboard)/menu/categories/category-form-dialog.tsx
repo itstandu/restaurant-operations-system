@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -24,12 +25,14 @@ import {
   type UpdateCategoryDto,
 } from '@/lib/categories-api';
 
-const categorySchema = z.object({
-  name: z.string().min(1, 'Tên danh mục không được để trống'),
-  displayOrder: z.number().int().min(0),
-});
+function createCategorySchema(t: ReturnType<typeof useTranslations>) {
+  return z.object({
+    name: z.string().min(1, t('UI.menu.categoryNameRequired')),
+    displayOrder: z.number().int().min(0),
+  });
+}
 
-type FormData = z.infer<typeof categorySchema>;
+type FormData = z.infer<ReturnType<typeof createCategorySchema>>;
 
 interface CategoryFormDialogProps {
   open: boolean;
@@ -42,8 +45,11 @@ export function CategoryFormDialog({
   onClose,
   category,
 }: CategoryFormDialogProps) {
+  const t = useTranslations('UI.menu');
   const queryClient = useQueryClient();
   const isEditing = !!category;
+
+  const categorySchema = React.useMemo(() => createCategorySchema(t), [t]);
 
   const {
     register,
@@ -108,16 +114,16 @@ export function CategoryFormDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới'}
+            {isEditing ? t('editCategory') : t('createCategory')}
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Tên danh mục</Label>
+            <Label htmlFor="name">{t('categoryName')}</Label>
             <Input
               id="name"
-              placeholder="Ví dụ: Món chính, Đồ uống..."
+              placeholder={t('categoryNamePlaceholder')}
               {...register('name')}
             />
             {errors.name && (
@@ -126,12 +132,12 @@ export function CategoryFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="displayOrder">Thứ tự hiển thị</Label>
+            <Label htmlFor="displayOrder">{t('displayOrder')}</Label>
             <Input
               id="displayOrder"
               type="number"
               min="0"
-              placeholder="0"
+              placeholder={t('displayOrderPlaceholder')}
               {...register('displayOrder', {
                 valueAsNumber: true,
                 value: 0,
@@ -143,24 +149,24 @@ export function CategoryFormDialog({
               </p>
             )}
             <p className="text-xs text-muted-foreground">
-              Số nhỏ hơn sẽ hiển thị trước
+              {t('displayOrderHint')}
             </p>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Hủy
+              {t('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Spinner size="sm" className="mr-2" />
-                  Đang lưu...
+                  {t('saving')}
                 </>
               ) : isEditing ? (
-                'Cập nhật'
+                t('update')
               ) : (
-                'Tạo'
+                t('create')
               )}
             </Button>
           </DialogFooter>

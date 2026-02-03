@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -48,6 +49,7 @@ export function BulkCreateTableDialog({
   open,
   onClose,
 }: BulkCreateTableDialogProps) {
+  const t = useTranslations('UI.tables');
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -84,8 +86,8 @@ export function BulkCreateTableDialog({
       const created = data.results.length;
       if (data.failed > 0 && created === 0) {
         toast({
-          title: 'Tạo bàn thất bại',
-          description: `Không thể tạo bàn nào. ${data.failed} lần thử đã thất bại (có thể trùng số).`,
+          title: t('bulkCreateFailed'),
+          description: t('bulkCreateFailedDesc', { failed: data.failed }),
           variant: 'destructive',
         });
         return;
@@ -95,14 +97,17 @@ export function BulkCreateTableDialog({
       reset();
       if (data.failed > 0) {
         toast({
-          title: 'Tạo bàn một phần',
-          description: `Đã tạo ${created} bàn, ${data.failed} thất bại (có thể trùng số).`,
+          title: t('bulkCreatePartial'),
+          description: t('bulkCreatePartialDesc', {
+            created,
+            failed: data.failed,
+          }),
           variant: 'destructive',
         });
       } else if (created > 0) {
         toast({
-          title: 'Đã tạo bàn',
-          description: `Đã tạo ${created} bàn thành công.`,
+          title: t('bulkCreateSuccess'),
+          description: t('bulkCreateSuccessDesc', { count: created }),
         });
       }
     },
@@ -114,18 +119,18 @@ export function BulkCreateTableDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Tạo nhiều bàn cùng lúc</DialogTitle>
+          <DialogTitle>{t('bulkCreateTitle')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="count">Số lượng bàn *</Label>
+            <Label htmlFor="count">{t('count')} *</Label>
             <Input
               id="count"
               type="number"
               min="1"
               max="50"
-              placeholder="5"
+              placeholder={t('countPlaceholder')}
               {...register('count', {
                 valueAsNumber: true,
               })}
@@ -133,31 +138,29 @@ export function BulkCreateTableDialog({
             {errors.count && (
               <p className="text-sm text-red-500">{errors.count.message}</p>
             )}
-            <p className="text-xs text-muted-foreground">
-              Tối đa 50 bàn mỗi lần
-            </p>
+            <p className="text-xs text-muted-foreground">{t('countMax')}</p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="prefix">Tiền tố (tùy chọn)</Label>
+            <Label htmlFor="prefix">{t('prefix')}</Label>
             <Input
               id="prefix"
-              placeholder="Ví dụ: A, Bàn..."
+              placeholder={t('prefixPlaceholder')}
               {...register('prefix')}
             />
             <p className="text-xs text-muted-foreground">
-              Ví dụ: "A" sẽ tạo A1, A2, A3...
+              {t('prefixExample')}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="startNumber">Số bắt đầu</Label>
+              <Label htmlFor="startNumber">{t('startNumber')}</Label>
               <Input
                 id="startNumber"
                 type="number"
                 min="1"
-                placeholder="1"
+                placeholder={t('startNumberPlaceholder')}
                 {...register('startNumber', {
                   valueAsNumber: true,
                 })}
@@ -165,12 +168,14 @@ export function BulkCreateTableDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="capacity">Sức chứa (người) *</Label>
+              <Label htmlFor="capacity">
+                {t('capacity')} ({t('capacityLabel')}) *
+              </Label>
               <Input
                 id="capacity"
                 type="number"
                 min="1"
-                placeholder="4"
+                placeholder={t('capacityPlaceholder')}
                 {...register('capacity', {
                   valueAsNumber: true,
                 })}
@@ -180,16 +185,16 @@ export function BulkCreateTableDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Hủy
+              {t('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Spinner size="sm" className="mr-2" />
-                  Đang tạo...
+                  {t('creating')}
                 </>
               ) : (
-                'Tạo bàn'
+                t('createTables')
               )}
             </Button>
           </DialogFooter>

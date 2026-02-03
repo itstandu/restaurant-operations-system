@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -25,27 +26,35 @@ import {
 } from '@/lib/users-api';
 import type { User } from '@/types';
 
-const createUserSchema = z.object({
-  email: z.string().email('Email không hợp lệ'),
-  password: z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự'),
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
-  roleIds: z.array(z.string()).optional(),
-});
+function createUserSchemas(t: ReturnType<typeof useTranslations>) {
+  const createSchema = z.object({
+    email: z.string().email(t('UI.users.emailInvalid')),
+    password: z.string().min(8, t('UI.users.passwordMinLength')),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    roleIds: z.array(z.string()).optional(),
+  });
 
-const updateUserSchema = z.object({
-  password: z
-    .string()
-    .min(8, 'Mật khẩu phải có ít nhất 8 ký tự')
-    .optional()
-    .or(z.literal('')),
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
-  roleIds: z.array(z.string()).optional(),
-});
+  const updateSchema = z.object({
+    password: z
+      .string()
+      .min(8, t('UI.users.passwordMinLength'))
+      .optional()
+      .or(z.literal('')),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    roleIds: z.array(z.string()).optional(),
+  });
 
-type CreateFormData = z.infer<typeof createUserSchema>;
-type UpdateFormData = z.infer<typeof updateUserSchema>;
+  return { createSchema, updateSchema };
+}
+
+type CreateFormData = z.infer<
+  ReturnType<typeof createUserSchemas>['createSchema']
+>;
+type UpdateFormData = z.infer<
+  ReturnType<typeof createUserSchemas>['updateSchema']
+>;
 
 interface UserFormDialogProps {
   open: boolean;
@@ -54,8 +63,14 @@ interface UserFormDialogProps {
 }
 
 export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
+  const t = useTranslations('UI.users');
   const queryClient = useQueryClient();
   const isEditing = !!user;
+
+  const { createSchema, updateSchema } = React.useMemo(
+    () => createUserSchemas(t),
+    [t],
+  );
 
   const { data: roles = [] } = useQuery({
     queryKey: ['roles'],
@@ -70,7 +85,7 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<CreateFormData | UpdateFormData>({
-    resolver: zodResolver(isEditing ? updateUserSchema : createUserSchema),
+    resolver: zodResolver(isEditing ? updateSchema : createSchema),
     defaultValues: {
       email: '',
       password: '',
@@ -153,18 +168,18 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Chỉnh sửa người dùng' : 'Thêm người dùng mới'}
+            {isEditing ? t('editUser') : t('createUser')}
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {!isEditing && (
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('email')}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="user@example.com"
+                placeholder={t('emailPlaceholder')}
                 {...register('email')}
               />
               {'email' in errors && errors.email && (
@@ -175,12 +190,12 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
 
           <div className="space-y-2">
             <Label htmlFor="password">
-              {isEditing ? 'Mật khẩu mới (để trống nếu không đổi)' : 'Mật khẩu'}
+              {isEditing ? t('passwordNewOptional') : t('password')}
             </Label>
             <Input
               id="password"
               type="password"
-              placeholder="******"
+              placeholder={t('passwordPlaceholder')}
               {...register('password')}
             />
             {errors.password && (
@@ -190,25 +205,25 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">Họ</Label>
+              <Label htmlFor="firstName">{t('lastName')}</Label>
               <Input
                 id="firstName"
-                placeholder="Nguyễn"
+                placeholder={t('firstNamePlaceholder')}
                 {...register('firstName')}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName">Tên</Label>
+              <Label htmlFor="lastName">{t('firstName')}</Label>
               <Input
                 id="lastName"
-                placeholder="Văn A"
+                placeholder={t('lastNamePlaceholder')}
                 {...register('lastName')}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Vai trò</Label>
+            <Label>{t('roles')}</Label>
             <div className="max-h-40 space-y-2 overflow-y-auto rounded-md border p-3">
               {roles.map((role) => (
                 <label
@@ -234,18 +249,18 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Hủy
+              {t('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Spinner size="sm" className="mr-2" />
-                  Đang lưu...
+                  {t('saving')}
                 </>
               ) : isEditing ? (
-                'Cập nhật'
+                t('update')
               ) : (
-                'Tạo'
+                t('create')
               )}
             </Button>
           </DialogFooter>

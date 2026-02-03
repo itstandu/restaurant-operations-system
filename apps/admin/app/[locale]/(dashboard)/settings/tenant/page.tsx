@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -21,20 +22,21 @@ import {
 import { tenantsApi, type UpdateTenantDto } from '@/lib/tenants-api';
 import { useAuth } from '@/providers/auth-provider';
 
-const tenantSettingsSchema = z.object({
-  name: z.string().min(1, 'Tên nhà hàng không được để trống'),
-  timezone: z.string().optional(),
-  currency: z.string().optional(),
-  businessHoursOpen: z.string().optional(),
-  businessHoursClose: z.string().optional(),
-});
-
-type TenantSettingsFormData = z.infer<typeof tenantSettingsSchema>;
-
 export default function TenantSettingsPage() {
+  const t = useTranslations('UI.settings');
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const tenantId = user?.tenantId ?? null;
+
+  const tenantSettingsSchema = z.object({
+    name: z.string().min(1, t('restaurantNameRequired')),
+    timezone: z.string().optional(),
+    currency: z.string().optional(),
+    businessHoursOpen: z.string().optional(),
+    businessHoursClose: z.string().optional(),
+  });
+
+  type TenantSettingsFormData = z.infer<typeof tenantSettingsSchema>;
 
   const { data: tenant, isLoading } = useQuery({
     queryKey: ['tenant', tenantId],
@@ -105,7 +107,7 @@ export default function TenantSettingsPage() {
   if (!tenant) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-muted-foreground">Không tìm thấy thông tin tenant</p>
+        <p className="text-muted-foreground">{t('tenantNotFound')}</p>
       </div>
     );
   }
@@ -113,10 +115,8 @@ export default function TenantSettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Cài đặt nhà hàng</h1>
-        <p className="text-muted-foreground">
-          Quản lý thông tin và cài đặt của nhà hàng
-        </p>
+        <h1 className="text-2xl font-bold">{t('tenantSettingsTitle')}</h1>
+        <p className="text-muted-foreground">{t('tenantSettingsSubtitle')}</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -124,18 +124,16 @@ export default function TenantSettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Building2 className="h-5 w-5" />
-              Thông tin cơ bản
+              {t('basicInfoTitle')}
             </CardTitle>
-            <CardDescription>
-              Thông tin chung về nhà hàng của bạn
-            </CardDescription>
+            <CardDescription>{t('basicInfoDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Tên nhà hàng</Label>
+              <Label htmlFor="name">{t('restaurantName')}</Label>
               <Input
                 id="name"
-                placeholder="Nhập tên nhà hàng"
+                placeholder={t('restaurantNamePlaceholder')}
                 {...register('name')}
               />
               {errors.name && (
@@ -145,7 +143,7 @@ export default function TenantSettingsPage() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="timezone">Múi giờ</Label>
+                <Label htmlFor="timezone">{t('timezone')}</Label>
                 <select
                   id="timezone"
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -159,7 +157,7 @@ export default function TenantSettingsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="currency">Đơn vị tiền tệ</Label>
+                <Label htmlFor="currency">{t('currency')}</Label>
                 <select
                   id="currency"
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -176,15 +174,13 @@ export default function TenantSettingsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Giờ hoạt động</CardTitle>
-            <CardDescription>
-              Thiết lập giờ mở cửa và đóng cửa của nhà hàng
-            </CardDescription>
+            <CardTitle>{t('businessHours')}</CardTitle>
+            <CardDescription>{t('businessHoursDescription')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="businessHoursOpen">Giờ mở cửa</Label>
+                <Label htmlFor="businessHoursOpen">{t('openTime')}</Label>
                 <Input
                   id="businessHoursOpen"
                   type="time"
@@ -193,7 +189,7 @@ export default function TenantSettingsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="businessHoursClose">Giờ đóng cửa</Label>
+                <Label htmlFor="businessHoursClose">{t('closeTime')}</Label>
                 <Input
                   id="businessHoursClose"
                   type="time"
@@ -209,23 +205,21 @@ export default function TenantSettingsPage() {
             {updateMutation.isPending ? (
               <>
                 <Spinner size="sm" className="mr-2" />
-                Đang lưu...
+                {t('saving')}
               </>
             ) : (
-              'Lưu thay đổi'
+              t('saveChanges')
             )}
           </Button>
         </div>
 
         {updateMutation.isSuccess && (
-          <p className="text-center text-sm text-green-600">
-            Đã lưu thay đổi thành công!
-          </p>
+          <p className="text-center text-sm text-green-600">{t('saved')}</p>
         )}
 
         {updateMutation.isError && (
           <p className="text-center text-sm text-red-600">
-            Có lỗi xảy ra. Vui lòng thử lại.
+            {t('errorOccurred')}
           </p>
         )}
       </form>

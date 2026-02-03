@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -24,12 +25,14 @@ import {
   type UpdateTableDto,
 } from '@/lib/tables-api';
 
-const tableSchema = z.object({
-  number: z.string().min(1, 'Số bàn không được để trống'),
-  capacity: z.number().int().min(1, 'Sức chứa phải lớn hơn 0'),
-});
+function createTableSchema(t: ReturnType<typeof useTranslations>) {
+  return z.object({
+    number: z.string().min(1, t('UI.tables.numberRequired')),
+    capacity: z.number().int().min(1, t('UI.tables.capacityRequired')),
+  });
+}
 
-type FormData = z.infer<typeof tableSchema>;
+type FormData = z.infer<ReturnType<typeof createTableSchema>>;
 
 interface TableFormDialogProps {
   open: boolean;
@@ -42,8 +45,11 @@ export function TableFormDialog({
   onClose,
   table,
 }: TableFormDialogProps) {
+  const t = useTranslations('UI.tables');
   const queryClient = useQueryClient();
   const isEditing = !!table;
+
+  const tableSchema = React.useMemo(() => createTableSchema(t), [t]);
 
   const {
     register,
@@ -104,16 +110,16 @@ export function TableFormDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Chỉnh sửa bàn' : 'Thêm bàn mới'}
+            {isEditing ? t('editTable') : t('createTable')}
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="number">Số bàn *</Label>
+            <Label htmlFor="number">{t('number')} *</Label>
             <Input
               id="number"
-              placeholder="Ví dụ: 1, 2, A1..."
+              placeholder={t('numberPlaceholder')}
               {...register('number')}
             />
             {errors.number && (
@@ -122,12 +128,14 @@ export function TableFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="capacity">Sức chứa (người) *</Label>
+            <Label htmlFor="capacity">
+              {t('capacity')} ({t('capacityLabel')}) *
+            </Label>
             <Input
               id="capacity"
               type="number"
               min="1"
-              placeholder="4"
+              placeholder={t('capacityPlaceholder')}
               {...register('capacity', {
                 valueAsNumber: true,
                 value: 4,
@@ -140,18 +148,18 @@ export function TableFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Hủy
+              {t('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Spinner size="sm" className="mr-2" />
-                  Đang lưu...
+                  {t('saving')}
                 </>
               ) : isEditing ? (
-                'Cập nhật'
+                t('update')
               ) : (
-                'Tạo'
+                t('create')
               )}
             </Button>
           </DialogFooter>
