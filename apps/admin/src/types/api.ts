@@ -69,9 +69,11 @@ export interface AuthUser {
   tenantId: string;
   roles: string[];
   permissions: string[];
+  expiresAt?: string;
 }
 
 export interface LoginResponse {
+  accessToken: string;
   user: {
     id: string;
     email: string;
@@ -82,6 +84,11 @@ export interface LoginResponse {
     roles: string[];
     permissions?: string[];
   };
+}
+
+export interface RefreshResponse {
+  accessToken: string;
+  expiresAt: string;
 }
 
 export interface ApiError {

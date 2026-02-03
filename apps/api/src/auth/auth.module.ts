@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule, type JwtModuleOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 
+import { PrismaModule } from '../prisma';
 import { UserModule } from '../user';
 
 import { AuthController } from './auth.controller';
@@ -20,10 +21,11 @@ import { JwtStrategy } from './strategies';
         secret:
           configService.get<string>('JWT_SECRET') || 'default-secret-change-me',
         signOptions: {
-          expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '1d',
+          expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '15m',
         } as JwtModuleOptions['signOptions'],
       }),
     }),
+    PrismaModule,
     UserModule,
   ],
   controllers: [AuthController],

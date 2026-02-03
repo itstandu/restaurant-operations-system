@@ -20,6 +20,10 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
+    const token = sessionStore.getAccessToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     const tenantId = sessionStore.getTenantId();
     if (tenantId) {
       config.headers['x-tenant-id'] = tenantId;
@@ -31,16 +35,29 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
-      const url = error.config?.url ?? '';
+  async (error: AxiosError<ApiError>) => {
+    const originalRequest = error.config;
+    if (error.response?.status === 401 && originalRequest) {
+      const url = originalRequest.url ?? '';
       const isLoginRequest = url.endsWith('/auth/login');
-      const isSessionRequest = url.includes('/auth/session');
-      if (!isLoginRequest) {
+
+      if (isLoginRequest) {
         sessionStore.clearSession();
-        if (!isSessionRequest && typeof window !== 'undefined') {
+        if (typeof window !== 'undefined') {
           window.location.href = '/login';
         }
+        return Promise.reject(error);
+      }
+
+      const { authApi } = await import('./auth-api');
+      const newToken = await authApi.refreshAccessToken();
+      if (newToken && originalRequest.headers) {
+        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        return apiClient(originalRequest);
+      }
+      sessionStore.clearSession();
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login';
       }
     }
     return Promise.reject(error);
