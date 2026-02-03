@@ -39,11 +39,10 @@ export default function UsersPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [userToDelete, setUserToDelete] = React.useState<User | null>(null);
 
-  // Debounce search input
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
-      setPage(1); // Reset to first page on search
+      setPage(1);
     }, 300);
     return () => clearTimeout(timer);
   }, [search]);
@@ -139,7 +138,6 @@ export default function UsersPage() {
         </Button>
       </div>
 
-      {/* Search */}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -150,7 +148,6 @@ export default function UsersPage() {
         />
       </div>
 
-      {/* Users Grid */}
       {users.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
@@ -244,7 +241,6 @@ export default function UsersPage() {
             ))}
           </div>
 
-          {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
@@ -257,14 +253,12 @@ export default function UsersPage() {
         </>
       )}
 
-      {/* User Form Dialog */}
       <UserFormDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         user={editingUser}
       />
 
-      {/* Delete Confirm Dialog */}
       <ConfirmDialog
         open={deleteDialogOpen}
         onClose={() => {

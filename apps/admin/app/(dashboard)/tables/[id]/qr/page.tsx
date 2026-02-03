@@ -49,17 +49,16 @@ export default function QRCodePage() {
     },
   });
 
-  const handleDownload = () => {
-    if (!qrCode) return;
-
-    // Create QR code image URL (using a QR code service)
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
+  const qrImageUrl =
+    qrCode &&
+    `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
       `${window.location.origin}/qr/${qrCode.code}`,
     )}`;
 
-    // Download the image
+  const handleDownload = () => {
+    if (!qrImageUrl) return;
     const link = document.createElement('a');
-    link.href = qrUrl;
+    link.href = qrImageUrl;
     link.download = `qr-code-table-${table?.number || tableId}.png`;
     document.body.appendChild(link);
     link.click();
@@ -137,9 +136,7 @@ export default function QRCodePage() {
             <CardContent className="flex flex-col items-center space-y-4">
               <div className="flex items-center justify-center rounded-lg border bg-white p-4">
                 <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
-                    `${window.location.origin}/qr/${qrCode.code}`,
-                  )}`}
+                  src={qrImageUrl ?? ''}
                   alt={`QR Code for Table ${table.number}`}
                   className="h-64 w-64"
                 />

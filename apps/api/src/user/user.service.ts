@@ -29,9 +29,9 @@ export interface PaginatedResult<T> {
 function excludePassword<T extends { passwordHash: string }>(
   user: T,
 ): Omit<T, 'passwordHash'> {
-  const { passwordHash: _password, ...userWithoutPassword } = user;
-  void _password;
-  return userWithoutPassword;
+  const result = { ...user };
+  delete result.passwordHash;
+  return result as Omit<T, 'passwordHash'>;
 }
 
 @Injectable()

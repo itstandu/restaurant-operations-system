@@ -31,14 +31,21 @@ export class OrderStateMachineService {
     return this.validTransitions[currentStatus] ?? [];
   }
 
-  async confirmOrder(orderId: string, tenantId: string, userId?: string) {
-    const order = await this.findOrder(orderId, tenantId);
-
-    if (order.status !== OrderStatus.PENDING) {
+  private ensureOrderStatus(
+    order: { status: OrderStatus },
+    expectedStatus: OrderStatus,
+    action: string,
+  ) {
+    if (order.status !== expectedStatus) {
       throw new BadRequestException(
-        `Cannot confirm order in ${order.status} status. Order must be PENDING.`,
+        `Cannot ${action} in ${order.status} status. Order must be ${expectedStatus}.`,
       );
     }
+  }
+
+  async confirmOrder(orderId: string, tenantId: string, userId?: string) {
+    const order = await this.findOrder(orderId, tenantId);
+    this.ensureOrderStatus(order, OrderStatus.PENDING, 'confirm order');
 
     return this.transitionOrder(
       orderId,
@@ -49,6 +56,10 @@ export class OrderStateMachineService {
     );
   }
 
+  private canCancelOrder(status: OrderStatus): boolean {
+    return status === OrderStatus.PENDING || status === OrderStatus.CONFIRMED;
+  }
+
   async cancelOrder(
     orderId: string,
     tenantId: string,
@@ -57,10 +68,7 @@ export class OrderStateMachineService {
   ) {
     const order = await this.findOrder(orderId, tenantId);
 
-    if (
-      order.status !== OrderStatus.PENDING &&
-      order.status !== OrderStatus.CONFIRMED
-    ) {
+    if (!this.canCancelOrder(order.status)) {
       throw new BadRequestException(
         `Cannot cancel order in ${order.status} status. Order must be PENDING or CONFIRMED.`,
       );
@@ -77,12 +85,11 @@ export class OrderStateMachineService {
 
   async startPreparing(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-
-    if (order.status !== OrderStatus.CONFIRMED) {
-      throw new BadRequestException(
-        `Cannot start preparing order in ${order.status} status. Order must be CONFIRMED.`,
-      );
-    }
+    this.ensureOrderStatus(
+      order,
+      OrderStatus.CONFIRMED,
+      'start preparing order',
+    );
 
     return this.transitionOrder(
       orderId,
@@ -95,12 +102,7 @@ export class OrderStateMachineService {
 
   async markReady(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-
-    if (order.status !== OrderStatus.PREPARING) {
-      throw new BadRequestException(
-        `Cannot mark order ready in ${order.status} status. Order must be PREPARING.`,
-      );
-    }
+    this.ensureOrderStatus(order, OrderStatus.PREPARING, 'mark order ready');
 
     return this.transitionOrder(
       orderId,
@@ -113,12 +115,7 @@ export class OrderStateMachineService {
 
   async completeOrder(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-
-    if (order.status !== OrderStatus.READY) {
-      throw new BadRequestException(
-        `Cannot complete order in ${order.status} status. Order must be READY.`,
-      );
-    }
+    this.ensureOrderStatus(order, OrderStatus.READY, 'complete order');
 
     return this.transitionOrder(
       orderId,
@@ -131,12 +128,7 @@ export class OrderStateMachineService {
 
   async markPaid(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-
-    if (order.status !== OrderStatus.COMPLETED) {
-      throw new BadRequestException(
-        `Cannot mark order paid in ${order.status} status. Order must be COMPLETED.`,
-      );
-    }
+    this.ensureOrderStatus(order, OrderStatus.COMPLETED, 'mark order paid');
 
     return this.transitionOrder(
       orderId,

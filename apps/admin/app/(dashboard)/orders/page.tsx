@@ -38,6 +38,7 @@ import {
   TableRow,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useToast } from '@/hooks/use-toast';
 import { STATUS_COLORS, STATUS_LABELS } from '@/lib/order-constants';
 import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
@@ -59,6 +60,7 @@ const STATUS_TABS: { label: string; value: OrderStatus | 'ALL' }[] = [
 
 export default function OrdersPage() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [page, setPage] = React.useState(1);
@@ -74,7 +76,6 @@ export default function OrdersPage() {
   const [orderToCancel, setOrderToCancel] = React.useState<Order | null>(null);
   const [isExporting, setIsExporting] = React.useState(false);
 
-  // Debounce search input
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -108,7 +109,7 @@ export default function OrdersPage() {
         startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
         endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
       }),
-    refetchInterval: 30000, // Auto-refresh every 30 seconds
+    refetchInterval: 30000,
   });
 
   const { data: statistics } = useQuery({
@@ -175,9 +176,8 @@ export default function OrdersPage() {
   const handleExportCSV = async () => {
     setIsExporting(true);
     try {
-      // Fetch all orders with current filters (no pagination limit)
       const allOrders = await ordersApi.getAll({
-        limit: 1000, // Get more orders for export
+        limit: 1000,
         search: debouncedSearch || undefined,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         tableId: tableFilter || undefined,
@@ -187,7 +187,6 @@ export default function OrdersPage() {
 
       const ordersToExport = allOrders.data || [];
 
-      // Create CSV content
       const headers = [
         'Mã đơn',
         'Bàn',
@@ -217,13 +216,11 @@ export default function OrdersPage() {
         ),
       ].join('\n');
 
-      // Add BOM for Excel UTF-8 compatibility
       const BOM = '\uFEFF';
       const blob = new Blob([BOM + csvContent], {
         type: 'text/csv;charset=utf-8;',
       });
 
-      // Download file
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -232,8 +229,12 @@ export default function OrdersPage() {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-    } catch {
-      // Export failed silently
+    } catch (err) {
+      toast({
+        title: 'Xuất CSV thất bại',
+        description: err instanceof Error ? err.message : 'Đã xảy ra lỗi.',
+        variant: 'destructive',
+      });
     } finally {
       setIsExporting(false);
     }
@@ -241,7 +242,6 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Quản lý đơn hàng</h1>
@@ -280,7 +280,6 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Statistics Cards */}
       {statistics && (
         <div className="grid gap-4 md:grid-cols-4">
           <Card>
@@ -338,7 +337,6 @@ export default function OrdersPage() {
         </div>
       )}
 
-      {/* Status Tabs */}
       <div className="flex flex-wrap gap-2 border-b pb-4">
         {STATUS_TABS.map((tab) => (
           <Button
@@ -355,7 +353,6 @@ export default function OrdersPage() {
         ))}
       </div>
 
-      {/* Filters */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -375,7 +372,7 @@ export default function OrdersPage() {
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="">Tất cả bàn</option>
-          {(Array.isArray(tables) ? tables : []).map((table) => (
+          {tables.map((table) => (
             <option key={table.id} value={table.id}>
               Bàn {table.number}
             </option>
@@ -398,7 +395,6 @@ export default function OrdersPage() {
         </Button>
       </div>
 
-      {/* Orders Table */}
       {isLoading ? (
         <div className="flex h-96 items-center justify-center">
           <Spinner size="lg" />
@@ -548,7 +544,6 @@ export default function OrdersPage() {
             </TableComponent>
           </Card>
 
-          {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
@@ -561,7 +556,6 @@ export default function OrdersPage() {
         </>
       )}
 
-      {/* Order Detail Dialog */}
       <OrderDetailDialog
         open={detailDialogOpen}
         onClose={() => {
@@ -571,7 +565,6 @@ export default function OrdersPage() {
         order={selectedOrder}
       />
 
-      {/* Cancel Confirm Dialog */}
       <ConfirmDialog
         open={cancelDialogOpen}
         onClose={() => {

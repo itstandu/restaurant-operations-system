@@ -14,7 +14,6 @@ export class TenantGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
 
-    // Get tenantId from JWT payload (authenticated user) or header
     const tenantId = request.user?.tenantId || request.headers['x-tenant-id'];
 
     if (!tenantId) {
@@ -23,7 +22,6 @@ export class TenantGuard implements CanActivate {
       );
     }
 
-    // Verify tenant exists and is active
     const tenant = await this.prisma.tenant.findFirst({
       where: {
         id: tenantId,
@@ -36,7 +34,6 @@ export class TenantGuard implements CanActivate {
       throw new BadRequestException('Invalid or inactive tenant');
     }
 
-    // Attach tenant context to request
     request.tenantId = tenantId;
     request.tenant = tenant;
 

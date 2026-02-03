@@ -105,6 +105,10 @@ export class KitchenService {
     return order;
   }
 
+  private isOrderActiveForKitchen(status: OrderStatus): boolean {
+    return this.ACTIVE_ORDER_STATUSES.includes(status);
+  }
+
   private async getOrderWithItems(orderId: string, tenantId: string) {
     const order = await this.prisma.order.findFirst({
       where: {
@@ -120,7 +124,7 @@ export class KitchenService {
       throw new NotFoundException(`Order not found`);
     }
 
-    if (!this.ACTIVE_ORDER_STATUSES.includes(order.status)) {
+    if (!this.isOrderActiveForKitchen(order.status)) {
       throw new BadRequestException(
         `Cannot update items on order with status ${order.status}`,
       );
@@ -129,12 +133,19 @@ export class KitchenService {
     return order;
   }
 
+  private isItemStatusValid(
+    currentStatus: OrderItemStatus,
+    targetStatus: OrderItemStatus,
+  ): boolean {
+    const validNextStatuses = this.validItemTransitions[currentStatus];
+    return validNextStatuses.includes(targetStatus);
+  }
+
   private validateItemTransition(
     item: { id: string; status: OrderItemStatus; menuItemName: string },
     targetStatus: OrderItemStatus,
   ) {
-    const validNextStatuses = this.validItemTransitions[item.status];
-    if (!validNextStatuses.includes(targetStatus)) {
+    if (!this.isItemStatusValid(item.status, targetStatus)) {
       throw new BadRequestException(
         `Cannot transition item '${item.menuItemName}' from ${item.status} to ${targetStatus}`,
       );
@@ -296,6 +307,20 @@ export class KitchenService {
     };
   }
 
+  private shouldAutoTransitionToPreparing(
+    currentStatus: OrderStatus,
+    anyItemPreparing: boolean,
+  ): boolean {
+    return currentStatus === OrderStatus.CONFIRMED && anyItemPreparing;
+  }
+
+  private shouldAutoTransitionToReady(
+    currentStatus: OrderStatus,
+    allItemsReady: boolean,
+  ): boolean {
+    return currentStatus === OrderStatus.PREPARING && allItemsReady;
+  }
+
   private async checkAndUpdateOrderStatus(
     tx: Prisma.TransactionClient,
     orderId: string,
@@ -321,10 +346,10 @@ export class KitchenService {
     let newStatus: OrderStatus | null = null;
     let note = '';
 
-    if (order.status === OrderStatus.CONFIRMED && anyItemPreparing) {
+    if (this.shouldAutoTransitionToPreparing(order.status, anyItemPreparing)) {
       newStatus = OrderStatus.PREPARING;
       note = 'Auto-transitioned: Item preparation started';
-    } else if (order.status === OrderStatus.PREPARING && allItemsReady) {
+    } else if (this.shouldAutoTransitionToReady(order.status, allItemsReady)) {
       newStatus = OrderStatus.READY;
       note = 'Auto-transitioned: All items ready';
     }

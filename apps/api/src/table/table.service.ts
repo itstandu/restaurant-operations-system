@@ -17,24 +17,33 @@ const TABLE_INCLUDE = {
 export class TableService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateTableDto) {
-    if (!dto.tenantId) {
-      throw new BadRequestException('Tenant ID is required');
-    }
-
+  private async validateTableNumberUnique(
+    number: string,
+    tenantId: string,
+    excludeId?: string,
+  ) {
     const existing = await this.prisma.table.findFirst({
       where: {
-        tenantId: dto.tenantId,
-        number: dto.number,
+        tenantId,
+        number,
+        ...(excludeId && { id: { not: excludeId } }),
         deletedAt: null,
       },
     });
 
     if (existing) {
       throw new ConflictException(
-        `Table with number '${dto.number}' already exists in this tenant`,
+        `Table with number '${number}' already exists in this tenant`,
       );
     }
+  }
+
+  async create(dto: CreateTableDto) {
+    if (!dto.tenantId) {
+      throw new BadRequestException('Tenant ID is required');
+    }
+
+    await this.validateTableNumberUnique(dto.number, dto.tenantId);
 
     return this.prisma.table.create({
       data: {
@@ -77,20 +86,7 @@ export class TableService {
     await this.findOne(id, tenantId);
 
     if (dto.number) {
-      const existing = await this.prisma.table.findFirst({
-        where: {
-          tenantId,
-          number: dto.number,
-          id: { not: id },
-          deletedAt: null,
-        },
-      });
-
-      if (existing) {
-        throw new ConflictException(
-          `Table with number '${dto.number}' already exists in this tenant`,
-        );
-      }
+      await this.validateTableNumberUnique(dto.number, tenantId, id);
     }
 
     return this.prisma.table.update({

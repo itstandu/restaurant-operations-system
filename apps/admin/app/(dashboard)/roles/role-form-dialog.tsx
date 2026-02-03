@@ -40,7 +40,6 @@ interface RoleFormDialogProps {
   role: Role | null;
 }
 
-// Group permissions by resource
 function groupPermissionsByResource(
   permissions: Permission[],
 ): Record<string, Permission[]> {

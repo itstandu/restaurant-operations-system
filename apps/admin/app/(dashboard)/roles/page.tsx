@@ -102,7 +102,6 @@ export default function RolesPage() {
         </Button>
       </div>
 
-      {/* Search */}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -113,7 +112,6 @@ export default function RolesPage() {
         />
       </div>
 
-      {/* Roles Grid */}
       {filteredRoles.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
@@ -195,14 +193,12 @@ export default function RolesPage() {
         </div>
       )}
 
-      {/* Role Form Dialog */}
       <RoleFormDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         role={editingRole}
       />
 
-      {/* Delete Confirm Dialog */}
       <ConfirmDialog
         open={deleteDialogOpen}
         onClose={() => {

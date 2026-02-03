@@ -38,17 +38,8 @@ export class OrderService {
     tx: Prisma.TransactionClient,
   ): Promise<string> {
     const today = new Date();
-    const year = today.getUTCFullYear();
-    const month = String(today.getUTCMonth() + 1).padStart(2, '0');
-    const day = String(today.getUTCDate()).padStart(2, '0');
-    const dateStr = `${year}${month}${day}`;
-
-    const startOfDay = new Date(
-      Date.UTC(year, today.getUTCMonth(), today.getUTCDate(), 0, 0, 0, 0),
-    );
-    const endOfDay = new Date(
-      Date.UTC(year, today.getUTCMonth(), today.getUTCDate(), 23, 59, 59, 999),
-    );
+    const { startOfDay, endOfDay } = this.getDayBounds(today);
+    const dateStr = this.formatDate(today);
 
     const count = await tx.order.count({
       where: {
@@ -64,15 +55,34 @@ export class OrderService {
     return `ORD-${dateStr}-${sequence}`;
   }
 
+  private formatDate(date: Date): string {
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    return `${year}${month}${day}`;
+  }
+
+  private getDayBounds(date: Date) {
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const day = date.getUTCDate();
+
+    return {
+      startOfDay: new Date(Date.UTC(year, month, day, 0, 0, 0, 0)),
+      endOfDay: new Date(Date.UTC(year, month, day, 23, 59, 59, 999)),
+    };
+  }
+
+  private convertPriceToNumber(price: Prisma.Decimal | number): number {
+    return typeof price === 'number' ? price : Number(price);
+  }
+
   private calculateTotals(
     items: Array<{ quantity: number; unitPrice: Prisma.Decimal | number }>,
     taxRate: number = 0,
   ): { subtotal: Prisma.Decimal; tax: Prisma.Decimal; total: Prisma.Decimal } {
     const subtotal = items.reduce((sum, item) => {
-      const price =
-        typeof item.unitPrice === 'number'
-          ? item.unitPrice
-          : Number(item.unitPrice);
+      const price = this.convertPriceToNumber(item.unitPrice);
       return sum + price * item.quantity;
     }, 0);
 
@@ -231,16 +241,13 @@ export class OrderService {
     });
   }
 
-  async findAll(
+  private buildWhereClause(
     tenantId: string,
     query?: OrderPaginationQueryDto,
-  ): Promise<PaginatedResult<unknown>> {
-    const page = query?.page ?? 1;
-    const limit = query?.limit ?? 10;
-    const skip = (page - 1) * limit;
+  ): Prisma.OrderWhereInput {
     const search = query?.search?.trim();
 
-    const whereClause: Prisma.OrderWhereInput = {
+    return {
       tenantId,
       ...(search && {
         OR: [
@@ -262,6 +269,17 @@ export class OrderService {
         },
       }),
     };
+  }
+
+  async findAll(
+    tenantId: string,
+    query?: OrderPaginationQueryDto,
+  ): Promise<PaginatedResult<unknown>> {
+    const page = query?.page ?? 1;
+    const limit = query?.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const whereClause = this.buildWhereClause(tenantId, query);
 
     const [orders, total] = await Promise.all([
       this.prisma.order.findMany({
@@ -311,14 +329,18 @@ export class OrderService {
     return order;
   }
 
+  private ensureOrderPending(status: OrderStatus, message: string) {
+    if (status !== OrderStatus.PENDING) {
+      throw new BadRequestException(message);
+    }
+  }
+
   async update(id: string, tenantId: string, dto: UpdateOrderDto) {
     const order = await this.findOne(id, tenantId);
-
-    if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(
-        'Order can only be updated when in PENDING status',
-      );
-    }
+    this.ensureOrderPending(
+      order.status,
+      'Order can only be updated when in PENDING status',
+    );
 
     if (dto.tableId) {
       await this.validateTable(dto.tableId, tenantId);
@@ -343,12 +365,10 @@ export class OrderService {
 
   async addItem(orderId: string, tenantId: string, dto: AddOrderItemDto) {
     const order = await this.findOne(orderId, tenantId);
-
-    if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(
-        'Items can only be added when order is in PENDING status',
-      );
-    }
+    this.ensureOrderPending(
+      order.status,
+      'Items can only be added when order is in PENDING status',
+    );
 
     const menuItem = await this.prisma.menuItem.findFirst({
       where: {
@@ -409,12 +429,10 @@ export class OrderService {
     dto: UpdateOrderItemDto,
   ) {
     const order = await this.findOne(orderId, tenantId);
-
-    if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(
-        'Items can only be updated when order is in PENDING status',
-      );
-    }
+    this.ensureOrderPending(
+      order.status,
+      'Items can only be updated when order is in PENDING status',
+    );
 
     const item = order.items.find((i) => i.id === itemId);
     if (!item) {
@@ -450,12 +468,10 @@ export class OrderService {
 
   async removeItem(orderId: string, itemId: string, tenantId: string) {
     const order = await this.findOne(orderId, tenantId);
-
-    if (order.status !== OrderStatus.PENDING) {
-      throw new BadRequestException(
-        'Items can only be removed when order is in PENDING status',
-      );
-    }
+    this.ensureOrderPending(
+      order.status,
+      'Items can only be removed when order is in PENDING status',
+    );
 
     const item = order.items.find((i) => i.id === itemId);
     if (!item) {
@@ -492,12 +508,7 @@ export class OrderService {
   }
 
   async getStatistics(tenantId: string) {
-    const today = new Date();
-    const year = today.getUTCFullYear();
-    const month = today.getUTCMonth();
-    const day = today.getUTCDate();
-    const startOfDay = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
-    const endOfDay = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
+    const { startOfDay, endOfDay } = this.getDayBounds(new Date());
 
     const [
       totalOrders,

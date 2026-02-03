@@ -78,7 +78,6 @@ export class OrderController {
     return this.orderService.update(id, tenantId, dto);
   }
 
-  // Order State Machine endpoints
   @Patch(':id/confirm')
   confirmOrder(
     @Param('id', ParseUUIDPipe) id: string,
@@ -170,7 +169,6 @@ export class OrderController {
     );
   }
 
-  // Order Items endpoints
   @Post(':id/items')
   @HttpCode(HttpStatus.CREATED)
   addItem(

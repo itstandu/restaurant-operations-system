@@ -46,7 +46,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
       setIsLoading(false);
     };
-    initAuth();
+    void initAuth();
   }, [refreshUser]);
 
   const login = React.useCallback(

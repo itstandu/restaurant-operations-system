@@ -26,7 +26,6 @@ export function Pagination({
   const canGoPrev = currentPage > 1;
   const canGoNext = currentPage < totalPages;
 
-  // Generate page numbers to show
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
     const maxVisible = 5;
@@ -36,26 +35,18 @@ export function Pagination({
         pages.push(i);
       }
     } else {
-      // Always show first page
       pages.push(1);
-
       if (currentPage > 3) {
         pages.push('...');
       }
-
-      // Show pages around current
       const start = Math.max(2, currentPage - 1);
       const end = Math.min(totalPages - 1, currentPage + 1);
-
       for (let i = start; i <= end; i++) {
         pages.push(i);
       }
-
       if (currentPage < totalPages - 2) {
         pages.push('...');
       }
-
-      // Always show last page
       pages.push(totalPages);
     }
 

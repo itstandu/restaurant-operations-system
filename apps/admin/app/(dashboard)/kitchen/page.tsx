@@ -34,22 +34,18 @@ const NEXT_STATUS: Record<OrderItemStatus, OrderItemStatus | null> = {
   SERVED: null,
 };
 
-// Custom hook for audio notification
 function useAudioNotification() {
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const [soundEnabled, setSoundEnabled] = React.useState(true);
   const [hasInteracted, setHasInteracted] = React.useState(false);
 
   React.useEffect(() => {
-    // Create audio element with a notification sound
-    // Using a simple beep sound encoded as base64
     const beepSound =
       'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleSlChP/1TQQFFkRtepW1wLRkKQ4scpm85NNqGAomX6HI9bI9AwBLfJe82rdqHAkjYbPE9rY2AAM9dZO1yL9tHggiYLO/8LUyAANEfpK1xL9sHggiYLO/8LMwAANEfpK1xL9sHggiYLO+77MvAANEfpK1xL9sHggiYLO+77IuAANEfpK1xL9sHggiYLO+77IuAANEfpK1w79sHggiYLO+77IuAANEfpK1w79sHgghYLO+77ItAANEfpO1w79tHgghYLO+7rItAANEfpO1w79tHQghYLO+7rIsAANEf5O1w79tHQchYLO+7rIsAANFf5O1wr9uHQchYLS+7bIsAANFf5O1wr9uHAchYLS+7bIrAANFf5O1wr9uHAchYLS97bEqAANFf5O1wr5uHAchYLS97bEqAANFf5O1wb5uGwchYLS97LEpAANFf5S1wb5uGwYhYbS97LAoAANFgJS0wb5vGwYhYbS87K8nAANGgJS0wL5vGgYhYbS87K8mAANGgJSzwL5vGgYhYbS767AmAANGgJSzv75wGgYhYbW767AlAANGgJWzv75wGQUhYrW767AkAANGgJWzv71wGQUhYrW66q8jAANGgJWyvr1xGQUhYrW66a8iAANGgZWyvr1xGAUhYrW66a4hAANGgZWyvb1yGAQhY7a56a4gAANHgZWyu71yFwQhY7a56K0fAANHgZaxu7xzFwQiY7a56KweAANHgpaxurxzFgQiY7a45qwdAANHgpaxurx0FgQiZLe45qsbAANHgpawtrt0FQMiZLe45aoaAANHg5awtrp1FQMiZLe34qkZAANIg5avtbl1FAMiZbe34agYAANIg5evtbl2FAIiZri34KcXAANIg5eutbh2EwIjZ7i24KYWAANIhJeut7h3EwIjZ7i136UVAANJhJettrd3EgEjaLm136QUAANJhJettrd4EgEjaLm13qMTAANJhZestr13EQEjaLq13aIRAANJhZertrx4EQAjabq03aEQAANJhZertrx5EP8iabq03KAPAANKhpeqtbt5D/8ia7u028AOAANKhpeqtLp6Dv4ibLu028AOAANKh5eptr16Dv4ibLy02r8NAANKh5emtLl7Df0ibry017sLAANLh5eltLh7DP0jb7y017oKAANLiJelsbh8C/wjcL2z1bgJAANLiJijsbZ8CvsjcL6y07YIAANMiZiisbV9CfojcsKw0bQHAANNipmhsLN+CPkjdcWuzrEGAANPi5qfrrF/BvgkeciryK0EAANSL5ydrq9/BPYZAL+oz6kCAAA=';
 
     audioRef.current = new Audio(beepSound);
     audioRef.current.volume = 0.5;
 
-    // Check if sound was previously enabled
     const savedSoundPref = localStorage.getItem('kitchen-sound-enabled');
     if (savedSoundPref !== null) {
       setSoundEnabled(savedSoundPref === 'true');
@@ -59,9 +55,7 @@ function useAudioNotification() {
   const playNotification = React.useCallback(() => {
     if (soundEnabled && hasInteracted && audioRef.current) {
       audioRef.current.currentTime = 0;
-      audioRef.current.play().catch(() => {
-        // Ignore play errors (usually due to autoplay policy)
-      });
+      audioRef.current.play().catch(() => {});
     }
   }, [soundEnabled, hasInteracted]);
 
@@ -70,12 +64,10 @@ function useAudioNotification() {
     setSoundEnabled(newValue);
     localStorage.setItem('kitchen-sound-enabled', String(newValue));
 
-    // Mark as interacted when user clicks
     if (!hasInteracted) {
       setHasInteracted(true);
     }
 
-    // Play test sound when enabling
     if (newValue && audioRef.current) {
       audioRef.current.currentTime = 0;
       audioRef.current.play().catch(() => {});
@@ -115,7 +107,7 @@ export default function KitchenPage() {
         status: ['CONFIRMED', 'PREPARING', 'READY'],
         limit: 50,
       }),
-    refetchInterval: autoRefresh ? 10000 : false, // Auto-refresh every 10 seconds
+    refetchInterval: autoRefresh ? 10000 : false,
   });
 
   const { data: statistics, refetch: refetchStats } = useQuery({
@@ -133,7 +125,6 @@ export default function KitchenPage() {
 
     const prev = previousConfirmedIdsRef.current;
 
-    // Skip notification only on the very first load, not when going from 0 to 1 orders
     if (!isInitialLoadRef.current) {
       for (const id of confirmedIds) {
         if (!prev.has(id)) {
@@ -220,14 +211,12 @@ export default function KitchenPage() {
     refetchStats();
   };
 
-  // Group orders by status for columns
   const confirmedOrders = orders.filter((o) => o.status === 'CONFIRMED');
   const preparingOrders = orders.filter((o) => o.status === 'PREPARING');
   const readyOrders = orders.filter((o) => o.status === 'READY');
 
   return (
     <div className="min-h-screen space-y-4 p-4">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <ChefHat className="h-8 w-8 text-primary" />
@@ -239,7 +228,6 @@ export default function KitchenPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {/* Statistics */}
           {statistics && (
             <div className="flex items-center gap-4 rounded-lg border bg-card px-4 py-2">
               <div className="text-center">
@@ -265,7 +253,6 @@ export default function KitchenPage() {
             </div>
           )}
 
-          {/* Controls */}
           <Button variant="outline" size="sm" asChild>
             <Link href="/kitchen/monitor">
               <BarChart3 className="mr-2 h-4 w-4" />
@@ -310,7 +297,6 @@ export default function KitchenPage() {
         </div>
       </div>
 
-      {/* Sound activation notice */}
       {!hasInteracted && soundEnabled && (
         <button
           type="button"
@@ -322,7 +308,6 @@ export default function KitchenPage() {
         </button>
       )}
 
-      {/* Loading State */}
       {isLoading ? (
         <div className="flex h-96 items-center justify-center">
           <Spinner size="lg" />
@@ -338,9 +323,7 @@ export default function KitchenPage() {
           </CardContent>
         </Card>
       ) : (
-        /* Kitchen Board - 3 Columns */
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {/* CONFIRMED Column */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2 text-white">
               <Clock className="h-5 w-5" />
@@ -366,7 +349,6 @@ export default function KitchenPage() {
             </div>
           </div>
 
-          {/* PREPARING Column */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-white">
               <CookingPot className="h-5 w-5" />
@@ -392,7 +374,6 @@ export default function KitchenPage() {
             </div>
           </div>
 
-          {/* READY Column */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-white">
               <Utensils className="h-5 w-5" />
@@ -464,7 +445,6 @@ function OrderCard({
         getUrgencyClass(order.createdAt),
       )}
     >
-      {/* Order Header */}
       <div
         className={cn(
           'flex items-center justify-between px-4 py-2 text-white',
@@ -485,7 +465,6 @@ function OrderCard({
         </div>
       </div>
 
-      {/* Order Items */}
       <CardContent className="space-y-2 p-3">
         {(pendingIds.length > 0 ||
           preparingIds.length > 0 ||
@@ -548,7 +527,6 @@ function OrderCard({
           ))
         )}
 
-        {/* Customer note */}
         {order.note && (
           <div className="mt-2 rounded border-l-4 border-yellow-500 bg-yellow-50 p-2 text-sm dark:bg-yellow-950">
             <strong>Ghi chú:</strong> {order.note}

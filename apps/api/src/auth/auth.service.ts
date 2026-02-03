@@ -14,13 +14,10 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async login(dto: LoginDto) {
-    const user = await this.userService.findByEmailGlobal(dto.email);
-
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
+  private validateUserStatus(user: {
+    isActive: boolean;
+    tenant: { isActive: boolean };
+  }) {
     if (!user.isActive) {
       throw new UnauthorizedException('User account is inactive');
     }
@@ -28,8 +25,42 @@ export class AuthService {
     if (!user.tenant.isActive) {
       throw new UnauthorizedException('Restaurant is inactive');
     }
+  }
 
-    const isPasswordValid = await bcrypt.compare(
+  private async verifyPassword(
+    plainPassword: string,
+    hashedPassword: string,
+  ): Promise<boolean> {
+    return bcrypt.compare(plainPassword, hashedPassword);
+  }
+
+  private extractPermissions(
+    userRoles: Array<{
+      role: {
+        rolePermissions: Array<{
+          permission: { resource: string; action: string };
+        }>;
+      };
+    }>,
+  ) {
+    const permissions = userRoles.flatMap((ur) =>
+      ur.role.rolePermissions.map(
+        (rp) => `${rp.permission.resource}:${rp.permission.action}`,
+      ),
+    );
+    return [...new Set(permissions)];
+  }
+
+  async login(dto: LoginDto) {
+    const user = await this.userService.findByEmailGlobal(dto.email);
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    this.validateUserStatus(user);
+
+    const isPasswordValid = await this.verifyPassword(
       dto.password,
       user.passwordHash,
     );
@@ -39,18 +70,14 @@ export class AuthService {
     }
 
     const roles = user.userRoles.map((ur) => ur.role.name);
-    const permissions = user.userRoles.flatMap((ur) =>
-      ur.role.rolePermissions.map(
-        (rp) => `${rp.permission.resource}:${rp.permission.action}`,
-      ),
-    );
+    const permissions = this.extractPermissions(user.userRoles);
 
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
       tenantId: user.tenantId,
       roles,
-      permissions: [...new Set(permissions)],
+      permissions,
     };
 
     return {
