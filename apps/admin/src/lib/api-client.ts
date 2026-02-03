@@ -40,8 +40,9 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && originalRequest) {
       const url = originalRequest.url ?? '';
       const isLoginRequest = url.endsWith('/auth/login');
+      const isSessionRequest = url.endsWith('/auth/session');
 
-      if (isLoginRequest) {
+      if (isLoginRequest || isSessionRequest) {
         sessionStore.clearSession();
         if (typeof window !== 'undefined') {
           window.location.href = '/login';
