@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -28,6 +27,17 @@ const bulkCreateSchema = z.object({
 });
 
 type FormData = z.infer<typeof bulkCreateSchema>;
+
+function buildTableDtos(data: FormData): CreateTableDto[] {
+  const tables: CreateTableDto[] = [];
+  for (let i = 0; i < data.count; i++) {
+    const number = data.prefix
+      ? `${data.prefix}${data.startNumber + i}`
+      : String(data.startNumber + i);
+    tables.push({ number, capacity: data.capacity });
+  }
+  return tables;
+}
 
 interface BulkCreateTableDialogProps {
   open: boolean;
@@ -58,23 +68,12 @@ export function BulkCreateTableDialog({
 
   const bulkCreateMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      const tables: CreateTableDto[] = [];
-      for (let i = 0; i < data.count; i++) {
-        const number = data.prefix
-          ? `${data.prefix}${data.startNumber + i}`
-          : String(data.startNumber + i);
-        tables.push({
-          number,
-          capacity: data.capacity,
-        });
-      }
-
+      const tables = buildTableDtos(data);
       const results = [];
       let failed = 0;
       for (const table of tables) {
         try {
-          const result = await tablesApi.create(table);
-          results.push(result);
+          results.push(await tablesApi.create(table));
         } catch {
           failed += 1;
         }
@@ -109,9 +108,7 @@ export function BulkCreateTableDialog({
     },
   });
 
-  const onSubmit = async (data: FormData) => {
-    await bulkCreateMutation.mutateAsync(data);
-  };
+  const onSubmit = (data: FormData) => bulkCreateMutation.mutateAsync(data);
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
