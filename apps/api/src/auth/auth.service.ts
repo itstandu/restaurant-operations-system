@@ -135,10 +135,7 @@ export class AuthService {
     };
   }
 
-  async refreshAccessToken(refreshToken: string): Promise<{
-    accessToken: string;
-    expiresAt: string;
-  }> {
+  private async validateRefreshTokenAndGetUser(refreshToken: string) {
     const tokenRecord = await this.prisma.refreshToken.findUnique({
       where: { token: refreshToken },
       include: {
@@ -180,6 +177,27 @@ export class AuthService {
       throw new UnauthorizedException('User or tenant is inactive');
     }
 
+    return user;
+  }
+
+  private createAccessToken(user: {
+    id: string;
+    email: string;
+    tenantId: string;
+    userRoles: Array<{
+      role: {
+        name: string;
+        rolePermissions: Array<{
+          permission: { resource: string; action: string };
+        }>;
+      };
+    }>;
+  }): {
+    accessToken: string;
+    expiresAt: string;
+    roles: string[];
+    permissions: string[];
+  } {
     const roles = user.userRoles.map((ur) => ur.role.name);
     const permissions = this.extractPermissions(
       user.userRoles as Array<{
@@ -205,6 +223,15 @@ export class AuthService {
       ? new Date(decoded.exp * 1000).toISOString()
       : new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
+    return { accessToken, expiresAt, roles, permissions };
+  }
+
+  async refreshAccessToken(refreshToken: string): Promise<{
+    accessToken: string;
+    expiresAt: string;
+  }> {
+    const user = await this.validateRefreshTokenAndGetUser(refreshToken);
+    const { accessToken, expiresAt } = this.createAccessToken(user);
     return { accessToken, expiresAt };
   }
 
@@ -222,71 +249,9 @@ export class AuthService {
       permissions: string[];
     };
   }> {
-    const tokenRecord = await this.prisma.refreshToken.findUnique({
-      where: { token: refreshToken },
-      include: {
-        user: {
-          include: {
-            tenant: true,
-            userRoles: {
-              include: {
-                role: {
-                  include: {
-                    rolePermissions: {
-                      include: {
-                        permission: true,
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!tokenRecord) {
-      throw new UnauthorizedException('Invalid refresh token');
-    }
-
-    if (tokenRecord.revokedAt) {
-      throw new UnauthorizedException('Refresh token has been revoked');
-    }
-
-    if (tokenRecord.expiresAt < new Date()) {
-      throw new UnauthorizedException('Refresh token has expired');
-    }
-
-    const user = tokenRecord.user;
-    if (!user.isActive || !user.tenant.isActive) {
-      throw new UnauthorizedException('User or tenant is inactive');
-    }
-
-    const roles = user.userRoles.map((ur) => ur.role.name);
-    const permissions = this.extractPermissions(
-      user.userRoles as Array<{
-        role: {
-          rolePermissions: Array<{
-            permission: { resource: string; action: string };
-          }>;
-        };
-      }>,
-    );
-
-    const payload: JwtPayload = {
-      sub: user.id,
-      email: user.email,
-      tenantId: user.tenantId,
-      roles,
-      permissions,
-    };
-
-    const accessToken = this.jwtService.sign(payload);
-    const decoded = this.jwtService.decode(accessToken) as JwtPayload;
-    const expiresAt = decoded.exp
-      ? new Date(decoded.exp * 1000).toISOString()
-      : new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    const user = await this.validateRefreshTokenAndGetUser(refreshToken);
+    const { accessToken, expiresAt, roles, permissions } =
+      this.createAccessToken(user);
 
     return {
       accessToken,

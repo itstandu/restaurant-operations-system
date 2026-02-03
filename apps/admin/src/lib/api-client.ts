@@ -51,7 +51,7 @@ apiClient.interceptors.response.use(
 
       const { authApi } = await import('./auth-api');
       const newToken = await authApi.refreshAccessToken();
-      if (newToken && originalRequest.headers) {
+      if (newToken) {
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
         return apiClient(originalRequest);
       }

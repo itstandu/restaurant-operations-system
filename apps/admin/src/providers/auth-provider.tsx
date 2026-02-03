@@ -224,12 +224,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => void logout()}>
+            <Button variant="outline" onClick={logout}>
               Đăng xuất
             </Button>
-            <Button onClick={() => void handlePreExpiryContinue()}>
-              Tiếp tục
-            </Button>
+            <Button onClick={handlePreExpiryContinue}>Tiếp tục</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
