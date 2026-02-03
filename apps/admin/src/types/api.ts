@@ -80,6 +80,7 @@ export interface LoginResponse {
     tenantId: string;
     tenantName?: string;
     roles: string[];
+    permissions?: string[];
   };
 }
 

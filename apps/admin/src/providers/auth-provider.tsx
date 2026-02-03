@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import { tokenManager } from '@/lib/api-client';
 import { authApi } from '@/lib/auth-api';
+import { sessionStore } from '@/lib/session-store';
 import type { AuthUser } from '@/types';
 
 interface AuthContextValue {
@@ -20,6 +20,8 @@ const AuthContext = React.createContext<AuthContextValue | undefined>(
   undefined,
 );
 
+const SESSION_REFRESH_MS = 60 * 1000;
+
 interface AuthProviderProps {
   children: React.ReactNode;
 }
@@ -28,23 +30,33 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const router = useRouter();
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
+  const sessionIntervalRef = React.useRef<ReturnType<
+    typeof setInterval
+  > | null>(null);
+
+  const stopSessionRefresh = React.useCallback(() => {
+    if (sessionIntervalRef.current) {
+      clearInterval(sessionIntervalRef.current);
+      sessionIntervalRef.current = null;
+    }
+  }, []);
 
   const refreshUser = React.useCallback(async () => {
     try {
-      const userData = await authApi.getMe();
+      const userData = await authApi.getSession();
+      sessionStore.setSession(userData);
       setUser(userData);
     } catch {
+      stopSessionRefresh();
+      sessionStore.clearSession();
       setUser(null);
-      tokenManager.clearAll();
     }
-  }, []);
+  }, [stopSessionRefresh]);
 
   React.useEffect(() => {
     const initAuth = async () => {
       try {
-        if (authApi.hasTenant()) {
-          await refreshUser();
-        }
+        await refreshUser();
       } catch {
         setUser(null);
       } finally {
@@ -54,18 +66,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
     void initAuth();
   }, [refreshUser]);
 
+  React.useEffect(() => {
+    if (!user) {
+      stopSessionRefresh();
+      return;
+    }
+    sessionIntervalRef.current = setInterval(() => {
+      void refreshUser();
+    }, SESSION_REFRESH_MS);
+    return stopSessionRefresh;
+  }, [user, refreshUser, stopSessionRefresh]);
+
   const login = React.useCallback(
     async (credentials: { email: string; password: string }) => {
       const response = await authApi.login(credentials);
-      setUser({
+      const userData = {
         id: response.user.id,
         email: response.user.email,
         firstName: response.user.firstName,
         lastName: response.user.lastName,
         tenantId: response.user.tenantId,
         roles: response.user.roles,
-        permissions: [],
-      });
+        permissions: response.user.permissions ?? [],
+      };
+      sessionStore.setSession(userData);
+      setUser(userData);
     },
     [],
   );

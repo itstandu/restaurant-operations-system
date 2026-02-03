@@ -27,6 +27,20 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
+  private getCookieOptions(extra?: { maxAge?: number }) {
+    const isProduction = this.configService.get('NODE_ENV') === 'production';
+    const cookieSecure = this.configService.get<string>('COOKIE_SECURE');
+    const secure =
+      cookieSecure !== undefined ? cookieSecure === 'true' : isProduction;
+    return {
+      httpOnly: true,
+      secure,
+      sameSite: 'lax' as const,
+      path: '/',
+      ...extra,
+    };
+  }
+
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -34,34 +48,24 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(dto);
-
-    const isProduction = this.configService.get('NODE_ENV') === 'production';
-    res.cookie(COOKIE_NAME, result.accessToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
-      maxAge: COOKIE_MAX_AGE,
-      path: '/',
-    });
-
-    return {
-      user: result.user,
-    };
+    res.cookie(
+      COOKIE_NAME,
+      result.accessToken,
+      this.getCookieOptions({ maxAge: COOKIE_MAX_AGE }),
+    );
+    return { user: result.user };
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   logout(@Res({ passthrough: true }) res: Response) {
-    res.clearCookie(COOKIE_NAME, {
-      httpOnly: true,
-      path: '/',
-    });
+    res.clearCookie(COOKIE_NAME, this.getCookieOptions());
     return { message: 'Logged out successfully' };
   }
 
-  @Get('me')
+  @Get('session')
   @UseGuards(JwtAuthGuard)
-  getMe(@CurrentUser() user: AuthenticatedUser) {
+  getSession(@CurrentUser() user: AuthenticatedUser) {
     return user;
   }
 }

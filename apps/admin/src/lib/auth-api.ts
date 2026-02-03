@@ -1,6 +1,7 @@
 import type { AuthUser, LoginResponse } from '@/types';
 
-import api, { tokenManager } from './api-client';
+import api from './api-client';
+import { sessionStore } from './session-store';
 
 export interface LoginCredentials {
   email: string;
@@ -9,24 +10,20 @@ export interface LoginCredentials {
 
 export const authApi = {
   login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
-    const response = await api.post<LoginResponse>('/auth/login', credentials);
-    if (response.user?.tenantId) {
-      tokenManager.setTenantId(response.user.tenantId);
-    }
-    return response;
+    return api.post<LoginResponse>('/auth/login', credentials);
   },
 
   logout: async (): Promise<void> => {
     try {
       await api.post('/auth/logout');
     } finally {
-      tokenManager.clearAll();
+      sessionStore.clearSession();
     }
   },
 
-  getMe: async (): Promise<AuthUser> => {
-    return api.get<AuthUser>('/auth/me');
+  getSession: async (): Promise<AuthUser> => {
+    return api.get<AuthUser>('/auth/session');
   },
 
-  hasTenant: (): boolean => tokenManager.hasTenant(),
+  hasTenant: (): boolean => sessionStore.hasTenant(),
 };

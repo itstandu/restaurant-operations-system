@@ -90,6 +90,7 @@ export class AuthService {
         tenantId: user.tenantId,
         tenantName: user.tenant.name,
         roles,
+        permissions,
       },
     };
   }

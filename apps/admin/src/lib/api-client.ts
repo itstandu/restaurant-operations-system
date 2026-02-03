@@ -6,11 +6,9 @@ import axios, {
 
 import type { ApiError } from '@/types';
 
-declare const process: {
-  env: { NEXT_PUBLIC_API_URL?: string };
-};
+import { sessionStore } from './session-store';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+const API_BASE_URL = '/api';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -20,32 +18,9 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
-const TENANT_ID_KEY = 'tenantId';
-
-export const tokenManager = {
-  getTenantId: (): string | null => {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem(TENANT_ID_KEY);
-  },
-  setTenantId: (tenantId: string): void => {
-    if (typeof window === 'undefined') return;
-    localStorage.setItem(TENANT_ID_KEY, tenantId);
-  },
-  removeTenantId: (): void => {
-    if (typeof window === 'undefined') return;
-    localStorage.removeItem(TENANT_ID_KEY);
-  },
-  clearAll: (): void => {
-    tokenManager.removeTenantId();
-  },
-  hasTenant: (): boolean => {
-    return !!tokenManager.getTenantId();
-  },
-};
-
 apiClient.interceptors.request.use(
   (config) => {
-    const tenantId = tokenManager.getTenantId();
+    const tenantId = sessionStore.getTenantId();
     if (tenantId) {
       config.headers['x-tenant-id'] = tenantId;
     }
@@ -58,10 +33,12 @@ apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError<ApiError>) => {
     if (error.response?.status === 401) {
-      const isLoginRequest = error.config?.url?.endsWith('/auth/login');
+      const url = error.config?.url ?? '';
+      const isLoginRequest = url.endsWith('/auth/login');
+      const isSessionRequest = url.includes('/auth/session');
       if (!isLoginRequest) {
-        tokenManager.clearAll();
-        if (typeof window !== 'undefined') {
+        sessionStore.clearSession();
+        if (!isSessionRequest && typeof window !== 'undefined') {
           window.location.href = '/login';
         }
       }
