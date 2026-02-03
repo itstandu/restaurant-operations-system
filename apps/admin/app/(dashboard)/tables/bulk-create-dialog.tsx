@@ -17,6 +17,7 @@ import {
   Label,
   Spinner,
 } from '@/components/ui';
+import { useToast } from '@/hooks/use-toast';
 import { type CreateTableDto, tablesApi } from '@/lib/tables-api';
 
 const bulkCreateSchema = z.object({
@@ -38,6 +39,7 @@ export function BulkCreateTableDialog({
   onClose,
 }: BulkCreateTableDialogProps) {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   const {
     register,
@@ -68,16 +70,34 @@ export function BulkCreateTableDialog({
       }
 
       const results = [];
+      let failed = 0;
       for (const table of tables) {
-        const result = await tablesApi.create(table);
-        results.push(result);
+        try {
+          const result = await tablesApi.create(table);
+          results.push(result);
+        } catch {
+          failed += 1;
+        }
       }
-      return results;
+      return { results, failed };
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['tables'] });
       onClose();
       reset();
+      const created = data.results.length;
+      if (data.failed > 0) {
+        toast({
+          title: 'Tạo bàn một phần',
+          description: `Đã tạo ${created} bàn, ${data.failed} thất bại (có thể trùng số).`,
+          variant: 'destructive',
+        });
+      } else if (created > 0) {
+        toast({
+          title: 'Đã tạo bàn',
+          description: `Đã tạo ${created} bàn thành công.`,
+        });
+      }
     },
   });
 

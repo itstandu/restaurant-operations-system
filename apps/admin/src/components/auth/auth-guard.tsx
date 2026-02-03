@@ -44,12 +44,16 @@ export function AuthGuard({
     return null;
   }
 
+  if (!user) {
+    return <AccessDenied />;
+  }
+
   const hasRole =
     requiredRoles.length === 0 ||
-    (user && requiredRoles.some((r) => user.roles.includes(r)));
+    requiredRoles.some((r) => user.roles.includes(r));
   const hasPermission =
     requiredPermissions.length === 0 ||
-    (user && requiredPermissions.every((p) => user.permissions.includes(p)));
+    requiredPermissions.every((p) => user.permissions.includes(p));
 
   if (!hasRole || !hasPermission) {
     return <AccessDenied />;
