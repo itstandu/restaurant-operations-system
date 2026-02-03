@@ -82,10 +82,18 @@ export function BulkCreateTableDialog({
       return { results, failed };
     },
     onSuccess: (data) => {
+      const created = data.results.length;
+      if (data.failed > 0 && created === 0) {
+        toast({
+          title: 'Tạo bàn thất bại',
+          description: `Không thể tạo bàn nào. ${data.failed} lần thử đã thất bại (có thể trùng số).`,
+          variant: 'destructive',
+        });
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: ['tables'] });
       onClose();
       reset();
-      const created = data.results.length;
       if (data.failed > 0) {
         toast({
           title: 'Tạo bàn một phần',
