@@ -1,24 +1,20 @@
 import {
   Body,
   Controller,
-  Get,
   HttpCode,
   HttpStatus,
   Post,
   Res,
-  UseGuards,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Response } from 'express';
 
 import { AuthService } from './auth.service';
-import { CurrentUser } from './decorators';
 import { LoginDto } from './dto';
-import { JwtAuthGuard } from './guards';
-import { type AuthenticatedUser } from './interfaces';
 
-const COOKIE_NAME = 'access_token';
-const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
+const REFRESH_TOKEN_COOKIE_NAME = 'refresh_token';
+const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 @Controller('auth')
 export class AuthController {
@@ -27,6 +23,20 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
+  private getCookieOptions(extra?: { maxAge?: number }) {
+    const isProduction = this.configService.get('NODE_ENV') === 'production';
+    const cookieSecure = this.configService.get<string>('COOKIE_SECURE');
+    const secure =
+      cookieSecure !== undefined ? cookieSecure === 'true' : isProduction;
+    return {
+      httpOnly: true,
+      secure,
+      sameSite: 'lax' as const,
+      path: '/',
+      ...extra,
+    };
+  }
+
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -34,34 +44,49 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(dto);
-
-    const isProduction = this.configService.get('NODE_ENV') === 'production';
-    res.cookie(COOKIE_NAME, result.accessToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
-      maxAge: COOKIE_MAX_AGE,
-      path: '/',
-    });
-
+    res.cookie(
+      REFRESH_TOKEN_COOKIE_NAME,
+      result.refreshToken,
+      this.getCookieOptions({ maxAge: REFRESH_TOKEN_MAX_AGE }),
+    );
     return {
+      accessToken: result.accessToken,
       user: result.user,
     };
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  logout(@Res({ passthrough: true }) res: Response) {
-    res.clearCookie(COOKIE_NAME, {
-      httpOnly: true,
-      path: '/',
-    });
+  async logout(
+    @Res({ passthrough: true }) res: Response,
+    @Body() body?: { refreshToken?: string },
+  ) {
+    const refreshToken =
+      body?.refreshToken || res.req.cookies?.[REFRESH_TOKEN_COOKIE_NAME];
+    if (refreshToken && typeof refreshToken === 'string') {
+      await this.authService.revokeRefreshToken(refreshToken);
+    }
+    res.clearCookie(REFRESH_TOKEN_COOKIE_NAME, this.getCookieOptions());
     return { message: 'Logged out successfully' };
   }
 
-  @Get('me')
-  @UseGuards(JwtAuthGuard)
-  getMe(@CurrentUser() user: AuthenticatedUser) {
-    return user;
+  @Post('session')
+  @HttpCode(HttpStatus.OK)
+  async getSession(
+    @Res({ passthrough: true }) res: Response,
+    @Body() body?: { refreshToken?: string },
+  ) {
+    const refreshToken =
+      body?.refreshToken || res.req.cookies?.[REFRESH_TOKEN_COOKIE_NAME];
+    if (!refreshToken || typeof refreshToken !== 'string') {
+      throw new UnauthorizedException('Refresh token is required');
+    }
+    const result =
+      await this.authService.refreshAccessTokenAndGetUser(refreshToken);
+    return {
+      accessToken: result.accessToken,
+      expiresAt: result.expiresAt,
+      user: result.user,
+    };
   }
 }

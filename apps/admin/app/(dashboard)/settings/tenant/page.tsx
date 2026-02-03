@@ -18,8 +18,8 @@ import {
   Label,
   Spinner,
 } from '@/components/ui';
-import { tokenManager } from '@/lib/api-client';
 import { tenantsApi, type UpdateTenantDto } from '@/lib/tenants-api';
+import { useAuth } from '@/providers/auth-provider';
 
 const tenantSettingsSchema = z.object({
   name: z.string().min(1, 'Tên nhà hàng không được để trống'),
@@ -33,7 +33,8 @@ type TenantSettingsFormData = z.infer<typeof tenantSettingsSchema>;
 
 export default function TenantSettingsPage() {
   const queryClient = useQueryClient();
-  const tenantId = tokenManager.getTenantId();
+  const { user } = useAuth();
+  const tenantId = user?.tenantId ?? null;
 
   const { data: tenant, isLoading } = useQuery({
     queryKey: ['tenant', tenantId],

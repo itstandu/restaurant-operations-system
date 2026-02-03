@@ -4,6 +4,8 @@ export interface JwtPayload {
   tenantId: string;
   roles: string[];
   permissions: string[];
+  exp?: number;
+  iat?: number;
 }
 
 export interface AuthenticatedUser {
@@ -12,4 +14,6 @@ export interface AuthenticatedUser {
   tenantId: string;
   roles: string[];
   permissions: string[];
+  exp?: number;
+  expiresAt?: string;
 }
