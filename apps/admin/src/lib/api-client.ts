@@ -49,7 +49,7 @@ apiClient.interceptors.response.use(
       // Don't retry auth endpoints
       if (isLoginRequest || isSessionRequest) {
         sessionStore.clearSession();
-        if (typeof window !== 'undefined') {
+        if (isLoginRequest && typeof window !== 'undefined') {
           window.location.href = '/login';
         }
         return Promise.reject(error);
