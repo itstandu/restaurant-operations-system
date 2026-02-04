@@ -6,6 +6,7 @@ import {
   AppNotFoundException,
 } from '../common/exceptions/app.exception';
 import { PaginatedResult } from '../common/types/pagination.types';
+import { EventsService } from '../events';
 import {
   OrderItemStatus,
   OrderStatus,
@@ -17,7 +18,10 @@ import { KitchenOrdersQueryDto, UpdateItemStatusDto } from './dto';
 
 @Injectable()
 export class KitchenService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsService: EventsService,
+  ) {}
 
   private readonly validItemTransitions: Record<
     OrderItemStatus,
@@ -176,11 +180,12 @@ export class KitchenService {
       });
     }
 
+    const previousStatus = item.status;
     this.validateItemTransition(item, dto.status);
 
     const timestampUpdate = this.getItemTimestampUpdate(dto.status);
 
-    return this.prisma.$transaction(async (tx) => {
+    const updatedOrder = await this.prisma.$transaction(async (tx) => {
       await tx.orderItem.update({
         where: { id: itemId },
         data: {
@@ -204,6 +209,17 @@ export class KitchenService {
         },
       });
     });
+
+    // Emit real-time event after transaction commits
+    if (updatedOrder) {
+      this.eventsService.emitKitchenItemStatusChanged(
+        updatedOrder,
+        { id: itemId, menuItemName: item.menuItemName, status: dto.status },
+        previousStatus,
+      );
+    }
+
+    return updatedOrder;
   }
 
   async batchUpdateItemStatus(

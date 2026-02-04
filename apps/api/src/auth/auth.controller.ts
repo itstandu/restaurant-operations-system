@@ -7,6 +7,7 @@ import {
   Res,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
@@ -41,6 +42,7 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60000 } }) // 5 attempts per minute
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -77,6 +79,7 @@ export class AuthController {
 
   @Post('session')
   @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 30, ttl: 60000 } }) // 30 requests per minute
   async getSession(
     @Res({ passthrough: true }) res: Response,
     @Body() body?: { refreshToken?: string },

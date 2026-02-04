@@ -10,6 +10,7 @@ import { Toaster } from '@/components/ui';
 import { type Locale, routing } from '@/lib/i18n/routing';
 import { AuthProvider } from '@/providers/auth-provider';
 import { QueryProvider } from '@/providers/query-provider';
+import { WebSocketProvider } from '@/providers/websocket-provider';
 
 const geistSans = localFont({
   src: '../fonts/GeistVF.woff',
@@ -70,8 +71,10 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <QueryProvider>
             <AuthProvider>
-              {children}
-              <Toaster />
+              <WebSocketProvider>
+                {children}
+                <Toaster />
+              </WebSocketProvider>
             </AuthProvider>
           </QueryProvider>
         </NextIntlClientProvider>

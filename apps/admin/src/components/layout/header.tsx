@@ -1,9 +1,10 @@
 'use client';
 
-import { Bell, Menu, Search } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { NotificationDropdown } from '@/components/notifications/notification-dropdown';
 import {
   Avatar,
   AvatarFallback,
@@ -51,11 +52,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         <LocaleSwitcher />
         <ThemeToggle />
 
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive" />
-          <span className="sr-only">{t('notifications')}</span>
-        </Button>
+        <NotificationDropdown />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

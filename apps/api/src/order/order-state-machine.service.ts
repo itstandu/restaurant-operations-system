@@ -5,6 +5,7 @@ import {
   AppBadRequestException,
   AppNotFoundException,
 } from '../common/exceptions/app.exception';
+import { EventsService } from '../events';
 import { OrderStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
 
@@ -12,7 +13,10 @@ import { CancelOrderDto } from './dto';
 
 @Injectable()
 export class OrderStateMachineService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsService: EventsService,
+  ) {}
 
   private readonly validTransitions: Record<OrderStatus, OrderStatus[]> = {
     [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
@@ -185,8 +189,8 @@ export class OrderStateMachineService {
   ) {
     const timestampUpdates = this.getTimestampUpdates(toStatus);
 
-    return this.prisma.$transaction(async (tx) => {
-      const updatedOrder = await tx.order.update({
+    const updatedOrder = await this.prisma.$transaction(async (tx) => {
+      const order = await tx.order.update({
         where: { id: orderId },
         data: {
           status: toStatus,
@@ -212,8 +216,13 @@ export class OrderStateMachineService {
         },
       });
 
-      return updatedOrder;
+      return order;
     });
+
+    // Emit real-time event after transaction commits
+    this.eventsService.emitOrderStatusChanged(updatedOrder, fromStatus);
+
+    return updatedOrder;
   }
 
   private getTimestampUpdates(status: OrderStatus): Record<string, Date> {

@@ -6,6 +6,7 @@ import {
   AppNotFoundException,
 } from '../common/exceptions/app.exception';
 import { PaginatedResult } from '../common/types/pagination.types';
+import { EventsService } from '../events';
 import {
   OrderItemStatus,
   OrderStatus,
@@ -38,7 +39,10 @@ function menuItemDisplayName(name: unknown, locale: string): string {
 
 @Injectable()
 export class OrderService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsService: EventsService,
+  ) {}
 
   private async generateOrderNumber(
     tenantId: string,
@@ -224,10 +228,10 @@ export class OrderService {
     );
     const totals = this.calculateTotals(orderItemsData);
 
-    return this.prisma.$transaction(async (tx) => {
+    const newOrder = await this.prisma.$transaction(async (tx) => {
       const orderNumber = await this.generateOrderNumber(dto.tenantId, tx);
 
-      const newOrder = await tx.order.create({
+      const createdOrder = await tx.order.create({
         data: {
           tenantId: dto.tenantId,
           tableId: dto.tableId,
@@ -247,15 +251,20 @@ export class OrderService {
 
       await tx.orderStatusHistory.create({
         data: {
-          orderId: newOrder.id,
+          orderId: createdOrder.id,
           fromStatus: null,
           toStatus: OrderStatus.PENDING,
           note: 'Order created',
         },
       });
 
-      return newOrder;
+      return createdOrder;
     });
+
+    // Emit real-time event after transaction commits
+    this.eventsService.emitOrderCreated(newOrder);
+
+    return newOrder;
   }
 
   private buildWhereClause(

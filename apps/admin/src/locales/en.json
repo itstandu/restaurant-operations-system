@@ -130,6 +130,25 @@
     "CONFLICT": "Conflict",
     "INTERNAL_SERVER_ERROR": "Internal server error"
   },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications",
+    "markAllRead": "Mark all read",
+    "clearAll": "Clear all",
+    "orderCreated": "New order #{orderNumber}",
+    "orderStatusChanged": "Order #{orderNumber} changed to {status}",
+    "kitchenItemReady": "Item ready to serve",
+    "paymentReceived": "Payment {amount} received",
+    "connectionLost": "Connection lost",
+    "connectionRestored": "Connection restored"
+  },
+  "session": {
+    "expiringTitle": "Session Expiring",
+    "expiringMessage": "Your session is about to expire. Would you like to continue?",
+    "continue": "Continue",
+    "expiredTitle": "Session Expired",
+    "expiredMessage": "Your session has expired. Please login again."
+  },
   "UI": {
     "header": {
       "toggleMenu": "Toggle menu",

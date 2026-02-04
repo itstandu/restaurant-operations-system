@@ -45,7 +45,15 @@ export { Input } from './input';
 export { Label } from './label';
 export { Pagination } from './pagination';
 export { Popover, PopoverContent, PopoverTrigger } from './popover';
+export { ScrollArea, ScrollBar } from './scroll-area';
 export { Separator } from './separator';
+export {
+  Skeleton,
+  SkeletonCard,
+  SkeletonDashboardStats,
+  SkeletonList,
+  SkeletonTable,
+} from './skeleton';
 export { Spinner } from './spinner';
 export { Switch } from './switch';
 export {

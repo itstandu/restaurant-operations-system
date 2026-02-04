@@ -18,6 +18,11 @@ function makeTx() {
   };
 }
 
+const mockEventsService = {
+  emitPaymentCreated: jest.fn(),
+  emitPaymentCompleted: jest.fn(),
+} as any;
+
 describe('PaymentService', () => {
   it('marks order PAID when total covered', async () => {
     const tx = makeTx();
@@ -47,9 +52,10 @@ describe('PaymentService', () => {
       paidAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
+      order: { orderNumber: 'ORD-001' },
     });
 
-    const service = new PaymentService(prismaMock);
+    const service = new PaymentService(prismaMock, mockEventsService);
 
     await service.createManualPayment(
       'tenant-1',
