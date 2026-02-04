@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -21,6 +21,7 @@ import {
 } from '@/components/ui';
 import {
   type CreateRoleDto,
+  getRoleDisplayName,
   permissionsApi,
   rolesApi,
   type UpdateRoleDto,
@@ -28,11 +29,20 @@ import {
 import type { Permission, Role } from '@/types';
 
 function createRoleSchema(t: ReturnType<typeof useTranslations>) {
-  return z.object({
-    name: z.string().min(1, t('UI.roles.nameRequired')),
-    description: z.string().optional(),
-    permissionIds: z.array(z.string()).optional(),
-  });
+  return z
+    .object({
+      nameVi: z.string().optional(),
+      nameEn: z.string().optional(),
+      descriptionVi: z.string().optional(),
+      descriptionEn: z.string().optional(),
+      permissionIds: z.array(z.string()).optional(),
+    })
+    .refine(
+      (d) =>
+        (d.nameVi?.trim() ?? '').length > 0 ||
+        (d.nameEn?.trim() ?? '').length > 0,
+      { message: t('nameRequired'), path: ['nameVi'] },
+    );
 }
 
 type RoleFormData = z.infer<ReturnType<typeof createRoleSchema>>;
@@ -61,6 +71,7 @@ function groupPermissionsByResource(
 
 export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
   const t = useTranslations('UI.roles');
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const isEditing = !!role;
   const isReadOnly = role?.isSystemRole ?? false;
@@ -87,8 +98,10 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
   } = useForm<RoleFormData>({
     resolver: zodResolver(roleSchema),
     defaultValues: {
-      name: '',
-      description: '',
+      nameVi: '',
+      nameEn: '',
+      descriptionVi: '',
+      descriptionEn: '',
       permissionIds: [],
     },
   });
@@ -98,14 +111,18 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
   React.useEffect(() => {
     if (role) {
       reset({
-        name: role.name,
-        description: role.description || '',
+        nameVi: role.name?.vi ?? '',
+        nameEn: role.name?.en ?? '',
+        descriptionVi: role.description?.vi ?? '',
+        descriptionEn: role.description?.en ?? '',
         permissionIds: role.rolePermissions?.map((rp) => rp.permissionId) || [],
       });
     } else {
       reset({
-        name: '',
-        description: '',
+        nameVi: '',
+        nameEn: '',
+        descriptionVi: '',
+        descriptionEn: '',
         permissionIds: [],
       });
     }
@@ -132,19 +149,21 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
 
   const onSubmit = async (data: RoleFormData) => {
     if (isReadOnly) return;
-
+    const name: Record<string, string> = {};
+    if (data.nameVi?.trim()) name.vi = data.nameVi.trim();
+    if (data.nameEn?.trim()) name.en = data.nameEn.trim();
+    const description: Record<string, string> = {};
+    if (data.descriptionVi?.trim()) description.vi = data.descriptionVi.trim();
+    if (data.descriptionEn?.trim()) description.en = data.descriptionEn.trim();
+    const payload = {
+      name,
+      ...(Object.keys(description).length > 0 && { description }),
+      permissionIds: data.permissionIds,
+    };
     if (isEditing) {
-      await updateMutation.mutateAsync({
-        name: data.name,
-        description: data.description,
-        permissionIds: data.permissionIds,
-      });
+      await updateMutation.mutateAsync(payload);
     } else {
-      await createMutation.mutateAsync({
-        name: data.name,
-        description: data.description,
-        permissionIds: data.permissionIds,
-      });
+      await createMutation.mutateAsync(payload);
     }
   };
 
@@ -190,8 +209,10 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {isReadOnly
-              ? t('roleDetailsTitle', { name: role?.name || '' })
+            {isReadOnly && role
+              ? t('roleDetailsTitle', {
+                  name: getRoleDisplayName(role, locale),
+                })
               : isEditing
                 ? t('editRole')
                 : t('createRole')}
@@ -199,27 +220,49 @@ export function RoleFormDialog({ open, onClose, role }: RoleFormDialogProps) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">{t('name')}</Label>
-            <Input
-              id="name"
-              placeholder={t('namePlaceholder')}
-              disabled={isReadOnly}
-              {...register('name')}
-            />
-            {errors.name && (
-              <p className="text-sm text-red-500">{errors.name.message}</p>
-            )}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="nameVi">{t('nameVi')}</Label>
+              <Input
+                id="nameVi"
+                placeholder={t('namePlaceholder')}
+                disabled={isReadOnly}
+                {...register('nameVi')}
+              />
+              {errors.nameVi && (
+                <p className="text-sm text-red-500">{errors.nameVi.message}</p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nameEn">{t('nameEn')}</Label>
+              <Input
+                id="nameEn"
+                placeholder={t('namePlaceholder')}
+                disabled={isReadOnly}
+                {...register('nameEn')}
+              />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description">{t('description')}</Label>
-            <Input
-              id="description"
-              placeholder={t('descriptionPlaceholder')}
-              disabled={isReadOnly}
-              {...register('description')}
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="descriptionVi">{t('descriptionVi')}</Label>
+              <Input
+                id="descriptionVi"
+                placeholder={t('descriptionPlaceholder')}
+                disabled={isReadOnly}
+                {...register('descriptionVi')}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="descriptionEn">{t('descriptionEn')}</Label>
+              <Input
+                id="descriptionEn"
+                placeholder={t('descriptionPlaceholder')}
+                disabled={isReadOnly}
+                {...register('descriptionEn')}
+              />
+            </div>
           </div>
 
           <div className="space-y-2">

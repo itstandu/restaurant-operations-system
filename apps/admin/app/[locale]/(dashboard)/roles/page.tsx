@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, Search, Shield, ShieldPlus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -19,7 +19,11 @@ import {
   Input,
   Spinner,
 } from '@/components/ui';
-import { rolesApi } from '@/lib/roles-api';
+import {
+  getRoleDescription,
+  getRoleDisplayName,
+  rolesApi,
+} from '@/lib/roles-api';
 import type { Role } from '@/types';
 
 import { ConfirmDialog } from '../users/confirm-dialog';
@@ -29,6 +33,7 @@ import { RoleFormDialog } from './role-form-dialog';
 export default function RolesPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.roles');
+  const locale = useLocale();
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingRole, setEditingRole] = React.useState<Role | null>(null);
@@ -49,11 +54,15 @@ export default function RolesPage() {
     },
   });
 
-  const filteredRoles = roles.filter(
-    (role) =>
-      role.name.toLowerCase().includes(search.toLowerCase()) ||
-      role.description?.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filteredRoles = roles.filter((role) => {
+    const nameStr = getRoleDisplayName(role, locale);
+    const descStr = role.description?.[locale] ?? '';
+    const searchLower = search.toLowerCase();
+    return (
+      nameStr.toLowerCase().includes(searchLower) ||
+      descStr.toLowerCase().includes(searchLower)
+    );
+  });
 
   const handleEdit = (role: Role) => {
     setEditingRole(role);
@@ -140,10 +149,12 @@ export default function RolesPage() {
                     <Shield className="h-5 w-5" />
                   </div>
                   <div>
-                    <CardTitle className="text-base">{role.name}</CardTitle>
-                    {role.description && (
+                    <CardTitle className="text-base">
+                      {getRoleDisplayName(role, locale)}
+                    </CardTitle>
+                    {getRoleDescription(role, locale) && (
                       <p className="text-sm text-muted-foreground">
-                        {role.description}
+                        {getRoleDescription(role, locale)}
                       </p>
                     )}
                   </div>
@@ -207,7 +218,9 @@ export default function RolesPage() {
         }}
         onConfirm={handleConfirmDelete}
         title={t('deleteTitle')}
-        description={t('deleteMessage', { name: roleToDelete?.name || '' })}
+        description={t('deleteMessage', {
+          name: roleToDelete ? getRoleDisplayName(roleToDelete, locale) : '',
+        })}
         confirmText={t('delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}

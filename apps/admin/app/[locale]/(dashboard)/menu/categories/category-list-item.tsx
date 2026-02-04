@@ -3,6 +3,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -16,7 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui';
-import type { Category } from '@/lib/categories-api';
+import { type Category, getCategoryDisplayName } from '@/lib/categories-api';
 
 interface CategoryListItemProps {
   category: Category;
@@ -31,6 +32,9 @@ export function CategoryListItem({
   onToggleStatus,
   onDelete,
 }: CategoryListItemProps) {
+  const locale = useLocale();
+  const t = useTranslations('UI.menu');
+  const displayName = getCategoryDisplayName(category, locale);
   const {
     attributes,
     listeners,
@@ -59,9 +63,9 @@ export function CategoryListItem({
               <GripVertical className="h-5 w-5 text-muted-foreground" />
             </button>
             <div>
-              <CardTitle className="text-base">{category.name}</CardTitle>
+              <CardTitle className="text-base">{displayName}</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Thứ tự hiển thị: {category.displayOrder}
+                {t('displayOrder')}: {category.displayOrder}
               </p>
             </div>
           </div>
@@ -73,7 +77,7 @@ export function CategoryListItem({
                   : 'bg-gray-100 text-gray-700'
               }`}
             >
-              {category.isActive ? 'Hoạt động' : 'Vô hiệu'}
+              {category.isActive ? t('statusActive') : t('statusInactive')}
             </span>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -95,19 +99,19 @@ export function CategoryListItem({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => onEdit(category)}>
-                  Chỉnh sửa
+                  {t('edit')}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => onToggleStatus(category.id, category.isActive)}
                 >
-                  {category.isActive ? 'Vô hiệu hóa' : 'Kích hoạt'}
+                  {category.isActive ? t('deactivate') : t('activate')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="text-red-600"
                   onClick={() => onDelete(category)}
                 >
-                  Xóa
+                  {t('delete')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

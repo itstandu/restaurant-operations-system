@@ -1,10 +1,10 @@
 import { Type } from 'class-transformer';
 import {
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
-  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -13,15 +13,13 @@ export class CreateMenuItemDto {
   @IsNotEmpty()
   categoryId: string;
 
-  @IsString()
+  @IsObject()
   @IsNotEmpty()
-  @MaxLength(200)
-  name: string;
+  name: Record<string, string>;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(1000)
-  description?: string;
+  @IsObject()
+  description?: Record<string, string>;
 
   @Type(() => Number)
   @IsNotEmpty()

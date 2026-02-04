@@ -9,11 +9,9 @@ import {
 } from 'class-validator';
 
 export class CreateTenantDto {
-  @IsString()
+  @IsObject()
   @IsNotEmpty()
-  @MinLength(2)
-  @MaxLength(100)
-  name: string;
+  name: Record<string, string>;
 
   @IsString()
   @IsNotEmpty()

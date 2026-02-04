@@ -17,11 +17,15 @@ import {
 } from '@dnd-kit/sortable';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { Button, Card, CardContent, Input, Spinner } from '@/components/ui';
-import { categoriesApi, type Category } from '@/lib/categories-api';
+import {
+  categoriesApi,
+  type Category,
+  getCategoryDisplayName,
+} from '@/lib/categories-api';
 
 import { CategoryFormDialog } from './category-form-dialog';
 import { CategoryListItem } from './category-list-item';
@@ -30,6 +34,7 @@ import { ConfirmDialog } from './confirm-dialog';
 export default function CategoriesPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.menu');
+  const locale = useLocale();
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingCategory, setEditingCategory] = React.useState<Category | null>(
@@ -69,9 +74,9 @@ export default function CategoriesPage() {
     if (!search.trim()) return localCategories;
     const searchLower = search.toLowerCase();
     return localCategories.filter((cat) =>
-      cat.name.toLowerCase().includes(searchLower),
+      getCategoryDisplayName(cat, locale).toLowerCase().includes(searchLower),
     );
-  }, [localCategories, search]);
+  }, [localCategories, search, locale]);
 
   const deleteMutation = useMutation({
     mutationFn: categoriesApi.delete,
@@ -236,7 +241,9 @@ export default function CategoriesPage() {
         onConfirm={handleConfirmDelete}
         title={t('deleteCategory')}
         description={t('deleteCategoryMessage', {
-          name: categoryToDelete?.name || '',
+          name: categoryToDelete
+            ? getCategoryDisplayName(categoryToDelete, locale)
+            : '',
         })}
         confirmText={t('delete')}
         variant="danger"

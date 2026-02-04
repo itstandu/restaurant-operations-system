@@ -18,26 +18,33 @@ import {
 export class CategoryService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private pickNameForUniqueness(name: Record<string, string>): string {
+    return name['vi'] ?? name['en'] ?? Object.values(name)[0] ?? '';
+  }
+
   private async validateCategoryNameUnique(
-    name: string,
+    name: Record<string, string>,
     tenantId: string,
     excludeId?: string,
   ) {
-    const existing = await this.prisma.category.findFirst({
+    const key = this.pickNameForUniqueness(name);
+    if (!key) return;
+    const all = await this.prisma.category.findMany({
       where: {
         tenantId,
-        name,
-        ...(excludeId && { id: { not: excludeId } }),
         deletedAt: null,
+        ...(excludeId && { id: { not: excludeId } }),
       },
+      select: { id: true, name: true },
     });
-
-    if (existing) {
+    const duplicate = all.some((c) => {
+      const n = c.name as Record<string, string>;
+      return this.pickNameForUniqueness(n) === key;
+    });
+    if (duplicate) {
       throw new AppConflictException(
         MESSAGE_KEYS.CATEGORY_NAME_ALREADY_EXISTS,
-        {
-          name,
-        },
+        { name: key },
       );
     }
   }
@@ -46,12 +53,16 @@ export class CategoryService {
     if (!dto.tenantId) {
       throw new AppBadRequestException(MESSAGE_KEYS.TENANT_REQUIRED);
     }
-
+    if (!dto.name || Object.keys(dto.name).length === 0) {
+      throw new AppBadRequestException(MESSAGE_KEYS.REQUIRED_FIELD, {
+        field: 'name',
+      });
+    }
     await this.validateCategoryNameUnique(dto.name, dto.tenantId);
 
     return this.prisma.category.create({
       data: {
-        name: dto.name,
+        name: dto.name as object,
         displayOrder: dto.displayOrder ?? 0,
         tenantId: dto.tenantId,
       },
@@ -87,13 +98,18 @@ export class CategoryService {
   async update(id: string, tenantId: string, dto: UpdateCategoryDto) {
     await this.findOne(id, tenantId);
 
-    if (dto.name) {
+    if (dto.name && Object.keys(dto.name).length > 0) {
       await this.validateCategoryNameUnique(dto.name, tenantId, id);
     }
 
+    const data: Parameters<typeof this.prisma.category.update>[0]['data'] = {};
+    if (dto.name !== undefined) data.name = dto.name as object;
+    if (dto.displayOrder !== undefined) data.displayOrder = dto.displayOrder;
+    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+
     return this.prisma.category.update({
       where: { id },
-      data: dto,
+      data,
     });
   }
 

@@ -28,6 +28,7 @@
     "prisma:studio": "pnpm --filter api exec prisma studio",
     "prisma:format": "pnpm --filter api exec prisma format",
     "prisma:validate": "pnpm --filter api exec prisma validate",
+    "prisma:reset": "pnpm --filter api exec prisma migrate reset --force",
     "prisma:seed": "pnpm --filter api exec ts-node prisma/seed.ts"
   },
   "devDependencies": {
@@ -38,7 +39,7 @@
     "prettier": "^3.2.5",
     "turbo": "^2.8.1"
   },
-  "packageManager": "pnpm@8.15.5",
+  "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": ">=18"
   },

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import {
+  AppBadRequestException,
   AppConflictException,
   AppNotFoundException,
 } from '../common/exceptions/app.exception';
@@ -25,9 +26,14 @@ export class TenantService {
       });
     }
 
+    if (!dto.name || Object.keys(dto.name).length === 0) {
+      throw new AppBadRequestException(MESSAGE_KEYS.REQUIRED_FIELD, {
+        field: 'name',
+      });
+    }
     return this.prisma.tenant.create({
       data: {
-        name: dto.name,
+        name: dto.name as Prisma.InputJsonValue,
         slug: dto.slug,
         settings: dto.settings as Prisma.InputJsonValue,
       },
@@ -69,15 +75,15 @@ export class TenantService {
   async update(id: string, dto: UpdateTenantDto) {
     await this.findOne(id);
 
+    const data: Parameters<typeof this.prisma.tenant.update>[0]['data'] = {};
+    if (dto.name !== undefined) data.name = dto.name as Prisma.InputJsonValue;
+    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+    if (dto.settings !== undefined) {
+      data.settings = dto.settings as Prisma.InputJsonValue;
+    }
     return this.prisma.tenant.update({
       where: { id },
-      data: {
-        ...(dto.name && { name: dto.name }),
-        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
-        ...(dto.settings && {
-          settings: dto.settings as Prisma.InputJsonValue,
-        }),
-      },
+      data,
     });
   }
 

@@ -45,13 +45,17 @@ export class MenuItemService {
     if (!dto.tenantId) {
       throw new AppBadRequestException(MESSAGE_KEYS.TENANT_REQUIRED);
     }
-
+    if (!dto.name || Object.keys(dto.name).length === 0) {
+      throw new AppBadRequestException(MESSAGE_KEYS.REQUIRED_FIELD, {
+        field: 'name',
+      });
+    }
     await this.validateCategory(dto.categoryId, dto.tenantId);
 
     return this.prisma.menuItem.create({
       data: {
-        name: dto.name,
-        description: dto.description,
+        name: dto.name as object,
+        description: (dto.description ?? undefined) as object | undefined,
         price: dto.price,
         imageUrl: dto.imageUrl,
         categoryId: dto.categoryId,
@@ -73,33 +77,38 @@ export class MenuItemService {
     const whereClause = {
       tenantId,
       deletedAt: null,
-      ...(search && {
-        OR: [
-          { name: { contains: search, mode: 'insensitive' as const } },
-          {
-            description: { contains: search, mode: 'insensitive' as const },
-          },
-        ],
-      }),
       ...(query?.categoryId && { categoryId: query.categoryId }),
       ...(query?.isAvailable !== undefined && {
         isAvailable: query.isAvailable,
       }),
     };
 
-    const [menuItems, total] = await Promise.all([
-      this.prisma.menuItem.findMany({
-        where: whereClause,
-        include: MENU_ITEM_INCLUDE,
-        orderBy: [{ category: { displayOrder: 'asc' } }, { createdAt: 'desc' }],
-        skip,
-        take: limit,
-      }),
-      this.prisma.menuItem.count({ where: whereClause }),
-    ]);
+    let menuItems = await this.prisma.menuItem.findMany({
+      where: whereClause,
+      include: MENU_ITEM_INCLUDE,
+      orderBy: [{ category: { displayOrder: 'asc' } }, { createdAt: 'desc' }],
+    });
+
+    if (search) {
+      const lower = search.toLowerCase();
+      menuItems = menuItems.filter((m) => {
+        const n = m.name as Record<string, string>;
+        const d = m.description as Record<string, string> | null;
+        const nameMatch = Object.values(n || {}).some((v) =>
+          String(v).toLowerCase().includes(lower),
+        );
+        const descMatch =
+          d &&
+          Object.values(d).some((v) => String(v).toLowerCase().includes(lower));
+        return nameMatch || descMatch;
+      });
+    }
+
+    const total = menuItems.length;
+    const data = menuItems.slice(skip, skip + limit);
 
     return {
-      data: menuItems,
+      data,
       meta: {
         total,
         page,
@@ -133,9 +142,19 @@ export class MenuItemService {
       await this.validateCategory(dto.categoryId, tenantId);
     }
 
+    const data: Parameters<typeof this.prisma.menuItem.update>[0]['data'] = {};
+    if (dto.name !== undefined) data.name = dto.name as object;
+    if (dto.description !== undefined) {
+      data.description = dto.description as object | null;
+    }
+    if (dto.categoryId !== undefined) data.categoryId = dto.categoryId;
+    if (dto.price !== undefined) data.price = dto.price;
+    if (dto.imageUrl !== undefined) data.imageUrl = dto.imageUrl;
+    if (dto.isAvailable !== undefined) data.isAvailable = dto.isAvailable;
+
     return this.prisma.menuItem.update({
       where: { id },
-      data: dto,
+      data,
       include: MENU_ITEM_INCLUDE,
     });
   }

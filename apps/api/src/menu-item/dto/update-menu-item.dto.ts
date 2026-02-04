@@ -1,10 +1,10 @@
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
-  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -13,15 +13,13 @@ export class UpdateMenuItemDto {
   @IsOptional()
   categoryId?: string;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(200)
-  name?: string;
+  @IsObject()
+  name?: Record<string, string>;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(1000)
-  description?: string;
+  @IsObject()
+  description?: Record<string, string>;
 
   @Type(() => Number)
   @IsOptional()

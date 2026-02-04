@@ -1,17 +1,9 @@
-import {
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsInt, IsNotEmpty, IsObject, IsOptional, Min } from 'class-validator';
 
 export class CreateCategoryDto {
-  @IsString()
+  @IsObject()
   @IsNotEmpty()
-  @MaxLength(100)
-  name: string;
+  name: Record<string, string>;
 
   @IsInt()
   @IsOptional()

@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useLocale } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -18,8 +19,12 @@ import {
   Textarea,
 } from '@/components/ui';
 import { useToast } from '@/hooks/use-toast';
-import { categoriesApi } from '@/lib/categories-api';
-import { type MenuItem, menuItemsApi } from '@/lib/menu-items-api';
+import { categoriesApi, getCategoryDisplayName } from '@/lib/categories-api';
+import {
+  getMenuItemDisplayName,
+  type MenuItem,
+  menuItemsApi,
+} from '@/lib/menu-items-api';
 import {
   type CreateOrderDto,
   type CreateOrderItemDto,
@@ -34,6 +39,7 @@ interface OrderItemRow extends CreateOrderItemDto {
 
 export default function NewOrderPage() {
   const router = useRouter();
+  const locale = useLocale();
   const { toast } = useToast();
   const [tableId, setTableId] = React.useState('');
   const [customerName, setCustomerName] = React.useState('');
@@ -145,6 +151,7 @@ export default function NewOrderPage() {
       tableId: tableId || undefined,
       customerName: customerName.trim() || undefined,
       note: note.trim() || undefined,
+      locale,
       items: items.map(({ menuItemId, quantity, note: itemNote }) => ({
         menuItemId,
         quantity,
@@ -255,10 +262,13 @@ export default function NewOrderPage() {
                         }
                       }}
                     >
-                      <option value="">{category.name} — Chọn món</option>
+                      <option value="">
+                        {getCategoryDisplayName(category, locale)} — Chọn món
+                      </option>
                       {catItems.map((m) => (
                         <option key={m.id} value={m.id}>
-                          {m.name} — {formatPrice(m.price)}
+                          {getMenuItemDisplayName(m, locale)} —{' '}
+                          {formatPrice(m.price)}
                         </option>
                       ))}
                     </select>
@@ -292,7 +302,9 @@ export default function NewOrderPage() {
                         return (
                           <tr key={row.id} className="border-b">
                             <td className="p-2 font-medium">
-                              {menuItem?.name ?? row.menuItemId}
+                              {menuItem
+                                ? getMenuItemDisplayName(menuItem, locale)
+                                : row.menuItemId}
                             </td>
                             <td className="p-2 text-center">
                               <Input

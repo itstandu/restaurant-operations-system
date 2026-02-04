@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, Search, UserPlus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -22,6 +22,7 @@ import {
   Pagination,
   Spinner,
 } from '@/components/ui';
+import { getRoleDisplayName } from '@/lib/roles-api';
 import { usersApi } from '@/lib/users-api';
 import type { User } from '@/types';
 
@@ -33,6 +34,7 @@ const ITEMS_PER_PAGE = 9;
 export default function UsersPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.users');
+  const locale = useLocale();
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [page, setPage] = React.useState(1);
@@ -114,7 +116,11 @@ export default function UsersPage() {
   };
 
   const getRoleBadges = (user: User) => {
-    return user.userRoles.map((ur) => ur.role.name).join(', ') || t('noRoles');
+    return (
+      user.userRoles
+        .map((ur) => getRoleDisplayName(ur.role, locale))
+        .join(', ') || t('noRoles')
+    );
   };
 
   if (isLoading) {

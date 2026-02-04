@@ -21,6 +21,12 @@ export class AuthService {
     private readonly configService: ConfigService,
   ) {}
 
+  private jsonDisplayName(obj: unknown, locale = 'vi'): string {
+    const n = obj as Record<string, string> | null;
+    if (!n) return '';
+    return n[locale] ?? n['vi'] ?? n['en'] ?? Object.values(n)[0] ?? '';
+  }
+
   private validateUserStatus(user: {
     isActive: boolean;
     tenant: { isActive: boolean };
@@ -80,7 +86,9 @@ export class AuthService {
       );
     }
 
-    const roles = user.userRoles.map((ur) => ur.role.name);
+    const roles = user.userRoles.map((ur) =>
+      this.jsonDisplayName(ur.role.name),
+    );
     const permissions = this.extractPermissions(user.userRoles);
 
     const payload: JwtPayload = {
@@ -119,7 +127,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         tenantId: user.tenantId,
-        tenantName: user.tenant.name,
+        tenantName: this.jsonDisplayName(user.tenant.name),
         roles,
         permissions,
       },
@@ -192,7 +200,7 @@ export class AuthService {
     tenantId: string;
     userRoles: Array<{
       role: {
-        name: string;
+        name: unknown;
         rolePermissions: Array<{
           permission: { resource: string; action: string };
         }>;
@@ -204,7 +212,9 @@ export class AuthService {
     roles: string[];
     permissions: string[];
   } {
-    const roles = user.userRoles.map((ur) => ur.role.name);
+    const roles = user.userRoles.map((ur) =>
+      this.jsonDisplayName(ur.role.name),
+    );
     const permissions = this.extractPermissions(
       user.userRoles as Array<{
         role: {
@@ -268,7 +278,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         tenantId: user.tenantId,
-        tenantName: user.tenant.name,
+        tenantName: this.jsonDisplayName(user.tenant.name),
         roles,
         permissions,
       },

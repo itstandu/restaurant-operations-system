@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import {
+  AppBadRequestException,
   AppConflictException,
   AppForbiddenException,
   AppNotFoundException,
@@ -16,25 +17,38 @@ const ROLE_INCLUDE = {
   },
 };
 
+function pickNameKey(name: Record<string, string>): string {
+  return name['vi'] ?? name['en'] ?? Object.values(name)[0] ?? '';
+}
+
 @Injectable()
 export class RoleService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateRoleDto) {
-    const existing = await this.prisma.role.findFirst({
-      where: { tenantId: dto.tenantId, name: dto.name },
+    if (!dto.name || Object.keys(dto.name).length === 0) {
+      throw new AppBadRequestException(MESSAGE_KEYS.REQUIRED_FIELD, {
+        field: 'name',
+      });
+    }
+    const key = pickNameKey(dto.name);
+    const all = await this.prisma.role.findMany({
+      where: { tenantId: dto.tenantId },
+      select: { id: true, name: true },
     });
-
-    if (existing) {
+    const duplicate = all.some(
+      (r) => pickNameKey(r.name as Record<string, string>) === key,
+    );
+    if (duplicate) {
       throw new AppConflictException(MESSAGE_KEYS.ROLE_NAME_ALREADY_EXISTS, {
-        name: dto.name,
+        name: key,
       });
     }
 
     return this.prisma.role.create({
       data: {
-        name: dto.name,
-        description: dto.description,
+        name: dto.name as object,
+        description: (dto.description ?? undefined) as object | undefined,
         tenantId: dto.tenantId,
         isSystemRole: dto.isSystemRole ?? false,
         ...(dto.permissionIds?.length && {
@@ -82,19 +96,22 @@ export class RoleService {
   }
 
   private async validateRoleNameUnique(
-    name: string,
+    name: Record<string, string>,
     tenantId: string,
-    excludeCurrentName?: string,
+    excludeKey: string,
   ) {
-    if (name === excludeCurrentName) return;
-
-    const existing = await this.prisma.role.findFirst({
-      where: { tenantId, name },
+    const key = pickNameKey(name);
+    if (key === excludeKey) return;
+    const all = await this.prisma.role.findMany({
+      where: { tenantId },
+      select: { id: true, name: true },
     });
-
-    if (existing) {
+    const duplicate = all.some(
+      (r) => pickNameKey(r.name as Record<string, string>) === key,
+    );
+    if (duplicate) {
       throw new AppConflictException(MESSAGE_KEYS.ROLE_NAME_ALREADY_EXISTS, {
-        name,
+        name: key,
       });
     }
   }
@@ -103,8 +120,9 @@ export class RoleService {
     const role = await this.findOne(id, tenantId);
     this.validateNotSystemRole(role, 'modified');
 
-    if (dto.name) {
-      await this.validateRoleNameUnique(dto.name, tenantId, role.name);
+    const currentKey = pickNameKey(role.name as Record<string, string>);
+    if (dto.name && Object.keys(dto.name).length > 0) {
+      await this.validateRoleNameUnique(dto.name, tenantId, currentKey);
     }
 
     if (dto.permissionIds) {
@@ -119,12 +137,14 @@ export class RoleService {
       }
     }
 
+    const data: Parameters<typeof this.prisma.role.update>[0]['data'] = {};
+    if (dto.name !== undefined) data.name = dto.name as object;
+    if (dto.description !== undefined) {
+      data.description = dto.description as object | null;
+    }
     return this.prisma.role.update({
       where: { id },
-      data: {
-        ...(dto.name && { name: dto.name }),
-        ...(dto.description !== undefined && { description: dto.description }),
-      },
+      data,
       include: ROLE_INCLUDE,
     });
   }

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MoreHorizontal, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -27,8 +27,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
-import { categoriesApi } from '@/lib/categories-api';
-import { type MenuItem, menuItemsApi } from '@/lib/menu-items-api';
+import { categoriesApi, getCategoryDisplayName } from '@/lib/categories-api';
+import {
+  getMenuItemDescription,
+  getMenuItemDisplayName,
+  type MenuItem,
+  menuItemsApi,
+} from '@/lib/menu-items-api';
 import { formatPrice } from '@/lib/utils';
 
 import { ConfirmDialog } from './confirm-dialog';
@@ -40,6 +45,7 @@ export default function MenuItemsPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.menu');
   const tCommon = useTranslations('UI.common');
+  const locale = useLocale();
   const [search, setSearch] = React.useState('');
   const [debouncedSearch, setDebouncedSearch] = React.useState('');
   const [page, setPage] = React.useState(1);
@@ -273,7 +279,7 @@ export default function MenuItemsPage() {
           <option value="">{t('allCategories')}</option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
-              {cat.name}
+              {getCategoryDisplayName(cat, locale)}
             </option>
           ))}
         </select>
@@ -368,7 +374,7 @@ export default function MenuItemsPage() {
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
-                          alt={item.name}
+                          alt={getMenuItemDisplayName(item, locale)}
                           className="h-12 w-12 rounded object-cover"
                         />
                       ) : (
@@ -381,15 +387,19 @@ export default function MenuItemsPage() {
                     </TableCell>
                     <TableCell>
                       <div>
-                        <div className="font-medium">{item.name}</div>
-                        {item.description && (
+                        <div className="font-medium">
+                          {getMenuItemDisplayName(item, locale)}
+                        </div>
+                        {getMenuItemDescription(item, locale) && (
                           <div className="text-sm text-muted-foreground">
-                            {item.description}
+                            {getMenuItemDescription(item, locale)}
                           </div>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>{item.category.name}</TableCell>
+                    <TableCell>
+                      {getCategoryDisplayName(item.category, locale)}
+                    </TableCell>
                     <TableCell className="font-medium">
                       {formatPrice(item.price)}
                     </TableCell>
@@ -465,7 +475,11 @@ export default function MenuItemsPage() {
         }}
         onConfirm={handleConfirmDelete}
         title={t('deleteItem')}
-        description={t('deleteItemMessage', { name: itemToDelete?.name || '' })}
+        description={t('deleteItemMessage', {
+          name: itemToDelete
+            ? getMenuItemDisplayName(itemToDelete, locale)
+            : '',
+        })}
         confirmText={t('delete')}
         variant="danger"
         isLoading={deleteMutation.isPending}

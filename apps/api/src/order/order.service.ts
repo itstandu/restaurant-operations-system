@@ -30,6 +30,12 @@ const DEFAULT_ORDER_INCLUDE = {
   table: true,
 };
 
+function menuItemDisplayName(name: unknown, locale: string): string {
+  const n = name as Record<string, string> | null;
+  if (!n) return '';
+  return n[locale] ?? n['vi'] ?? n['en'] ?? Object.values(n)[0] ?? '';
+}
+
 @Injectable()
 export class OrderService {
   constructor(private readonly prisma: PrismaService) {}
@@ -122,7 +128,7 @@ export class OrderService {
       string,
       {
         id: string;
-        name: string;
+        name: unknown;
         price: Prisma.Decimal;
         imageUrl: string | null;
         isAvailable: boolean;
@@ -153,7 +159,9 @@ export class OrderService {
     const unavailableItems = menuItems.filter((m) => !m.isAvailable);
     if (unavailableItems.length > 0) {
       throw new AppBadRequestException(MESSAGE_KEYS.MENU_ITEM_NOT_AVAILABLE, {
-        menuItemNames: unavailableItems.map((m) => m.name),
+        menuItemNames: unavailableItems.map((m) =>
+          menuItemDisplayName(m.name, 'vi'),
+        ),
       });
     }
 
@@ -166,12 +174,13 @@ export class OrderService {
       string,
       {
         id: string;
-        name: string;
+        name: unknown;
         price: Prisma.Decimal;
         imageUrl: string | null;
         isAvailable: boolean;
       }
     >,
+    locale: string,
   ) {
     return itemDtos.map((item) => {
       const menuItem = menuItemMap.get(item.menuItemId);
@@ -187,7 +196,7 @@ export class OrderService {
         unitPrice: new Prisma.Decimal(unitPrice),
         totalPrice: new Prisma.Decimal(totalPrice),
         note: item.note,
-        menuItemName: menuItem.name,
+        menuItemName: menuItemDisplayName(menuItem.name, locale),
         menuItemImage: menuItem.imageUrl,
         status: OrderItemStatus.PENDING,
       };
@@ -207,7 +216,12 @@ export class OrderService {
       dto.items,
       dto.tenantId,
     );
-    const orderItemsData = this.buildOrderItemsData(dto.items, menuItemMap);
+    const locale = dto.locale ?? 'vi';
+    const orderItemsData = this.buildOrderItemsData(
+      dto.items,
+      menuItemMap,
+      locale,
+    );
     const totals = this.calculateTotals(orderItemsData);
 
     return this.prisma.$transaction(async (tx) => {
@@ -383,12 +397,13 @@ export class OrderService {
 
     if (!menuItem.isAvailable) {
       throw new AppBadRequestException(MESSAGE_KEYS.MENU_ITEM_NOT_AVAILABLE, {
-        menuItemName: menuItem.name,
+        menuItemName: menuItemDisplayName(menuItem.name, dto.locale ?? 'vi'),
       });
     }
 
     const unitPrice = Number(menuItem.price);
     const totalPrice = unitPrice * dto.quantity;
+    const locale = dto.locale ?? 'vi';
 
     return this.prisma.$transaction(async (tx) => {
       await tx.orderItem.create({
@@ -399,7 +414,7 @@ export class OrderService {
           unitPrice: new Prisma.Decimal(unitPrice),
           totalPrice: new Prisma.Decimal(totalPrice),
           note: dto.note,
-          menuItemName: menuItem.name,
+          menuItemName: menuItemDisplayName(menuItem.name, locale),
           menuItemImage: menuItem.imageUrl,
           status: OrderItemStatus.PENDING,
         },

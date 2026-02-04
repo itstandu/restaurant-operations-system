@@ -49,5 +49,9 @@ export class CreateOrderDto {
   items: CreateOrderItemDto[];
 
   @IsOptional()
+  @IsString()
+  locale?: string;
+
+  @IsOptional()
   tenantId?: string;
 }

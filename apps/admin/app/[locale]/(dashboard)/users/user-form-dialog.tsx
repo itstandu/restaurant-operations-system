@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -18,7 +18,11 @@ import {
   Label,
   Spinner,
 } from '@/components/ui';
-import { rolesApi } from '@/lib/roles-api';
+import {
+  getRoleDescription,
+  getRoleDisplayName,
+  rolesApi,
+} from '@/lib/roles-api';
 import {
   type CreateUserDto,
   type UpdateUserDto,
@@ -64,6 +68,7 @@ interface UserFormDialogProps {
 
 export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
   const t = useTranslations('UI.users');
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const isEditing = !!user;
 
@@ -236,10 +241,12 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
                     onChange={() => handleRoleToggle(role.id)}
                     className="h-4 w-4 rounded border-gray-300"
                   />
-                  <span className="text-sm">{role.name}</span>
-                  {role.description && (
+                  <span className="text-sm">
+                    {getRoleDisplayName(role, locale)}
+                  </span>
+                  {getRoleDescription(role, locale) && (
                     <span className="text-xs text-muted-foreground">
-                      - {role.description}
+                      - {getRoleDescription(role, locale)}
                     </span>
                   )}
                 </label>

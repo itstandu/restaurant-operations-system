@@ -20,8 +20,8 @@ export interface UserRole {
 export interface Role {
   id: string;
   tenantId: string;
-  name: string;
-  description?: string;
+  name: Record<string, string>;
+  description?: Record<string, string> | null;
   isSystemRole: boolean;
   createdAt: string;
   updatedAt: string;
@@ -44,7 +44,7 @@ export interface Permission {
 
 export interface Tenant {
   id: string;
-  name: string;
+  name: Record<string, string>;
   slug: string;
   isActive: boolean;
   settings?: TenantSettings;

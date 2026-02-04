@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -19,7 +19,7 @@ import {
   Spinner,
 } from '@/components/ui';
 import { Textarea } from '@/components/ui/textarea';
-import { categoriesApi } from '@/lib/categories-api';
+import { categoriesApi, getCategoryDisplayName } from '@/lib/categories-api';
 import {
   type CreateMenuItemDto,
   type MenuItem,
@@ -28,17 +28,26 @@ import {
 } from '@/lib/menu-items-api';
 
 function createMenuItemSchema(t: ReturnType<typeof useTranslations>) {
-  return z.object({
-    categoryId: z.string().min(1, t('UI.menu.categoryRequired')),
-    name: z.string().min(1, t('UI.menu.itemNameRequired')),
-    description: z.string().optional(),
-    price: z.number().min(0, t('UI.menu.priceMin')),
-    imageUrl: z
-      .string()
-      .url(t('UI.menu.imageUrlInvalid'))
-      .optional()
-      .or(z.literal('')),
-  });
+  return z
+    .object({
+      categoryId: z.string().min(1, t('categoryRequired')),
+      nameVi: z.string().optional(),
+      nameEn: z.string().optional(),
+      descriptionVi: z.string().optional(),
+      descriptionEn: z.string().optional(),
+      price: z.number().min(0, t('priceMin')),
+      imageUrl: z
+        .string()
+        .url(t('imageUrlInvalid'))
+        .optional()
+        .or(z.literal('')),
+    })
+    .refine(
+      (d) =>
+        (d.nameVi?.trim() ?? '').length > 0 ||
+        (d.nameEn?.trim() ?? '').length > 0,
+      { message: t('itemNameRequired'), path: ['nameVi'] },
+    );
 }
 
 type FormData = z.infer<ReturnType<typeof createMenuItemSchema>>;
@@ -55,6 +64,7 @@ export function MenuItemFormDialog({
   menuItem,
 }: MenuItemFormDialogProps) {
   const t = useTranslations('UI.menu');
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const isEditing = !!menuItem;
 
@@ -74,8 +84,10 @@ export function MenuItemFormDialog({
     resolver: zodResolver(menuItemSchema),
     defaultValues: {
       categoryId: '',
-      name: '',
-      description: '',
+      nameVi: '',
+      nameEn: '',
+      descriptionVi: '',
+      descriptionEn: '',
       price: 0,
       imageUrl: '',
     },
@@ -85,16 +97,20 @@ export function MenuItemFormDialog({
     if (menuItem) {
       reset({
         categoryId: menuItem.categoryId,
-        name: menuItem.name,
-        description: menuItem.description || '',
+        nameVi: menuItem.name?.vi ?? '',
+        nameEn: menuItem.name?.en ?? '',
+        descriptionVi: menuItem.description?.vi ?? '',
+        descriptionEn: menuItem.description?.en ?? '',
         price: menuItem.price,
         imageUrl: menuItem.imageUrl || '',
       });
     } else {
       reset({
         categoryId: '',
-        name: '',
-        description: '',
+        nameVi: '',
+        nameEn: '',
+        descriptionVi: '',
+        descriptionEn: '',
         price: 0,
         imageUrl: '',
       });
@@ -121,10 +137,16 @@ export function MenuItemFormDialog({
   });
 
   const onSubmit = async (data: FormData) => {
+    const name: Record<string, string> = {};
+    if (data.nameVi?.trim()) name.vi = data.nameVi.trim();
+    if (data.nameEn?.trim()) name.en = data.nameEn.trim();
+    const description: Record<string, string> = {};
+    if (data.descriptionVi?.trim()) description.vi = data.descriptionVi.trim();
+    if (data.descriptionEn?.trim()) description.en = data.descriptionEn.trim();
     const submitData = {
       categoryId: data.categoryId,
-      name: data.name,
-      description: data.description || undefined,
+      name,
+      ...(Object.keys(description).length > 0 && { description }),
       price: data.price,
       imageUrl: data.imageUrl || undefined,
     };
@@ -155,7 +177,7 @@ export function MenuItemFormDialog({
               <option value="">{t('selectCategory')}</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
-                  {cat.name}
+                  {getCategoryDisplayName(cat, locale)}
                 </option>
               ))}
             </select>
@@ -166,26 +188,47 @@ export function MenuItemFormDialog({
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="name">{t('itemName')} *</Label>
-            <Input
-              id="name"
-              placeholder={t('itemNamePlaceholder')}
-              {...register('name')}
-            />
-            {errors.name && (
-              <p className="text-sm text-red-500">{errors.name.message}</p>
-            )}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="nameVi">{t('itemNameVi')} *</Label>
+              <Input
+                id="nameVi"
+                placeholder={t('itemNamePlaceholder')}
+                {...register('nameVi')}
+              />
+              {errors.nameVi && (
+                <p className="text-sm text-red-500">{errors.nameVi.message}</p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nameEn">{t('itemNameEn')}</Label>
+              <Input
+                id="nameEn"
+                placeholder={t('itemNamePlaceholder')}
+                {...register('nameEn')}
+              />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description">{t('itemDescription')}</Label>
-            <Textarea
-              id="description"
-              placeholder={t('itemDescriptionPlaceholder')}
-              rows={3}
-              {...register('description')}
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="descriptionVi">{t('itemDescriptionVi')}</Label>
+              <Textarea
+                id="descriptionVi"
+                placeholder={t('itemDescriptionPlaceholder')}
+                rows={3}
+                {...register('descriptionVi')}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="descriptionEn">{t('itemDescriptionEn')}</Label>
+              <Textarea
+                id="descriptionEn"
+                placeholder={t('itemDescriptionPlaceholder')}
+                rows={3}
+                {...register('descriptionEn')}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">

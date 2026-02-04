@@ -2,15 +2,29 @@ import type { Permission, Role } from '@/types';
 
 import api from './api-client';
 
+export function getRoleDisplayName(
+  role: Role | { name?: Record<string, string> },
+  locale: string,
+): string {
+  return role.name?.[locale] ?? '';
+}
+
+export function getRoleDescription(
+  role: Role | { description?: Record<string, string> | null },
+  locale: string,
+): string {
+  return role.description?.[locale] ?? '';
+}
+
 export interface CreateRoleDto {
-  name: string;
-  description?: string;
+  name: Record<string, string>;
+  description?: Record<string, string>;
   permissionIds?: string[];
 }
 
 export interface UpdateRoleDto {
-  name?: string;
-  description?: string;
+  name?: Record<string, string>;
+  description?: Record<string, string>;
   permissionIds?: string[];
 }
 

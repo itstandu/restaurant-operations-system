@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useLocale } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -13,11 +14,16 @@ import {
   CardTitle,
   Spinner,
 } from '@/components/ui';
-import { categoriesApi } from '@/lib/categories-api';
-import { menuItemsApi } from '@/lib/menu-items-api';
+import { categoriesApi, getCategoryDisplayName } from '@/lib/categories-api';
+import {
+  getMenuItemDescription,
+  getMenuItemDisplayName,
+  menuItemsApi,
+} from '@/lib/menu-items-api';
 import { formatPrice } from '@/lib/utils';
 
 export default function MenuPreviewPage() {
+  const locale = useLocale();
   const { data: categories = [], isLoading: categoriesLoading } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
@@ -78,7 +84,9 @@ export default function MenuPreviewPage() {
 
             return (
               <div key={category.id} className="space-y-4">
-                <h2 className="text-xl font-semibold">{category.name}</h2>
+                <h2 className="text-xl font-semibold">
+                  {getCategoryDisplayName(category, locale)}
+                </h2>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {items.map((item) => (
                     <Card key={item.id}>
@@ -86,16 +94,18 @@ export default function MenuPreviewPage() {
                         <div className="aspect-video w-full overflow-hidden rounded-t-lg">
                           <img
                             src={item.imageUrl}
-                            alt={item.name}
+                            alt={getMenuItemDisplayName(item, locale)}
                             className="h-full w-full object-cover"
                           />
                         </div>
                       )}
                       <CardHeader>
-                        <CardTitle className="text-lg">{item.name}</CardTitle>
-                        {item.description && (
+                        <CardTitle className="text-lg">
+                          {getMenuItemDisplayName(item, locale)}
+                        </CardTitle>
+                        {getMenuItemDescription(item, locale) && (
                           <p className="text-sm text-muted-foreground">
-                            {item.description}
+                            {getMenuItemDescription(item, locale)}
                           </p>
                         )}
                       </CardHeader>

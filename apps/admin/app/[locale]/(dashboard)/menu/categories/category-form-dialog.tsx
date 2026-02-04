@@ -26,10 +26,21 @@ import {
 } from '@/lib/categories-api';
 
 function createCategorySchema(t: ReturnType<typeof useTranslations>) {
-  return z.object({
-    name: z.string().min(1, t('UI.menu.categoryNameRequired')),
-    displayOrder: z.number().int().min(0),
-  });
+  return z
+    .object({
+      nameVi: z.string().optional(),
+      nameEn: z.string().optional(),
+      displayOrder: z.number().int().min(0),
+    })
+    .refine(
+      (d) =>
+        (d.nameVi?.trim() ?? '').length > 0 ||
+        (d.nameEn?.trim() ?? '').length > 0,
+      {
+        message: t('categoryNameRequired'),
+        path: ['nameVi'],
+      },
+    );
 }
 
 type FormData = z.infer<ReturnType<typeof createCategorySchema>>;
@@ -59,7 +70,8 @@ export function CategoryFormDialog({
   } = useForm<FormData>({
     resolver: zodResolver(categorySchema),
     defaultValues: {
-      name: '',
+      nameVi: '',
+      nameEn: '',
       displayOrder: 0,
     },
   });
@@ -67,12 +79,14 @@ export function CategoryFormDialog({
   React.useEffect(() => {
     if (category) {
       reset({
-        name: category.name,
+        nameVi: category.name?.vi ?? '',
+        nameEn: category.name?.en ?? '',
         displayOrder: category.displayOrder,
       });
     } else {
       reset({
-        name: '',
+        nameVi: '',
+        nameEn: '',
         displayOrder: 0,
       });
     }
@@ -98,14 +112,17 @@ export function CategoryFormDialog({
   });
 
   const onSubmit = async (data: FormData) => {
-    const submitData = {
-      name: data.name,
+    const name: Record<string, string> = {};
+    if (data.nameVi?.trim()) name.vi = data.nameVi.trim();
+    if (data.nameEn?.trim()) name.en = data.nameEn.trim();
+    const submitData: CreateCategoryDto | UpdateCategoryDto = {
+      name,
       displayOrder: data.displayOrder ?? 0,
     };
     if (isEditing) {
-      await updateMutation.mutateAsync(submitData);
+      await updateMutation.mutateAsync(submitData as UpdateCategoryDto);
     } else {
-      await createMutation.mutateAsync(submitData);
+      await createMutation.mutateAsync(submitData as CreateCategoryDto);
     }
   };
 
@@ -119,16 +136,26 @@ export function CategoryFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">{t('categoryName')}</Label>
-            <Input
-              id="name"
-              placeholder={t('categoryNamePlaceholder')}
-              {...register('name')}
-            />
-            {errors.name && (
-              <p className="text-sm text-red-500">{errors.name.message}</p>
-            )}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="nameVi">{t('nameVi')}</Label>
+              <Input
+                id="nameVi"
+                placeholder={t('nameViPlaceholder')}
+                {...register('nameVi')}
+              />
+              {errors.nameVi && (
+                <p className="text-sm text-red-500">{errors.nameVi.message}</p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nameEn">{t('nameEn')}</Label>
+              <Input
+                id="nameEn"
+                placeholder={t('nameEnPlaceholder')}
+                {...register('nameEn')}
+              />
+            </div>
           </div>
 
           <div className="space-y-2">

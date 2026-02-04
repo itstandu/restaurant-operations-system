@@ -28,13 +28,21 @@ export default function TenantSettingsPage() {
   const { user } = useAuth();
   const tenantId = user?.tenantId ?? null;
 
-  const tenantSettingsSchema = z.object({
-    name: z.string().min(1, t('restaurantNameRequired')),
-    timezone: z.string().optional(),
-    currency: z.string().optional(),
-    businessHoursOpen: z.string().optional(),
-    businessHoursClose: z.string().optional(),
-  });
+  const tenantSettingsSchema = z
+    .object({
+      nameVi: z.string().optional(),
+      nameEn: z.string().optional(),
+      timezone: z.string().optional(),
+      currency: z.string().optional(),
+      businessHoursOpen: z.string().optional(),
+      businessHoursClose: z.string().optional(),
+    })
+    .refine(
+      (d) =>
+        (d.nameVi?.trim() ?? '').length > 0 ||
+        (d.nameEn?.trim() ?? '').length > 0,
+      { message: t('restaurantNameRequired'), path: ['nameVi'] },
+    );
 
   type TenantSettingsFormData = z.infer<typeof tenantSettingsSchema>;
 
@@ -52,7 +60,8 @@ export default function TenantSettingsPage() {
   } = useForm<TenantSettingsFormData>({
     resolver: zodResolver(tenantSettingsSchema),
     defaultValues: {
-      name: '',
+      nameVi: '',
+      nameEn: '',
       timezone: 'Asia/Ho_Chi_Minh',
       currency: 'VND',
       businessHoursOpen: '08:00',
@@ -63,7 +72,8 @@ export default function TenantSettingsPage() {
   React.useEffect(() => {
     if (tenant) {
       reset({
-        name: tenant.name,
+        nameVi: tenant.name?.vi ?? '',
+        nameEn: tenant.name?.en ?? '',
         timezone: tenant.settings?.timezone || 'Asia/Ho_Chi_Minh',
         currency: tenant.settings?.currency || 'VND',
         businessHoursOpen: tenant.settings?.businessHours?.open || '08:00',
@@ -83,8 +93,11 @@ export default function TenantSettingsPage() {
   });
 
   const onSubmit = async (data: TenantSettingsFormData) => {
+    const name: Record<string, string> = {};
+    if (data.nameVi?.trim()) name.vi = data.nameVi.trim();
+    if (data.nameEn?.trim()) name.en = data.nameEn.trim();
     await updateMutation.mutateAsync({
-      name: data.name,
+      name,
       settings: {
         timezone: data.timezone,
         currency: data.currency,
@@ -129,16 +142,28 @@ export default function TenantSettingsPage() {
             <CardDescription>{t('basicInfoDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">{t('restaurantName')}</Label>
-              <Input
-                id="name"
-                placeholder={t('restaurantNamePlaceholder')}
-                {...register('name')}
-              />
-              {errors.name && (
-                <p className="text-sm text-red-500">{errors.name.message}</p>
-              )}
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="nameVi">{t('restaurantNameVi')}</Label>
+                <Input
+                  id="nameVi"
+                  placeholder={t('restaurantNamePlaceholder')}
+                  {...register('nameVi')}
+                />
+                {errors.nameVi && (
+                  <p className="text-sm text-red-500">
+                    {errors.nameVi.message}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="nameEn">{t('restaurantNameEn')}</Label>
+                <Input
+                  id="nameEn"
+                  placeholder={t('restaurantNamePlaceholder')}
+                  {...register('nameEn')}
+                />
+              </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
