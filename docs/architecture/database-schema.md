@@ -6,6 +6,8 @@ Thiết kế database schema và data model.
 
 Database sử dụng PostgreSQL với Prisma ORM. Tất cả tenant-scoped tables đều có `tenantId` để đảm bảo tenant isolation.
 
+**Trường đa ngôn ngữ (i18n):** Một số model lưu tên/mô tả dạng `Json` (map locale → chuỗi, ví dụ `{ "vi": "...", "en": "..." }`). Chi tiết pattern và cách dùng: [i18n.md](./i18n.md).
+
 ## Core Tables
 
 ### Tenant
@@ -13,7 +15,7 @@ Database sử dụng PostgreSQL với Prisma ORM. Tất cả tenant-scoped table
 ```prisma
 model Tenant {
   id        String   @id @default(uuid())
-  name      String
+  name      Json     // { "vi": "Nhà hàng A", "en": "Restaurant A" } — i18n
   slug      String   @unique
   isActive  Boolean  @default(true)
   settings  Json?    // timezone, currency, businessHours
@@ -21,12 +23,13 @@ model Tenant {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  users     User[]
-  roles     Role[]
-  tables    Table[]
+  users      User[]
+  roles      Role[]
   categories Category[]
-  menuItems MenuItem[]
-  orders    Order[]
+  menuItems  MenuItem[]
+  tables     Table[]
+  qrcodes    QRCode[]
+  orders     Order[]
 }
 ```
 
@@ -55,19 +58,23 @@ model User {
 
 ```prisma
 model Role {
-  id          String   @id @default(uuid())
-  tenantId    String
-  name        String
-  description String?
-  isSystemRole Boolean @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(uuid())
+  tenantId     String
+  name         Json     // { "vi": "Quản lý", "en": "Manager" } — i18n
+  description  Json?    // { "vi": "...", "en": "..." } — i18n
+  isSystemRole Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  tenant      Tenant   @relation(fields: [tenantId], references: [id])
-  userRoles   UserRole[]
+  tenant          Tenant   @relation(fields: [tenantId], references: [id])
+  userRoles       UserRole[]
   rolePermissions RolePermission[]
 }
+```
 
+Role không dùng `@@unique([tenantId, name])` vì `name` là Json; kiểm tra trùng trong service.
+
+```prisma
 model Permission {
   id        String   @id @default(uuid())
   resource  String   // order, menu, table, user, role, payment, report
@@ -102,35 +109,35 @@ model RolePermission {
 
 ```prisma
 model Category {
-  id          String   @id @default(uuid())
-  tenantId    String
-  name        String
-  displayOrder Int     @default(0)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  deletedAt   DateTime?
+  id           String   @id @default(uuid())
+  tenantId     String
+  name         Json     // { "vi": "Đồ uống", "en": "Drinks" } — i18n
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
 
-  tenant      Tenant   @relation(fields: [tenantId], references: [id])
-  menuItems   MenuItem[]
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  menuItems MenuItem[]
 }
 
 model MenuItem {
   id          String   @id @default(uuid())
   tenantId    String
   categoryId  String
-  name        String
-  description String?
-  price       Decimal
+  name        Json     // { "vi": "Cà phê đen", "en": "Black coffee" } — i18n
+  description Json?    // { "vi": "...", "en": "..." } — i18n
+  price       Decimal  @db.Decimal(10, 2)
   imageUrl    String?
   isAvailable Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   deletedAt   DateTime?
 
-  tenant      Tenant   @relation(fields: [tenantId], references: [id])
-  category    Category @relation(fields: [categoryId], references: [id])
-  orderItems  OrderItem[]
+  tenant     Tenant     @relation(fields: [tenantId], references: [id])
+  category   Category   @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
 }
 ```
 
@@ -200,19 +207,24 @@ enum OrderStatus {
 }
 
 model OrderItem {
-  id                String   @id @default(uuid())
-  orderId           String
-  menuItemId         String
-  quantity           Int
-  unitPrice          Decimal  // Snapshot từ menu item
-  subtotal           Decimal
-  specialInstructions String?
-  status             OrderItemStatus @default(PENDING)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id             String          @id @default(uuid())
+  orderId        String
+  menuItemId     String
+  quantity       Int
+  unitPrice      Decimal         // Snapshot từ menu item
+  totalPrice     Decimal
+  note           String?
+  menuItemName   String          // Snapshot tên món theo locale lúc tạo đơn (i18n)
+  menuItemImage  String?
+  status         OrderItemStatus @default(PENDING)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  preparedAt     DateTime?
+  readyAt        DateTime?
+  servedAt       DateTime?
 
-  order              Order    @relation(fields: [orderId], references: [id])
-  menuItem           MenuItem @relation(fields: [menuItemId], references: [id])
+  order    Order    @relation(fields: [orderId], references: [id])
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
 }
 
 enum OrderItemStatus {
