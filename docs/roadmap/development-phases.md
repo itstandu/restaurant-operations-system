@@ -9,7 +9,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 | **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM APIs + Admin Auth UI        | 🟢 Completed (100%)   |
 | **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🟢 Completed (100%)   |
 | **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🟢 Completed (100%)   |
-| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🔴 Not Started        |
+| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🟡 In Progress (50%)  |
 | **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🔴 Not Started        |
 | **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started        |
 | **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started        |
@@ -372,42 +372,42 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 #### API: Payment Module (Manual)
 
-- [ ] Payment entity và repository
-- [ ] Manual payment processing API
-- [ ] Payment methods support (cash, card, transfer)
-- [ ] Payment history
-- [ ] Order completion flow
+- [x] Payment entity và repository ✅
+- [x] Manual payment processing API ✅
+- [x] Payment methods support (cash, card, transfer) ✅
+- [x] Payment history ✅
+- [x] Order completion flow ✅
 
 #### API: Order History
 
-- [ ] Order status history tracking
-- [ ] Order history API
-- [ ] Order search và filtering
+- [x] Order status history tracking ✅
+- [x] Order history API ✅
+- [x] Order search và filtering ✅
 
 #### Admin UI: Payment Management Pages
 
-- [ ] Payment processing modal/page
-- [ ] Payment method selection
-- [ ] Amount input với calculator
-- [ ] Change calculation (for cash)
-- [ ] Split bill functionality (basic)
+- [x] Payment processing modal/page ✅
+- [x] Payment method selection ✅
+- [x] Amount input với calculator ✅
+- [x] Change calculation (for cash) ✅
+- [x] Split bill functionality (basic) ✅
 - [ ] Payment receipt preview
 - [ ] Payment confirmation dialog
-- [ ] Payment history list
-- [ ] Daily payment summary widget
+- [x] Payment history list ✅
+- [x] Daily payment summary widget ✅
 
 #### Admin UI: Order History Pages
 
-- [ ] Order history page với advanced filters
-- [ ] Order detail view (read-only)
+- [x] Order history page với advanced filters ✅
+- [x] Order detail view (read-only) ✅
 - [ ] Order receipt print/download
-- [ ] Order history export
+- [x] Order history export ✅
 
 #### Translate (i18n)
 
-- [ ] API: messageKey cho PAYMENT\_\* errors
-- [ ] Admin: Payment UI labels (method, amount, change, receipt) trong locale
-- [ ] Admin: Order history filters và column headers dịch
+- [x] API: messageKey cho PAYMENT\_\* errors ✅
+- [x] Admin: Payment UI labels (method, amount, change, receipt) trong locale ✅
+- [x] Admin: Order history filters và column headers dịch ✅
 - [ ] Admin: Receipt / summary text hỗ trợ đa ngôn ngữ (nếu in theo locale)
 
 **Deliverables:**
