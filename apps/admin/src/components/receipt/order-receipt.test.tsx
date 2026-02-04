@@ -1,5 +1,6 @@
 /* global describe, it, expect, jest */
 import { render, screen } from '@testing-library/react';
+import { axe, toHaveNoViolations } from 'jest-axe';
 
 import type { Order } from '@/lib/orders-api';
 
@@ -12,6 +13,8 @@ jest.mock('next-intl', () => ({
     return key;
   },
 }));
+
+expect.extend(toHaveNoViolations);
 
 describe('OrderReceipt', () => {
   it('renders receipt title and order number', () => {
@@ -46,5 +49,25 @@ describe('OrderReceipt', () => {
     render(<OrderReceipt order={order} payments={[]} />);
     expect(screen.getByText('title')).toBeInTheDocument();
     expect(screen.getByText(/ORD-1/)).toBeInTheDocument();
+  });
+
+  it('has no obvious accessibility violations', async () => {
+    const order: Order = {
+      id: 'o1',
+      tenantId: 't1',
+      orderNumber: 'ORD-1',
+      status: 'COMPLETED',
+      subtotal: 100,
+      tax: 0,
+      total: 100,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      items: [],
+      table: null,
+    };
+
+    const { container } = render(<OrderReceipt order={order} payments={[]} />);
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
   });
 });

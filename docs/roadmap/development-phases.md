@@ -425,16 +425,16 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 #### Testing - API
 
 - [x] Unit tests cho core modules ✅
-- [ ] Integration tests cho APIs
+- [x] Integration tests cho APIs (service + Prisma mock) ✅
 - [ ] E2E tests cho critical flows
 - [ ] Test coverage > 70%
 
 #### Testing - Admin UI
 
 - [x] Component unit tests (Jest + Testing Library) ✅
-- [ ] Integration tests cho forms
+- [x] Integration tests cho forms (Payments page) ✅
 - [ ] E2E tests cho critical flows (Playwright/Cypress)
-- [ ] Accessibility testing (axe-core)
+- [x] Accessibility testing (axe-core/jest-axe trên Receipt) ✅
 
 #### Deployment
 
