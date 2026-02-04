@@ -19,6 +19,8 @@ import {
   Spinner,
   Textarea,
 } from '@/components/ui';
+import { OrderReceipt } from '@/components/receipt/order-receipt';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { ordersApi } from '@/lib/orders-api';
@@ -65,6 +67,7 @@ export default function OrderPaymentPage() {
   const [rows, setRows] = React.useState<SplitRow[]>([
     { id: crypto.randomUUID(), method: 'CASH', amount: remaining },
   ]);
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
 
   React.useEffect(() => {
     setRows((prev) => {
@@ -131,7 +134,7 @@ export default function OrderPaymentPage() {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!order) return;
     if (remaining <= 0) {
       toast({
@@ -153,6 +156,14 @@ export default function OrderPaymentPage() {
       });
       return;
     }
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmPayment = async () => {
+    if (!order) return;
+    const validRows = rows
+      .map((r) => ({ ...r, amount: Number(r.amount) }))
+      .filter((r) => r.amount > 0);
 
     try {
       for (const r of validRows) {
@@ -182,6 +193,8 @@ export default function OrderPaymentPage() {
         description: translateError(err),
         variant: 'destructive',
       });
+    } finally {
+      setConfirmOpen(false);
     }
   };
 
@@ -362,6 +375,29 @@ export default function OrderPaymentPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('receiptPreview')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <OrderReceipt order={order} payments={existingPayments} />
+        </CardContent>
+      </Card>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={handleConfirmPayment}
+        title={t('confirmTitle')}
+        description={t('confirmDesc', {
+          amount: formatPrice(processingTotal),
+          orderNumber: order.orderNumber,
+        })}
+        confirmText={t('confirmYes')}
+        cancelText={t('confirmNo')}
+        isLoading={createPaymentMutation.isPending}
+      />
     </div>
   );
 }

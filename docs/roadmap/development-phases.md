@@ -391,8 +391,8 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Amount input với calculator ✅
 - [x] Change calculation (for cash) ✅
 - [x] Split bill functionality (basic) ✅
-- [ ] Payment receipt preview
-- [ ] Payment confirmation dialog
+- [x] Payment receipt preview ✅
+- [x] Payment confirmation dialog ✅
 - [x] Payment history list ✅
 - [x] Daily payment summary widget ✅
 
@@ -400,7 +400,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 - [x] Order history page với advanced filters ✅
 - [x] Order detail view (read-only) ✅
-- [ ] Order receipt print/download
+- [x] Order receipt print/download ✅
 - [x] Order history export ✅
 
 #### Translate (i18n)
@@ -408,7 +408,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] API: messageKey cho PAYMENT\_\* errors ✅
 - [x] Admin: Payment UI labels (method, amount, change, receipt) trong locale ✅
 - [x] Admin: Order history filters và column headers dịch ✅
-- [ ] Admin: Receipt / summary text hỗ trợ đa ngôn ngữ (nếu in theo locale)
+- [x] Admin: Receipt / summary text hỗ trợ đa ngôn ngữ (nếu in theo locale) ✅
 
 **Deliverables:**
 
