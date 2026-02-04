@@ -1,9 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import { AppUnauthorizedException } from '../common/exceptions/app.exception';
 import { PrismaService } from '../prisma';
 import { UserService } from '../user';
 
@@ -19,16 +21,22 @@ export class AuthService {
     private readonly configService: ConfigService,
   ) {}
 
+  private jsonDisplayName(obj: unknown, locale = 'vi'): string {
+    const n = obj as Record<string, string> | null;
+    if (!n) return '';
+    return n[locale] ?? n['vi'] ?? n['en'] ?? Object.values(n)[0] ?? '';
+  }
+
   private validateUserStatus(user: {
     isActive: boolean;
     tenant: { isActive: boolean };
   }) {
     if (!user.isActive) {
-      throw new UnauthorizedException('User account is inactive');
+      throw new AppUnauthorizedException(MESSAGE_KEYS.LOGIN_USER_INACTIVE);
     }
 
     if (!user.tenant.isActive) {
-      throw new UnauthorizedException('Restaurant is inactive');
+      throw new AppUnauthorizedException(MESSAGE_KEYS.LOGIN_TENANT_INACTIVE);
     }
   }
 
@@ -60,7 +68,9 @@ export class AuthService {
     const user = await this.userService.findByEmailGlobal(dto.email);
 
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new AppUnauthorizedException(
+        MESSAGE_KEYS.LOGIN_INVALID_CREDENTIALS,
+      );
     }
 
     this.validateUserStatus(user);
@@ -71,10 +81,14 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new AppUnauthorizedException(
+        MESSAGE_KEYS.LOGIN_INVALID_CREDENTIALS,
+      );
     }
 
-    const roles = user.userRoles.map((ur) => ur.role.name);
+    const roles = user.userRoles.map((ur) =>
+      this.jsonDisplayName(ur.role.name),
+    );
     const permissions = this.extractPermissions(user.userRoles);
 
     const payload: JwtPayload = {
@@ -113,7 +127,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         tenantId: user.tenantId,
-        tenantName: user.tenant.name,
+        tenantName: this.jsonDisplayName(user.tenant.name),
         roles,
         permissions,
       },
@@ -161,20 +175,20 @@ export class AuthService {
     });
 
     if (!tokenRecord) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new AppUnauthorizedException(MESSAGE_KEYS.SESSION_INVALID_TOKEN);
     }
 
     if (tokenRecord.revokedAt) {
-      throw new UnauthorizedException('Refresh token has been revoked');
+      throw new AppUnauthorizedException(MESSAGE_KEYS.SESSION_TOKEN_REVOKED);
     }
 
     if (tokenRecord.expiresAt < new Date()) {
-      throw new UnauthorizedException('Refresh token has expired');
+      throw new AppUnauthorizedException(MESSAGE_KEYS.SESSION_TOKEN_EXPIRED);
     }
 
     const user = tokenRecord.user;
     if (!user.isActive || !user.tenant.isActive) {
-      throw new UnauthorizedException('User or tenant is inactive');
+      throw new AppUnauthorizedException(MESSAGE_KEYS.SESSION_USER_INACTIVE);
     }
 
     return user;
@@ -186,7 +200,7 @@ export class AuthService {
     tenantId: string;
     userRoles: Array<{
       role: {
-        name: string;
+        name: unknown;
         rolePermissions: Array<{
           permission: { resource: string; action: string };
         }>;
@@ -198,7 +212,9 @@ export class AuthService {
     roles: string[];
     permissions: string[];
   } {
-    const roles = user.userRoles.map((ur) => ur.role.name);
+    const roles = user.userRoles.map((ur) =>
+      this.jsonDisplayName(ur.role.name),
+    );
     const permissions = this.extractPermissions(
       user.userRoles as Array<{
         role: {
@@ -262,7 +278,7 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         tenantId: user.tenantId,
-        tenantName: user.tenant.name,
+        tenantName: this.jsonDisplayName(user.tenant.name),
         roles,
         permissions,
       },

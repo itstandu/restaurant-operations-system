@@ -2,12 +2,14 @@ import type { PaginatedResponse } from '@/types';
 
 import api from './api-client';
 
+export type TranslationMap = Record<string, string>;
+
 export interface MenuItem {
   id: string;
   tenantId: string;
   categoryId: string;
-  name: string;
-  description?: string | null;
+  name: TranslationMap;
+  description?: TranslationMap | null;
   price: number;
   imageUrl?: string | null;
   isAvailable: boolean;
@@ -16,22 +18,36 @@ export interface MenuItem {
   deletedAt?: string | null;
   category: {
     id: string;
-    name: string;
+    name: Record<string, string>;
   };
+}
+
+export function getMenuItemDisplayName(
+  item: MenuItem | { name?: TranslationMap },
+  locale: string,
+): string {
+  return item.name?.[locale] ?? '';
+}
+
+export function getMenuItemDescription(
+  item: MenuItem | { description?: TranslationMap | null },
+  locale: string,
+): string {
+  return item.description?.[locale] ?? '';
 }
 
 export interface CreateMenuItemDto {
   categoryId: string;
-  name: string;
-  description?: string;
+  name: TranslationMap;
+  description?: TranslationMap;
   price: number;
   imageUrl?: string;
 }
 
 export interface UpdateMenuItemDto {
   categoryId?: string;
-  name?: string;
-  description?: string;
+  name?: TranslationMap;
+  description?: TranslationMap;
   price?: number;
   imageUrl?: string;
   isAvailable?: boolean;

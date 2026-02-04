@@ -85,20 +85,27 @@ const PERMISSIONS = [
   },
 ];
 
-// System roles with their permissions
-const SYSTEM_ROLES = {
-  'Super Admin': {
-    description: 'Full system access',
+// System roles with their permissions (name/description as vi/en)
+const SYSTEM_ROLES: Array<{
+  name: Record<string, string>;
+  description: Record<string, string>;
+  permissions: string[];
+}> = [
+  {
+    name: { vi: 'Super Admin', en: 'Super Admin' },
+    description: { vi: 'Toàn quyền hệ thống', en: 'Full system access' },
     permissions: PERMISSIONS.map((p) => `${p.resource}:${p.action}`),
   },
-  'Tenant Admin': {
-    description: 'Full tenant access',
+  {
+    name: { vi: 'Admin Tenant', en: 'Tenant Admin' },
+    description: { vi: 'Toàn quyền tenant', en: 'Full tenant access' },
     permissions: PERMISSIONS.filter(
       (p) => p.resource !== 'tenant' || p.action !== 'manage',
     ).map((p) => `${p.resource}:${p.action}`),
   },
-  Manager: {
-    description: 'Restaurant manager',
+  {
+    name: { vi: 'Quản lý', en: 'Manager' },
+    description: { vi: 'Quản lý nhà hàng', en: 'Restaurant manager' },
     permissions: [
       'order:read',
       'order:update',
@@ -114,8 +121,9 @@ const SYSTEM_ROLES = {
       'report:read',
     ],
   },
-  Waiter: {
-    description: 'Waiter/Server',
+  {
+    name: { vi: 'Phục vụ', en: 'Waiter' },
+    description: { vi: 'Nhân viên phục vụ', en: 'Waiter/Server' },
     permissions: [
       'order:create',
       'order:read',
@@ -126,12 +134,14 @@ const SYSTEM_ROLES = {
       'payment:read',
     ],
   },
-  'Kitchen Staff': {
-    description: 'Kitchen staff',
+  {
+    name: { vi: 'Nhân viên bếp', en: 'Kitchen Staff' },
+    description: { vi: 'Nhân viên bếp', en: 'Kitchen staff' },
     permissions: ['order:read', 'order:update', 'menu:read'],
   },
-  Cashier: {
-    description: 'Cashier',
+  {
+    name: { vi: 'Thu ngân', en: 'Cashier' },
+    description: { vi: 'Thu ngân', en: 'Cashier' },
     permissions: [
       'order:read',
       'order:update',
@@ -142,7 +152,7 @@ const SYSTEM_ROLES = {
       'payment:update',
     ],
   },
-};
+];
 
 async function main() {
   logger.log('Starting seed...');
@@ -166,7 +176,7 @@ async function main() {
     where: { slug: 'demo-restaurant' },
     update: {},
     create: {
-      name: 'Demo Restaurant',
+      name: { vi: 'Nhà hàng Demo', en: 'Demo Restaurant' },
       slug: 'demo-restaurant',
       settings: {
         timezone: 'Asia/Ho_Chi_Minh',
@@ -178,7 +188,9 @@ async function main() {
       },
     },
   });
-  logger.log(`Created tenant: ${tenant.name} (${tenant.id})`);
+  logger.log(
+    `Created tenant: ${(tenant.name as Record<string, string>).vi} (${tenant.id})`,
+  );
 
   // Create system roles for this tenant
   logger.log('Creating system roles...');
@@ -187,21 +199,39 @@ async function main() {
     allPermissions.map((p) => [`${p.resource}:${p.action}`, p.id]),
   );
 
-  for (const [roleName, roleData] of Object.entries(SYSTEM_ROLES)) {
-    const role = await prisma.role.upsert({
-      where: {
-        tenantId_name: { tenantId: tenant.id, name: roleName },
-      },
-      update: { description: roleData.description },
-      create: {
-        tenantId: tenant.id,
-        name: roleName,
-        description: roleData.description,
-        isSystemRole: true,
-      },
-    });
+  const existingRoles = await prisma.role.findMany({
+    where: { tenantId: tenant.id },
+    select: { id: true, name: true },
+  });
 
-    // Assign permissions to role
+  for (const roleData of SYSTEM_ROLES) {
+    const nameKey = roleData.name.en;
+    const existing = existingRoles.find(
+      (r) => (r.name as Record<string, string>).en === nameKey,
+    );
+
+    let role: { id: string };
+    if (existing) {
+      await prisma.role.update({
+        where: { id: existing.id },
+        data: {
+          description: roleData.description as object,
+        },
+      });
+      role = existing;
+    } else {
+      const created = await prisma.role.create({
+        data: {
+          tenantId: tenant.id,
+          name: roleData.name as object,
+          description: roleData.description as object,
+          isSystemRole: true,
+        },
+      });
+      role = created;
+      existingRoles.push(created);
+    }
+
     await prisma.rolePermission.deleteMany({ where: { roleId: role.id } });
     const permissionIds = roleData.permissions
       .map((p) => permissionMap.get(p))
@@ -218,15 +248,19 @@ async function main() {
     }
 
     logger.log(
-      `Created role: ${roleName} with ${permissionIds.length} permissions`,
+      `Created role: ${nameKey} with ${permissionIds.length} permissions`,
     );
   }
 
   // Create a demo admin user
   logger.log('Creating demo admin user...');
-  const adminRole = await prisma.role.findFirst({
-    where: { tenantId: tenant.id, name: 'Tenant Admin' },
+  const allRoles = await prisma.role.findMany({
+    where: { tenantId: tenant.id },
+    select: { id: true, name: true },
   });
+  const adminRole = allRoles.find(
+    (r) => (r.name as Record<string, string>).en === 'Tenant Admin',
+  );
 
   if (adminRole) {
     const passwordHash = await bcrypt.hash('admin123', 10);
@@ -260,9 +294,9 @@ async function main() {
 
   // Create a demo kitchen user
   logger.log('Creating demo kitchen user...');
-  const kitchenRole = await prisma.role.findFirst({
-    where: { tenantId: tenant.id, name: 'Kitchen Staff' },
-  });
+  const kitchenRole = allRoles.find(
+    (r) => (r.name as Record<string, string>).en === 'Kitchen Staff',
+  );
 
   if (kitchenRole) {
     const passwordHash = await bcrypt.hash('kitchen123', 10);
@@ -297,33 +331,56 @@ async function main() {
   // Create demo categories
   logger.log('Creating demo categories...');
   const categories = [
-    { name: 'Đồ uống', displayOrder: 0, isActive: true },
-    { name: 'Món khai vị', displayOrder: 1, isActive: true },
-    { name: 'Món chính', displayOrder: 2, isActive: true },
-    { name: 'Món tráng miệng', displayOrder: 3, isActive: true },
+    {
+      name: { vi: 'Đồ uống', en: 'Drinks' },
+      displayOrder: 0,
+      isActive: true,
+    },
+    {
+      name: { vi: 'Món khai vị', en: 'Starters' },
+      displayOrder: 1,
+      isActive: true,
+    },
+    {
+      name: { vi: 'Món chính', en: 'Main dishes' },
+      displayOrder: 2,
+      isActive: true,
+    },
+    {
+      name: { vi: 'Món tráng miệng', en: 'Desserts' },
+      displayOrder: 3,
+      isActive: true,
+    },
   ];
+
+  const existingCategories: { id: string; name: unknown }[] =
+    await prisma.category.findMany({
+      where: { tenantId: tenant.id, deletedAt: null },
+      select: { id: true, name: true },
+    });
 
   const createdCategories = [];
   for (const catData of categories) {
-    // Check if category already exists
-    let category = await prisma.category.findFirst({
-      where: {
-        tenantId: tenant.id,
-        name: catData.name,
-        deletedAt: null,
-      },
-    });
+    const nameObj = catData.name as Record<string, string>;
+    const existing = existingCategories.find(
+      (c) => (c.name as Record<string, string>).vi === nameObj.vi,
+    );
 
-    if (!category) {
+    let category: { id: string; name: unknown };
+    if (!existing) {
       category = await prisma.category.create({
         data: {
           tenantId: tenant.id,
-          ...catData,
+          name: catData.name as object,
+          displayOrder: catData.displayOrder,
+          isActive: catData.isActive,
         },
       });
-      logger.log(`Created category: ${category.name}`);
+      logger.log(`Created category: ${nameObj.vi}`);
+      existingCategories.push(category);
     } else {
-      logger.log(`Category already exists: ${category.name}`);
+      category = existing;
+      logger.log(`Category already exists: ${nameObj.vi}`);
     }
     createdCategories.push(category);
   }
@@ -332,80 +389,83 @@ async function main() {
   logger.log('Creating demo menu items...');
   const menuItems = [
     {
-      name: 'Cà phê đen',
-      description: 'Cà phê đen đậm đà',
+      name: { vi: 'Cà phê đen', en: 'Black coffee' },
+      description: { vi: 'Cà phê đen đậm đà', en: 'Rich black coffee' },
       price: 25000,
       categoryName: 'Đồ uống',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Cà phê sữa',
-      description: 'Cà phê sữa đá',
+      name: { vi: 'Cà phê sữa', en: 'Milk coffee' },
+      description: { vi: 'Cà phê sữa đá', en: 'Iced milk coffee' },
       price: 30000,
       categoryName: 'Đồ uống',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Nước cam ép',
-      description: 'Nước cam tươi ép',
+      name: { vi: 'Nước cam ép', en: 'Orange juice' },
+      description: { vi: 'Nước cam tươi ép', en: 'Fresh orange juice' },
       price: 40000,
       categoryName: 'Đồ uống',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Gỏi cuốn',
-      description: 'Gỏi cuốn tôm thịt',
+      name: { vi: 'Gỏi cuốn', en: 'Fresh spring rolls' },
+      description: { vi: 'Gỏi cuốn tôm thịt', en: 'Shrimp and pork rolls' },
       price: 60000,
       categoryName: 'Món khai vị',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Chả giò',
-      description: 'Chả giò chiên giòn',
+      name: { vi: 'Chả giò', en: 'Fried spring rolls' },
+      description: { vi: 'Chả giò chiên giòn', en: 'Crispy fried rolls' },
       price: 70000,
       categoryName: 'Món khai vị',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Phở bò',
-      description: 'Phở bò truyền thống',
+      name: { vi: 'Phở bò', en: 'Beef pho' },
+      description: { vi: 'Phở bò truyền thống', en: 'Traditional beef pho' },
       price: 80000,
       categoryName: 'Món chính',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Bún chả',
-      description: 'Bún chả Hà Nội',
+      name: { vi: 'Bún chả', en: 'Grilled pork & noodles' },
+      description: { vi: 'Bún chả Hà Nội', en: 'Hanoi-style bun cha' },
       price: 75000,
       categoryName: 'Món chính',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Cơm gà',
-      description: 'Cơm gà nướng',
+      name: { vi: 'Cơm gà', en: 'Chicken rice' },
+      description: { vi: 'Cơm gà nướng', en: 'Grilled chicken rice' },
       price: 90000,
       categoryName: 'Món chính',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Chè đậu xanh',
-      description: 'Chè đậu xanh mát lạnh',
+      name: { vi: 'Chè đậu xanh', en: 'Mung bean dessert' },
+      description: {
+        vi: 'Chè đậu xanh mát lạnh',
+        en: 'Chilled mung bean sweet soup',
+      },
       price: 35000,
       categoryName: 'Món tráng miệng',
       imageUrl: null,
       isAvailable: true,
     },
     {
-      name: 'Kem dừa',
-      description: 'Kem dừa tươi',
+      name: { vi: 'Kem dừa', en: 'Coconut ice cream' },
+      description: { vi: 'Kem dừa tươi', en: 'Fresh coconut ice cream' },
       price: 40000,
       categoryName: 'Món tráng miệng',
       imageUrl: null,
@@ -413,38 +473,36 @@ async function main() {
     },
   ];
 
+  const existingMenuItems = await prisma.menuItem.findMany({
+    where: { tenantId: tenant.id, deletedAt: null },
+    select: { id: true, name: true },
+  });
+
   for (const itemData of menuItems) {
     const category = createdCategories.find(
-      (c) => c.name === itemData.categoryName,
+      (c) => (c.name as Record<string, string>).vi === itemData.categoryName,
     );
     if (category) {
-      const itemCreateData = {
-        name: itemData.name,
-        description: itemData.description,
-        price: itemData.price,
-        imageUrl: itemData.imageUrl,
-        isAvailable: itemData.isAvailable,
-      };
-      // Check if menu item already exists
-      const existing = await prisma.menuItem.findFirst({
-        where: {
-          tenantId: tenant.id,
-          name: itemCreateData.name,
-          deletedAt: null,
-        },
-      });
+      const nameVi = itemData.name.vi;
+      const existing = existingMenuItems.find(
+        (m) => (m.name as Record<string, string>).vi === nameVi,
+      );
 
       if (!existing) {
         await prisma.menuItem.create({
           data: {
             tenantId: tenant.id,
             categoryId: category.id,
-            ...itemCreateData,
+            name: itemData.name as object,
+            description: itemData.description as object,
+            price: itemData.price,
+            imageUrl: itemData.imageUrl,
+            isAvailable: itemData.isAvailable,
           },
         });
-        logger.log(`Created menu item: ${itemCreateData.name}`);
+        logger.log(`Created menu item: ${nameVi}`);
       } else {
-        logger.log(`Menu item already exists: ${itemCreateData.name}`);
+        logger.log(`Menu item already exists: ${nameVi}`);
       }
     }
   }
@@ -540,12 +598,15 @@ async function main() {
         const unitPrice = Number(item.price);
         const totalPrice = unitPrice * quantity;
         subtotal += totalPrice;
+        const nameObj = item.name as Record<string, string>;
+        const menuItemName =
+          nameObj?.vi ?? nameObj?.en ?? Object.values(nameObj ?? {})[0] ?? '';
         return {
           menuItemId: item.id,
           quantity,
           unitPrice,
           totalPrice,
-          menuItemName: item.name,
+          menuItemName,
           menuItemImage: item.imageUrl,
           status:
             orderConfig.status === 'PENDING'
@@ -698,12 +759,15 @@ async function main() {
         const totalPrice = unitPrice * quantity;
         subtotal += totalPrice;
 
+        const nameObj = menuItem.name as Record<string, string>;
+        const menuItemName =
+          nameObj?.vi ?? nameObj?.en ?? Object.values(nameObj ?? {})[0] ?? '';
         return {
           menuItemId: menuItem.id,
           quantity,
           unitPrice,
           totalPrice,
-          menuItemName: menuItem.name,
+          menuItemName,
           menuItemImage: menuItem.imageUrl,
           status: it.status,
           preparedAt: it.status === 'PREPARING' ? minutesAgo(10) : null,

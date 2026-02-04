@@ -20,8 +20,8 @@ export interface UserRole {
 export interface Role {
   id: string;
   tenantId: string;
-  name: string;
-  description?: string;
+  name: Record<string, string>;
+  description?: Record<string, string> | null;
   isSystemRole: boolean;
   createdAt: string;
   updatedAt: string;
@@ -44,7 +44,7 @@ export interface Permission {
 
 export interface Tenant {
   id: string;
-  name: string;
+  name: Record<string, string>;
   slug: string;
   isActive: boolean;
   settings?: TenantSettings;
@@ -91,6 +91,25 @@ export interface RefreshResponse {
   expiresAt: string;
 }
 
+// API Error Response with messageKey for i18n
+export interface ApiErrorResponse {
+  success: false;
+  messageKey: string;
+  statusCode: number;
+  metadata?: Record<string, any>;
+  timestamp?: string;
+  path?: string;
+}
+
+// API Success Response
+export interface ApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  messageKey?: string;
+  metadata?: Record<string, any>;
+}
+
+// Legacy ApiError (for backward compatibility during migration)
 export interface ApiError {
   message: string;
   statusCode: number;

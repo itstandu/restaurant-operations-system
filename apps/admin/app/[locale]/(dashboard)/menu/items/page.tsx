@@ -1,0 +1,489 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { MoreHorizontal, Plus, Search } from 'lucide-react';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import * as React from 'react';
+
+import {
+  Button,
+  Card,
+  CardContent,
+  Checkbox,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Input,
+  Pagination,
+  Spinner,
+  Switch,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui';
+import { categoriesApi, getCategoryDisplayName } from '@/lib/categories-api';
+import {
+  getMenuItemDescription,
+  getMenuItemDisplayName,
+  type MenuItem,
+  menuItemsApi,
+} from '@/lib/menu-items-api';
+import { formatPrice } from '@/lib/utils';
+
+import { ConfirmDialog } from './confirm-dialog';
+import { MenuItemFormDialog } from './menu-item-form-dialog';
+
+const ITEMS_PER_PAGE = 10;
+
+export default function MenuItemsPage() {
+  const queryClient = useQueryClient();
+  const t = useTranslations('UI.menu');
+  const tCommon = useTranslations('UI.common');
+  const locale = useLocale();
+  const [search, setSearch] = React.useState('');
+  const [debouncedSearch, setDebouncedSearch] = React.useState('');
+  const [page, setPage] = React.useState(1);
+  const [categoryFilter, setCategoryFilter] = React.useState<string>('');
+  const [availabilityFilter, setAvailabilityFilter] = React.useState<
+    boolean | undefined
+  >(undefined);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [editingItem, setEditingItem] = React.useState<MenuItem | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [itemToDelete, setItemToDelete] = React.useState<MenuItem | null>(null);
+  const [selectedItems, setSelectedItems] = React.useState<Set<string>>(
+    new Set(),
+  );
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: categoriesApi.getAll,
+  });
+
+  const { data, isLoading } = useQuery({
+    queryKey: [
+      'menu-items',
+      page,
+      debouncedSearch,
+      categoryFilter,
+      availabilityFilter,
+    ],
+    queryFn: () =>
+      menuItemsApi.getAll({
+        page,
+        limit: ITEMS_PER_PAGE,
+        search: debouncedSearch || undefined,
+        categoryId: categoryFilter || undefined,
+        isAvailable: availabilityFilter,
+      }),
+  });
+
+  const menuItems = data?.data ?? [];
+  const totalPages = data?.meta?.totalPages ?? 1;
+  const total = data?.meta?.total ?? 0;
+
+  const deleteMutation = useMutation({
+    mutationFn: menuItemsApi.delete,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['menu-items'] });
+      setDeleteDialogOpen(false);
+      setItemToDelete(null);
+    },
+  });
+
+  const toggleAvailabilityMutation = useMutation({
+    mutationFn: menuItemsApi.toggleAvailability,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['menu-items'] });
+    },
+  });
+
+  const bulkToggleMutation = useMutation({
+    mutationFn: async ({
+      itemIds,
+      isAvailable,
+    }: {
+      itemIds: string[];
+      isAvailable: boolean;
+    }) => {
+      await Promise.all(
+        itemIds.map(async (id) => {
+          const item = menuItems.find((i) => i.id === id);
+          if (item && item.isAvailable !== isAvailable) {
+            await menuItemsApi.toggleAvailability(id);
+          }
+        }),
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['menu-items'] });
+      setSelectedItems(new Set());
+    },
+  });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedItems(new Set(menuItems.map((item) => item.id)));
+    } else {
+      setSelectedItems(new Set());
+    }
+  };
+
+  const handleSelectItem = (itemId: string, checked: boolean) => {
+    const newSelected = new Set(selectedItems);
+    if (checked) {
+      newSelected.add(itemId);
+    } else {
+      newSelected.delete(itemId);
+    }
+    setSelectedItems(newSelected);
+  };
+
+  const handleBulkEnable = () => {
+    if (selectedItems.size === 0) return;
+    bulkToggleMutation.mutate({
+      itemIds: Array.from(selectedItems),
+      isAvailable: true,
+    });
+  };
+
+  const handleBulkDisable = () => {
+    if (selectedItems.size === 0) return;
+    bulkToggleMutation.mutate({
+      itemIds: Array.from(selectedItems),
+      isAvailable: false,
+    });
+  };
+
+  const handleEdit = (item: MenuItem) => {
+    setEditingItem(item);
+    setDialogOpen(true);
+  };
+
+  const handleCreate = () => {
+    setEditingItem(null);
+    setDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+    setEditingItem(null);
+  };
+
+  const handleDeleteClick = (item: MenuItem) => {
+    setItemToDelete(item);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (itemToDelete) {
+      deleteMutation.mutate(itemToDelete.id);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex h-96 items-center justify-center">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{t('itemsTitle')}</h1>
+          <p className="text-muted-foreground">
+            {t('itemsSubtitle')} ({total} {t('itemsCount')})
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/menu/preview">{t('preview')}</Link>
+          </Button>
+          <Button onClick={handleCreate}>
+            <Plus className="mr-2 h-4 w-4" />
+            {t('addItem')}
+          </Button>
+        </div>
+      </div>
+
+      {selectedItems.size > 0 && (
+        <Card>
+          <CardContent className="flex items-center justify-between py-3">
+            <span className="text-sm text-muted-foreground">
+              {tCommon('select')} {selectedItems.size} {t('itemsCount')}
+            </span>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleBulkEnable}
+                disabled={bulkToggleMutation.isPending}
+              >
+                {t('activate')} {tCommon('all')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleBulkDisable}
+                disabled={bulkToggleMutation.isPending}
+              >
+                {t('deactivate')} {tCommon('all')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedItems(new Set())}
+              >
+                {tCommon('clear')}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="flex flex-col gap-4 md:flex-row">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchItemsPlaceholder')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <select
+          value={categoryFilter}
+          onChange={(e) => {
+            setCategoryFilter(e.target.value);
+            setPage(1);
+          }}
+          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        >
+          <option value="">{t('allCategories')}</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {getCategoryDisplayName(cat, locale)}
+            </option>
+          ))}
+        </select>
+        <select
+          value={
+            availabilityFilter === undefined
+              ? ''
+              : availabilityFilter
+                ? 'available'
+                : 'unavailable'
+          }
+          onChange={(e) => {
+            const value = e.target.value;
+            setAvailabilityFilter(
+              value === '' ? undefined : value === 'available' ? true : false,
+            );
+            setPage(1);
+          }}
+          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        >
+          <option value="">{tCommon('all')}</option>
+          <option value="available">{t('available')}</option>
+          <option value="unavailable">{t('unavailable')}</option>
+        </select>
+      </div>
+
+      {menuItems.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
+            <p className="text-lg font-medium">
+              {debouncedSearch ||
+              categoryFilter ||
+              availabilityFilter !== undefined
+                ? t('noResults')
+                : t('noItems')}
+            </p>
+            <p className="text-muted-foreground">
+              {debouncedSearch ||
+              categoryFilter ||
+              availabilityFilter !== undefined
+                ? t('noResultsDesc')
+                : t('noItemsDesc')}
+            </p>
+            {!debouncedSearch &&
+              !categoryFilter &&
+              availabilityFilter === undefined && (
+                <Button className="mt-4" onClick={handleCreate}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  {t('addItem')}
+                </Button>
+              )}
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <Card>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12">
+                    <Checkbox
+                      checked={
+                        menuItems.length > 0 &&
+                        menuItems.every((item) => selectedItems.has(item.id))
+                      }
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </TableHead>
+                  <TableHead>{t('image')}</TableHead>
+                  <TableHead>{t('itemName')}</TableHead>
+                  <TableHead>{t('category')}</TableHead>
+                  <TableHead>{t('price')}</TableHead>
+                  <TableHead>{t('status')}</TableHead>
+                  <TableHead className="text-right">
+                    {tCommon('actions')}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {menuItems.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedItems.has(item.id)}
+                        onCheckedChange={(checked) =>
+                          handleSelectItem(item.id, checked === true)
+                        }
+                      />
+                    </TableCell>
+                    <TableCell>
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={getMenuItemDisplayName(item, locale)}
+                          className="h-12 w-12 rounded object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-12 w-12 items-center justify-center rounded bg-muted">
+                          <span className="text-xs text-muted-foreground">
+                            No image
+                          </span>
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        <div className="font-medium">
+                          {getMenuItemDisplayName(item, locale)}
+                        </div>
+                        {getMenuItemDescription(item, locale) && (
+                          <div className="text-sm text-muted-foreground">
+                            {getMenuItemDescription(item, locale)}
+                          </div>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {getCategoryDisplayName(item.category, locale)}
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {formatPrice(item.price)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={item.isAvailable}
+                          onCheckedChange={() =>
+                            toggleAvailabilityMutation.mutate(item.id)
+                          }
+                        />
+                        <span
+                          className={`text-xs ${
+                            item.isAvailable
+                              ? 'text-green-600'
+                              : 'text-gray-500'
+                          }`}
+                        >
+                          {item.isAvailable ? t('available') : t('unavailable')}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEdit(item)}>
+                            {t('edit')}
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            className="text-red-600"
+                            onClick={() => handleDeleteClick(item)}
+                          >
+                            {t('delete')}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+
+          {totalPages > 1 && (
+            <div className="flex justify-center pt-4">
+              <Pagination
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
+            </div>
+          )}
+        </>
+      )}
+
+      <MenuItemFormDialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        menuItem={editingItem}
+      />
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onClose={() => {
+          setDeleteDialogOpen(false);
+          setItemToDelete(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        title={t('deleteItem')}
+        description={t('deleteItemMessage', {
+          name: itemToDelete
+            ? getMenuItemDisplayName(itemToDelete, locale)
+            : '',
+        })}
+        confirmText={t('delete')}
+        variant="danger"
+        isLoading={deleteMutation.isPending}
+      />
+    </div>
+  );
+}

@@ -1,9 +1,11 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppConflictException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { type Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
 
@@ -19,14 +21,19 @@ export class TenantService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Tenant with slug '${dto.slug}' already exists`,
-      );
+      throw new AppConflictException(MESSAGE_KEYS.TENANT_SLUG_ALREADY_EXISTS, {
+        slug: dto.slug,
+      });
     }
 
+    if (!dto.name || Object.keys(dto.name).length === 0) {
+      throw new AppBadRequestException(MESSAGE_KEYS.REQUIRED_FIELD, {
+        field: 'name',
+      });
+    }
     return this.prisma.tenant.create({
       data: {
-        name: dto.name,
+        name: dto.name as Prisma.InputJsonValue,
         slug: dto.slug,
         settings: dto.settings as Prisma.InputJsonValue,
       },
@@ -47,7 +54,7 @@ export class TenantService {
     });
 
     if (!tenant) {
-      throw new NotFoundException(`Tenant with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.TENANT_NOT_FOUND, { id });
     }
 
     return tenant;
@@ -59,7 +66,7 @@ export class TenantService {
     });
 
     if (!tenant) {
-      throw new NotFoundException(`Tenant with slug '${slug}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.TENANT_NOT_FOUND, { slug });
     }
 
     return tenant;
@@ -68,15 +75,15 @@ export class TenantService {
   async update(id: string, dto: UpdateTenantDto) {
     await this.findOne(id);
 
+    const data: Parameters<typeof this.prisma.tenant.update>[0]['data'] = {};
+    if (dto.name !== undefined) data.name = dto.name as Prisma.InputJsonValue;
+    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+    if (dto.settings !== undefined) {
+      data.settings = dto.settings as Prisma.InputJsonValue;
+    }
     return this.prisma.tenant.update({
       where: { id },
-      data: {
-        ...(dto.name && { name: dto.name }),
-        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
-        ...(dto.settings && {
-          settings: dto.settings as Prisma.InputJsonValue,
-        }),
-      },
+      data,
     });
   }
 

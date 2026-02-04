@@ -1,11 +1,12 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppConflictException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PrismaService } from '../prisma';
 
 import {
@@ -34,9 +35,9 @@ export class UserService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        `User with email '${dto.email}' already exists in this tenant`,
-      );
+      throw new AppConflictException(MESSAGE_KEYS.USER_EMAIL_ALREADY_EXISTS, {
+        email: dto.email,
+      });
     }
 
     if (dto.roleIds?.length) {
@@ -123,7 +124,7 @@ export class UserService {
     });
 
     if (!user) {
-      throw new NotFoundException(`User with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.USER_NOT_FOUND, { id });
     }
 
     return excludePassword(user);
@@ -223,9 +224,9 @@ export class UserService {
     const invalidRoleIds = roleIds.filter((id) => !foundRoleIds.has(id));
 
     if (invalidRoleIds.length > 0) {
-      throw new BadRequestException(
-        `Invalid role IDs: ${invalidRoleIds.join(', ')}. Roles must belong to the current tenant.`,
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.ROLE_NOT_FOUND, {
+        invalidRoleIds,
+      });
     }
   }
 }

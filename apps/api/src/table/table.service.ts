@@ -1,10 +1,11 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppConflictException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PrismaService } from '../prisma';
 
 import { CreateTableDto, UpdateTableDto } from './dto';
@@ -32,15 +33,15 @@ export class TableService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Table with number '${number}' already exists in this tenant`,
-      );
+      throw new AppConflictException(MESSAGE_KEYS.TABLE_NUMBER_ALREADY_EXISTS, {
+        number,
+      });
     }
   }
 
   async create(dto: CreateTableDto) {
     if (!dto.tenantId) {
-      throw new BadRequestException('Tenant ID is required');
+      throw new AppBadRequestException(MESSAGE_KEYS.TENANT_REQUIRED);
     }
 
     await this.validateTableNumberUnique(dto.number, dto.tenantId);
@@ -76,7 +77,7 @@ export class TableService {
     });
 
     if (!table) {
-      throw new NotFoundException(`Table with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.TABLE_NOT_FOUND, { id });
     }
 
     return table;

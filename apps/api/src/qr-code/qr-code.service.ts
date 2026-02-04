@@ -1,10 +1,11 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PrismaService } from '../prisma';
 
 import { GenerateQRCodeDto } from './dto';
@@ -42,7 +43,9 @@ export class QRCodeService {
     });
 
     if (!table) {
-      throw new NotFoundException(`Table with id '${tableId}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.TABLE_NOT_FOUND, {
+        tableId,
+      });
     }
 
     return table;
@@ -60,9 +63,9 @@ export class QRCodeService {
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `QR code already exists for table '${table.number}'. Use regenerate endpoint to create a new one.`,
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.QR_CODE_ALREADY_EXISTS, {
+        tableNumber: table.number,
+      });
     }
 
     const code = uuidv4();
@@ -87,9 +90,9 @@ export class QRCodeService {
     });
 
     if (!qrCode) {
-      throw new NotFoundException(
-        `QR code not found for table '${table.number}'`,
-      );
+      throw new AppNotFoundException(MESSAGE_KEYS.QR_CODE_NOT_FOUND, {
+        tableNumber: table.number,
+      });
     }
 
     return qrCode;
@@ -126,19 +129,19 @@ export class QRCodeService {
     });
 
     if (!qrCode) {
-      throw new NotFoundException(`QR code '${code}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.QR_CODE_NOT_FOUND, { code });
     }
 
     if (qrCode.expiresAt && qrCode.expiresAt < new Date()) {
-      throw new BadRequestException('QR code has expired');
+      throw new AppBadRequestException(MESSAGE_KEYS.QR_CODE_EXPIRED);
     }
 
     if (!qrCode.table.isActive || qrCode.table.deletedAt) {
-      throw new BadRequestException('Table is not available');
+      throw new AppBadRequestException(MESSAGE_KEYS.TABLE_NOT_AVAILABLE);
     }
 
     if (!qrCode.table.tenant.isActive) {
-      throw new BadRequestException('Tenant is not active');
+      throw new AppBadRequestException(MESSAGE_KEYS.TENANT_INVALID);
     }
 
     return qrCode;

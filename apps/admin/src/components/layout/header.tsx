@@ -2,6 +2,7 @@
 
 import { Bell, Menu, Search } from 'lucide-react';
 
+import { LocaleSwitcher } from '@/components/locale-switcher';
 import {
   Avatar,
   AvatarFallback,
@@ -44,6 +45,7 @@ export function Header({ onMenuClick }: HeaderProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
+        <LocaleSwitcher />
         <ThemeToggle />
 
         <Button variant="ghost" size="icon" className="relative">

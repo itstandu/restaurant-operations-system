@@ -4,7 +4,7 @@ import axios, {
   type AxiosResponse,
 } from 'axios';
 
-import type { ApiError } from '@/types';
+import type { ApiErrorResponse } from '@/types/api';
 
 import { sessionStore } from './session-store';
 
@@ -18,6 +18,7 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
+// Request interceptor: Add auth token and tenant ID
 apiClient.interceptors.request.use(
   (config) => {
     const token = sessionStore.getAccessToken();
@@ -33,15 +34,19 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
+// Response interceptor: Handle 401 and transform errors
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  async (error: AxiosError<ApiError>) => {
+  async (error: AxiosError<ApiErrorResponse>) => {
     const originalRequest = error.config;
+
+    // Handle 401 Unauthorized
     if (error.response?.status === 401 && originalRequest) {
       const url = originalRequest.url ?? '';
       const isLoginRequest = url.endsWith('/auth/login');
       const isSessionRequest = url.endsWith('/auth/session');
 
+      // Don't retry auth endpoints
       if (isLoginRequest || isSessionRequest) {
         sessionStore.clearSession();
         if (typeof window !== 'undefined') {
@@ -50,20 +55,46 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      const { authApi } = await import('./auth-api');
-      const newToken = await authApi.refreshAccessToken();
-      if (newToken) {
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        return apiClient(originalRequest);
-      }
-      sessionStore.clearSession();
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+      // Try to refresh token
+      try {
+        const { authApi } = await import('./auth-api');
+        const newToken = await authApi.refreshAccessToken();
+        if (newToken) {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          return apiClient(originalRequest);
+        }
+      } catch {
+        sessionStore.clearSession();
+        if (typeof window !== 'undefined') {
+          window.location.href = '/login';
+        }
       }
     }
+
     return Promise.reject(error);
   },
 );
+
+/**
+ * Helper to extract error messageKey from API error response
+ */
+export function getErrorMessageKey(error: unknown): {
+  messageKey: string;
+  metadata?: Record<string, any>;
+} {
+  if (axios.isAxiosError(error)) {
+    const apiError = error.response?.data as ApiErrorResponse | undefined;
+    if (apiError?.messageKey) {
+      return {
+        messageKey: apiError.messageKey,
+        metadata: apiError.metadata,
+      };
+    }
+    // Fallback to generic error
+    return { messageKey: 'COMMON.ERROR' };
+  }
+  return { messageKey: 'COMMON.ERROR' };
+}
 
 export async function apiRequest<T>(config: AxiosRequestConfig): Promise<T> {
   const response = await apiClient.request<T>(config);

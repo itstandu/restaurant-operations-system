@@ -5,10 +5,12 @@ import {
   HttpStatus,
   Post,
   Res,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Response } from 'express';
+
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import { AppUnauthorizedException } from '../common/exceptions/app.exception';
 
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto';
@@ -67,7 +69,10 @@ export class AuthController {
       await this.authService.revokeRefreshToken(refreshToken);
     }
     res.clearCookie(REFRESH_TOKEN_COOKIE_NAME, this.getCookieOptions());
-    return { message: 'Logged out successfully' };
+    return {
+      success: true,
+      messageKey: MESSAGE_KEYS.LOGOUT_SUCCESS,
+    };
   }
 
   @Post('session')
@@ -79,7 +84,7 @@ export class AuthController {
     const refreshToken =
       body?.refreshToken || res.req.cookies?.[REFRESH_TOKEN_COOKIE_NAME];
     if (!refreshToken || typeof refreshToken !== 'string') {
-      throw new UnauthorizedException('Refresh token is required');
+      throw new AppUnauthorizedException(MESSAGE_KEYS.SESSION_REFRESH_REQUIRED);
     }
     const result =
       await this.authService.refreshAccessTokenAndGetUser(refreshToken);

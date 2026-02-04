@@ -1,9 +1,10 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { OrderStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
 
@@ -34,18 +35,21 @@ export class OrderStateMachineService {
   private ensureOrderStatus(
     order: { status: OrderStatus },
     expectedStatus: OrderStatus,
-    action: string,
   ) {
     if (order.status !== expectedStatus) {
-      throw new BadRequestException(
-        `Cannot ${action} in ${order.status} status. Order must be ${expectedStatus}.`,
+      throw new AppBadRequestException(
+        MESSAGE_KEYS.ORDER_INVALID_STATUS_TRANSITION,
+        {
+          currentStatus: order.status,
+          expectedStatus,
+        },
       );
     }
   }
 
   async confirmOrder(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-    this.ensureOrderStatus(order, OrderStatus.PENDING, 'confirm order');
+    this.ensureOrderStatus(order, OrderStatus.PENDING);
 
     return this.transitionOrder(
       orderId,
@@ -69,8 +73,11 @@ export class OrderStateMachineService {
     const order = await this.findOrder(orderId, tenantId);
 
     if (!this.canCancelOrder(order.status)) {
-      throw new BadRequestException(
-        `Cannot cancel order in ${order.status} status. Order must be PENDING or CONFIRMED.`,
+      throw new AppBadRequestException(
+        MESSAGE_KEYS.ORDER_INVALID_STATUS_TRANSITION,
+        {
+          currentStatus: order.status,
+        },
       );
     }
 
@@ -85,11 +92,7 @@ export class OrderStateMachineService {
 
   async startPreparing(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-    this.ensureOrderStatus(
-      order,
-      OrderStatus.CONFIRMED,
-      'start preparing order',
-    );
+    this.ensureOrderStatus(order, OrderStatus.CONFIRMED);
 
     return this.transitionOrder(
       orderId,
@@ -102,7 +105,7 @@ export class OrderStateMachineService {
 
   async markReady(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-    this.ensureOrderStatus(order, OrderStatus.PREPARING, 'mark order ready');
+    this.ensureOrderStatus(order, OrderStatus.PREPARING);
 
     return this.transitionOrder(
       orderId,
@@ -115,7 +118,7 @@ export class OrderStateMachineService {
 
   async completeOrder(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-    this.ensureOrderStatus(order, OrderStatus.READY, 'complete order');
+    this.ensureOrderStatus(order, OrderStatus.READY);
 
     return this.transitionOrder(
       orderId,
@@ -128,7 +131,7 @@ export class OrderStateMachineService {
 
   async markPaid(orderId: string, tenantId: string, userId?: string) {
     const order = await this.findOrder(orderId, tenantId);
-    this.ensureOrderStatus(order, OrderStatus.COMPLETED, 'mark order paid');
+    this.ensureOrderStatus(order, OrderStatus.COMPLETED);
 
     return this.transitionOrder(
       orderId,
@@ -165,7 +168,9 @@ export class OrderStateMachineService {
     });
 
     if (!order) {
-      throw new NotFoundException(`Order with id '${orderId}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.ORDER_NOT_FOUND, {
+        orderId,
+      });
     }
 
     return order;

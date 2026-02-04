@@ -1,10 +1,11 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../common/constants/message-keys';
+import {
+  AppBadRequestException,
+  AppConflictException,
+  AppNotFoundException,
+} from '../common/exceptions/app.exception';
 import { PrismaService } from '../prisma';
 
 import {
@@ -17,37 +18,51 @@ import {
 export class CategoryService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private pickNameForUniqueness(name: Record<string, string>): string {
+    return name['vi'] ?? name['en'] ?? Object.values(name)[0] ?? '';
+  }
+
   private async validateCategoryNameUnique(
-    name: string,
+    name: Record<string, string>,
     tenantId: string,
     excludeId?: string,
   ) {
-    const existing = await this.prisma.category.findFirst({
+    const key = this.pickNameForUniqueness(name);
+    if (!key) return;
+    const all = await this.prisma.category.findMany({
       where: {
         tenantId,
-        name,
-        ...(excludeId && { id: { not: excludeId } }),
         deletedAt: null,
+        ...(excludeId && { id: { not: excludeId } }),
       },
+      select: { id: true, name: true },
     });
-
-    if (existing) {
-      throw new ConflictException(
-        `Category with name '${name}' already exists in this tenant`,
+    const duplicate = all.some((c) => {
+      const n = c.name as Record<string, string>;
+      return this.pickNameForUniqueness(n) === key;
+    });
+    if (duplicate) {
+      throw new AppConflictException(
+        MESSAGE_KEYS.CATEGORY_NAME_ALREADY_EXISTS,
+        { name: key },
       );
     }
   }
 
   async create(dto: CreateCategoryDto) {
     if (!dto.tenantId) {
-      throw new BadRequestException('Tenant ID is required');
+      throw new AppBadRequestException(MESSAGE_KEYS.TENANT_REQUIRED);
     }
-
+    if (!dto.name || Object.keys(dto.name).length === 0) {
+      throw new AppBadRequestException(MESSAGE_KEYS.REQUIRED_FIELD, {
+        field: 'name',
+      });
+    }
     await this.validateCategoryNameUnique(dto.name, dto.tenantId);
 
     return this.prisma.category.create({
       data: {
-        name: dto.name,
+        name: dto.name as object,
         displayOrder: dto.displayOrder ?? 0,
         tenantId: dto.tenantId,
       },
@@ -74,7 +89,7 @@ export class CategoryService {
     });
 
     if (!category) {
-      throw new NotFoundException(`Category with id '${id}' not found`);
+      throw new AppNotFoundException(MESSAGE_KEYS.CATEGORY_NOT_FOUND, { id });
     }
 
     return category;
@@ -83,13 +98,18 @@ export class CategoryService {
   async update(id: string, tenantId: string, dto: UpdateCategoryDto) {
     await this.findOne(id, tenantId);
 
-    if (dto.name) {
+    if (dto.name && Object.keys(dto.name).length > 0) {
       await this.validateCategoryNameUnique(dto.name, tenantId, id);
     }
 
+    const data: Parameters<typeof this.prisma.category.update>[0]['data'] = {};
+    if (dto.name !== undefined) data.name = dto.name as object;
+    if (dto.displayOrder !== undefined) data.displayOrder = dto.displayOrder;
+    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+
     return this.prisma.category.update({
       where: { id },
-      data: dto,
+      data,
     });
   }
 
@@ -104,9 +124,9 @@ export class CategoryService {
     });
 
     if (menuItemCount > 0) {
-      throw new BadRequestException(
-        `Cannot delete category with ${menuItemCount} menu item(s). Please remove or reassign menu items first.`,
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.CATEGORY_HAS_MENU_ITEMS, {
+        count: menuItemCount,
+      });
     }
 
     return this.prisma.category.update({
@@ -130,9 +150,9 @@ export class CategoryService {
     const invalidIds = categoryIds.filter((id) => !foundIds.has(id));
 
     if (invalidIds.length > 0) {
-      throw new BadRequestException(
-        `Invalid category IDs: ${invalidIds.join(', ')}. Categories must belong to the current tenant.`,
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.CATEGORY_INVALID_ORDER, {
+        invalidIds,
+      });
     }
 
     await this.prisma.$transaction(

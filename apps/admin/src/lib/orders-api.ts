@@ -83,6 +83,7 @@ export interface CreateOrderDto {
   customerName?: string;
   note?: string;
   items: CreateOrderItemDto[];
+  locale?: string;
 }
 
 export interface UpdateOrderDto {
@@ -95,6 +96,7 @@ export interface AddOrderItemDto {
   menuItemId: string;
   quantity: number;
   note?: string;
+  locale?: string;
 }
 
 export interface UpdateOrderItemDto {

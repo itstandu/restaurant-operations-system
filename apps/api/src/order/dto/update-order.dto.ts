@@ -39,6 +39,10 @@ export class AddOrderItemDto {
   @IsOptional()
   @MaxLength(500)
   note?: string;
+
+  @IsOptional()
+  @IsString()
+  locale?: string;
 }
 
 export class UpdateOrderItemDto {

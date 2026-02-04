@@ -1,9 +1,12 @@
 import api from './api-client';
 
+/** Locale -> display name, e.g. { vi: "Đồ uống", en: "Drinks" } */
+export type CategoryName = Record<string, string>;
+
 export interface Category {
   id: string;
   tenantId: string;
-  name: string;
+  name: CategoryName;
   displayOrder: number;
   isActive: boolean;
   createdAt: string;
@@ -11,13 +14,20 @@ export interface Category {
   deletedAt?: string | null;
 }
 
+export function getCategoryDisplayName(
+  category: Category | { name?: Record<string, string> },
+  locale: string,
+): string {
+  return category.name?.[locale] ?? '';
+}
+
 export interface CreateCategoryDto {
-  name: string;
+  name: CategoryName;
   displayOrder?: number;
 }
 
 export interface UpdateCategoryDto {
-  name?: string;
+  name?: CategoryName;
   displayOrder?: number;
   isActive?: boolean;
 }

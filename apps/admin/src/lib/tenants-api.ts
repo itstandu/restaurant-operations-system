@@ -2,8 +2,15 @@ import type { Tenant } from '@/types';
 
 import api from './api-client';
 
+export function getTenantDisplayName(
+  tenant: Tenant | { name?: Record<string, string> },
+  locale: string,
+): string {
+  return tenant.name?.[locale] ?? '';
+}
+
 export interface UpdateTenantDto {
-  name?: string;
+  name?: Record<string, string>;
   settings?: {
     timezone?: string;
     currency?: string;

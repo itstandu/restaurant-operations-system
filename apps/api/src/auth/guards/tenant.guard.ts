@@ -1,10 +1,7 @@
-import {
-  BadRequestException,
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 
+import { MESSAGE_KEYS } from '../../common/constants/message-keys';
+import { AppBadRequestException } from '../../common/exceptions/app.exception';
 import { PrismaService } from '../../prisma';
 
 @Injectable()
@@ -17,9 +14,7 @@ export class TenantGuard implements CanActivate {
     const tenantId = request.user?.tenantId || request.headers['x-tenant-id'];
 
     if (!tenantId) {
-      throw new BadRequestException(
-        'Tenant ID is required. Provide it via x-tenant-id header or authenticate.',
-      );
+      throw new AppBadRequestException(MESSAGE_KEYS.TENANT_REQUIRED);
     }
 
     const tenant = await this.prisma.tenant.findFirst({
@@ -31,7 +26,7 @@ export class TenantGuard implements CanActivate {
     });
 
     if (!tenant) {
-      throw new BadRequestException('Invalid or inactive tenant');
+      throw new AppBadRequestException(MESSAGE_KEYS.TENANT_INVALID);
     }
 
     request.tenantId = tenantId;

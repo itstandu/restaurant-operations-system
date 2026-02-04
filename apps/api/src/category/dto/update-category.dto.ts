@@ -1,17 +1,9 @@
-import {
-  IsBoolean,
-  IsInt,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsBoolean, IsInt, IsObject, IsOptional, Min } from 'class-validator';
 
 export class UpdateCategoryDto {
-  @IsString()
   @IsOptional()
-  @MaxLength(100)
-  name?: string;
+  @IsObject()
+  name?: Record<string, string>;
 
   @IsInt()
   @IsOptional()

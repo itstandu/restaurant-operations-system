@@ -1,304 +1,91 @@
-# Todo List & Roadmap
+# Todo & Priority Summary
 
-Danh sách tổng hợp tất cả tasks và roadmap phát triển tính năng.
+> **Nguồn chi tiết:** Timeline và checklist đầy đủ theo từng phase/sprint nằm ở [development-phases.md](./development-phases.md). File này chỉ tóm tắt theo **priority** và **MVP scope** để tra cứu nhanh.
 
 ## Priority Levels
 
-- **Critical**: Tính năng quan trọng nhất, phải có trong MVP
-- **High**: Tính năng quan trọng, ưu tiên cao sau MVP
-- **Medium**: Tính năng hữu ích, phát triển sau
-- **Low**: Tính năng nice-to-have, phát triển khi có thời gian
+- **Critical**: Phải có trong MVP
+- **High**: Ưu tiên sau MVP
+- **Medium**: Hữu ích, làm sau
+- **Low**: Nice-to-have
 
 ---
 
-## Critical Priority
+## Critical (MVP) – Đã hoàn thành theo Phase 1–3
 
-### Core Platform - API
+### Infrastructure ✅
 
-- [ ] Multi-tenant isolation hoàn chỉnh
-- [ ] JWT authentication
-- [ ] Basic RBAC với system roles
-- [ ] Tenant Admin user management
+- [x] Project setup (NestJS, Next.js, Turborepo)
+- [x] Database (PostgreSQL, Prisma), Docker Compose, env, docs
 
-### Core Platform - Admin UI
+### Core Platform – API ✅
 
-- [ ] Admin UI foundation (shadcn/ui, Tailwind, TanStack Query)
-- [ ] Base layout (Sidebar, Header, Main content)
-- [ ] Login page với form validation
-- [ ] Auth guard và protected routes
-- [ ] User management pages (list, create, edit)
+- [x] Multi-tenant isolation (TenantGuard)
+- [x] JWT authentication, RBAC, system roles
+- [x] Tenant CRUD, User CRUD, Role & Permission
 
-### Infrastructure Setup ✅
+### Core Platform – Admin UI ✅
 
-- [x] Project setup (NestJS, Next.js, Turborepo) ✅
-- [x] Database setup (PostgreSQL, Prisma) ✅
-- [x] Docker Compose configuration ✅
-- [x] Environment configuration ✅
-- [x] Documentation structure ✅
+- [x] Foundation (shadcn/ui, Tailwind, TanStack Query), layout (Sidebar, Header)
+- [x] Login, auth guard, User management, Role management, Tenant settings
+- [x] i18n (next-intl, locale vi/en), Translate cho Phase 1–3
 
-### Order Management - API
+### Menu – API & Admin UI ✅
 
-- [ ] Order creation với items
-- [ ] Order state machine (PENDING → CONFIRMED → COMPLETED)
-- [ ] Order cancellation
-- [ ] Order history
+- [x] Category CRUD, display order; MenuItem CRUD, availability, image URL
+- [x] Category list (drag-drop), Menu item list/form, search, filter, menu preview
+- [x] Schema name/description Json (vi/en) cho Category, MenuItem, Tenant, Role
 
-### Order Management - Admin UI
+### Table & QR – API & Admin UI ✅
 
-- [ ] Order list page với filters và status tabs
-- [ ] Order detail view với timeline
-- [ ] Order actions (confirm, cancel, complete)
-- [ ] Order search và filtering
+- [x] Table CRUD; QR generation, resolution, image, download, print
+- [x] Table list, create/edit, bulk create; QR generate/preview/download/print
 
-### Menu Management - API
+### Order & Kitchen – API & Admin UI ✅
 
-- [ ] Category CRUD
-- [ ] Menu item CRUD
-- [ ] Menu item availability toggle
-
-### Menu Management - Admin UI
-
-- [ ] Category list với drag-drop reorder
-- [ ] Menu item list với DataTable
-- [ ] Menu item create/edit form
-- [ ] Image upload component
-- [ ] Menu preview
-
-### Table & QR - API
-
-- [ ] Table CRUD
-- [ ] QR code generation cho tables
-- [ ] QR code scanning flow (conceptual)
-
-### Table & QR - Admin UI
-
-- [ ] Table list với grid/list view
-- [ ] Table create/edit modal
-- [ ] QR code generate/preview
-- [ ] QR code download (PNG/SVG)
-- [ ] QR code print layout
-
-### Kitchen Workflow - API
-
-- [ ] Kitchen display (view orders)
-- [ ] Update order item status
-- [ ] Order status auto-update
-
-### Kitchen Workflow - Admin UI
-
-- [ ] Kitchen display page (full-screen optimized)
-- [ ] Order card với item status buttons
-- [ ] Auto-refresh mechanism
-- [ ] Audio notification on new orders
-- [ ] Time elapsed indicator
+- [x] Order creation, state machine, confirmation, cancellation; OrderItem status
+- [x] Kitchen display API, order item status updates, auto-update
+- [x] Order list/detail, status tabs, actions, search, export; Kitchen KDS, Kanban, notifications
 
 ---
 
-## High Priority
+## High (Sau MVP – Phase 4–5)
 
-### Authentication & Security - API
-
-- [ ] Refresh tokens
-- [ ] Token revocation
-- [ ] Password reset flow
-- [ ] Rate limiting
-
-### Authentication & Security - Admin UI
-
-- [ ] Refresh token handling
-- [ ] Session timeout warning
-- [ ] Auto-logout on expiry
-
-### Order Management - API (Advanced)
-
-- [ ] Order modifications sau CONFIRMED (cancellation only)
-- [ ] Order search và filtering
-- [ ] Order reports
-
-### Order Management - Admin UI (Advanced)
-
-- [ ] Advanced search modal
-- [ ] Order export (CSV/PDF)
-- [ ] Saved filters
-
-### Payment - API
-
-- [ ] Manual payment processing
-- [ ] Multiple payment methods
-- [ ] Payment reconciliation
-
-### Payment - Admin UI
-
-- [ ] Payment processing modal
-- [ ] Payment method selection
-- [ ] Amount calculator
-- [ ] Split bill (basic)
-- [ ] Receipt preview
-- [ ] Payment history list
-
-### Real-time Updates - API
-
-- [ ] WebSocket support
-- [ ] Real-time order updates
-- [ ] Real-time kitchen display
-
-### Real-time Updates - Admin UI
-
-- [ ] Socket.io client integration
-- [ ] Real-time order updates in Order List
-- [ ] Real-time Kitchen Display
-- [ ] Notification dropdown
-- [ ] Toast notifications
-- [ ] Connection status indicator
+- [ ] **Payment**: Manual payment API + Admin UI (processing, receipt, history)
+- [ ] **Testing & Deploy**: Unit/integration/E2E, production deploy (Phase 4)
+- [ ] **Refresh tokens**, token revocation, session timeout (Phase 5)
+- [ ] **Real-time**: WebSocket, live order/kitchen, notification center (Phase 5)
 
 ---
 
-## Medium Priority
+## Medium (Phase 6)
 
-### Advanced Features - API
-
-- [ ] Custom roles và permissions
-- [ ] Menu versioning
-- [ ] Promotions/discounts
-- [ ] Customer accounts
-- [ ] Order scheduling (future orders)
-
-### Advanced Features - Admin UI
-
-- [ ] Role management pages
-- [ ] Permission matrix UI
-- [ ] Promotion management pages
-- [ ] Promotion wizard form
-- [ ] Scheduled orders calendar
-
-### Reporting - API
-
-- [ ] Sales reports
-- [ ] Inventory reports
-- [ ] Staff performance metrics
-- [ ] Analytics dashboard APIs
-
-### Reporting - Admin UI
-
-- [ ] Reports dashboard với widgets
-- [ ] Sales charts (line/bar)
-- [ ] Revenue by period widget
-- [ ] Top selling items widget
-- [ ] Date range picker
-- [ ] Report export
-
-### Integration - API
-
-- [ ] Payment gateway integration
-- [ ] Email notifications
-- [ ] SMS notifications (future)
+- [ ] Custom roles & permission matrix UI
+- [ ] Reporting APIs + Admin dashboard (sales, revenue, export)
+- [ ] Promotions/discounts API + Admin UI
+- [ ] Order scheduling, advanced search/filters
 
 ---
 
-## Low Priority
+## Low (Phase 7 hoặc backlog)
 
-### Nice-to-have - API
-
-- [ ] Multi-location support (one tenant, multiple locations)
-- [ ] Table reservation system
-- [ ] Customer loyalty program
-- [ ] Mobile app for customers
-- [ ] Advanced analytics và insights
-
-### Nice-to-have - Admin UI
-
-- [ ] Table floor plan editor
-- [ ] Drag-drop table positioning
-- [ ] Customer insights dashboard
-- [ ] Staff performance scoreboard
-- [ ] Peak hours heatmap
-
-### Infrastructure
-
-- [ ] Redis caching layer
-- [ ] Read replicas cho reporting
-- [ ] CDN cho static assets
-- [ ] Comprehensive logging (Winston/Pino)
-- [ ] Metrics collection (Prometheus)
-- [ ] Distributed tracing (OpenTelemetry)
-
-### Admin UI Polish
-
-- [ ] Keyboard shortcuts
-- [ ] Accessibility audit (WCAG 2.1)
-- [ ] Mobile responsive improvements
-- [ ] Onboarding tooltips
-- [ ] Empty states design
-- [ ] Error states design
-- [ ] Animation/micro-interactions
+- [ ] Redis cache, read replicas, CDN, logging, metrics, tracing
+- [ ] Admin polish: keyboard shortcuts, accessibility, empty/error states, tooltips
+- [ ] Nice-to-have: floor plan, loyalty, mobile app, advanced analytics
 
 ---
 
-## MVP Scope
+## MVP Scope (tham chiếu)
 
-### Must have - API:
+**Đã có (Phase 1–3):** Auth, User/Role/Tenant, Menu, Table/QR, Order, Kitchen.
 
-- Multi-tenant isolation
-- Basic authentication (JWT)
-- Basic RBAC (system roles only)
-- Menu management (CRUD)
-- Table management với QR codes
-- Order creation và basic state machine
-- Kitchen workflow (view orders, update status)
-- Manual payment processing
+**Còn lại cho MVP (Phase 4):** Manual payment, order history, testing, deployment.
 
-### Must have - Admin UI:
-
-- Login/logout
-- User management (CRUD)
-- Menu management (categories, items)
-- Table management với QR codes
-- Order management (list, detail, actions)
-- Kitchen display
-- Payment processing
-
-### Deferred:
-
-- Refresh tokens
-- Custom roles
-- Payment gateway integration
-- Real-time WebSocket updates (polling-based for MVP)
-- Advanced reporting
-- Customer accounts
-- Promotions
+**Deferred (sau MVP):** Refresh token, custom roles, payment gateway, real-time (dùng polling cho MVP), reporting nâng cao, promotions, customer accounts.
 
 ---
 
-## Admin UI Component Library
+## Khi cần chi tiết
 
-### Base Components (Phase 1)
-
-- [ ] Button variants
-- [ ] Input fields
-- [ ] Form components (react-hook-form + zod)
-- [ ] Modal/Dialog
-- [ ] Dropdown menu
-- [ ] Toast notifications
-- [ ] Loading spinner/skeleton
-
-### Data Display (Phase 2)
-
-- [ ] DataTable (TanStack Table)
-- [ ] Pagination
-- [ ] Badge/Status indicator
-- [ ] Card component
-- [ ] Tabs component
-
-### Navigation (Phase 1)
-
-- [ ] Sidebar với collapsible sections
-- [ ] Header với user menu
-- [ ] Breadcrumbs
-- [ ] Mobile navigation
-
-### Charts (Phase 6)
-
-- [ ] Line chart
-- [ ] Bar chart
-- [ ] Pie chart
-- [ ] Area chart
+- **Theo thời gian / sprint:** dùng [development-phases.md](./development-phases.md).
+- **Theo mức ưu tiên / backlog:** dùng file này.

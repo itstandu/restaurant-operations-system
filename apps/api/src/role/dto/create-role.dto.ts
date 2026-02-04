@@ -2,24 +2,19 @@ import {
   IsArray,
   IsBoolean,
   IsNotEmpty,
+  IsObject,
   IsOptional,
-  IsString,
   IsUUID,
-  MaxLength,
-  MinLength,
 } from 'class-validator';
 
 export class CreateRoleDto {
-  @IsString()
+  @IsObject()
   @IsNotEmpty()
-  @MinLength(2)
-  @MaxLength(50)
-  name: string;
+  name: Record<string, string>;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(255)
-  description?: string;
+  @IsObject()
+  description?: Record<string, string>;
 
   @IsUUID()
   @IsOptional()
