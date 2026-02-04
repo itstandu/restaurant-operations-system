@@ -34,7 +34,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: pnpm --filter api prisma:generate
+        run: pnpm prisma:generate
 
       - name: Run lint
         run: pnpm lint
@@ -69,7 +69,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma Client
-        run: pnpm --filter api prisma:generate
+        run: pnpm prisma:generate
 
       - name: Build all packages
         run: pnpm build
