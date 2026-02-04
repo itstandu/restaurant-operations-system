@@ -2,6 +2,8 @@
 
 Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
+> Chi tiết checklist theo từng phase/sprint: [development-phases.md](./development-phases.md).
+
 ## Tổng quan
 
 **Current Status**: 🟢 Phase 3 - Kitchen & Workflow (Completed)
@@ -92,6 +94,12 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - [x] Tenant profile view/edit ✅
 - [x] Tenant settings form (timezone, currency, business hours) ✅
 
+### Translate (i18n) ✅
+
+- [x] API: messageKey cho AUTH, TENANT, USER, ROLE ✅
+- [x] Admin: next-intl, routing [locale], locale files (vi/en) ✅
+- [x] Admin: form labels, validation messages, Sidebar, Settings ✅
+
 ---
 
 ## Phase 2: Core Features (Sprint 3-4)
@@ -130,6 +138,16 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - [x] QR code download (PNG) ✅
 - [x] QR code print support ✅
 - [x] QR code regenerate với confirmation ✅
+- [x] Menu preview page ✅
+- [x] Bulk table creation ✅
+
+### Translate (i18n) & Schema (vi/en) ✅
+
+- [x] Schema: Category.name, MenuItem.name/description, Tenant.name, Role.name/description → Json ✅
+- [x] API: DTOs + services hỗ trợ name/description Record; Order snapshot theo locale ✅
+- [x] Admin: form nameVi/nameEn (Category, MenuItem, Tenant, Role) ✅
+- [x] Admin: getCategoryDisplayName, getMenuItemDisplayName, getTenantDisplayName, getRoleDisplayName ✅
+- [x] Admin: useErrorTranslation cho API messageKey ✅
 
 ---
 
@@ -180,6 +198,12 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - [x] Urgency breakdown ✅
 - [x] Item statistics ✅
 - [x] Auto-refresh mechanism (10 seconds) ✅
+- [x] Order create (New order) page với locale cho tên món ✅
+
+### Translate (i18n) ✅
+
+- [x] Admin: Order status labels, Kitchen status labels (PENDING → SERVED) ✅
+- [x] Admin: Orders list, Order detail, New order, Kitchen UI strings trong locale ✅
 
 ---
 
@@ -312,6 +336,8 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | QR Management   | ✅ Done        | `/tables/[id]/qr`      |
 | Order List      | ✅ Done        | `/orders`              |
 | Order Detail    | ✅ Done        | Modal                  |
+| New Order       | ✅ Done        | `/orders/new`          |
+| Menu Preview    | ✅ Done        | `/menu/preview`        |
 | Kitchen Display | ✅ Done        | `/kitchen`             |
 | Kitchen Monitor | ✅ Done        | `/kitchen/monitor`     |
 | Payment         | ⚪ Not Started | `/orders/[id]/payment` |
@@ -359,6 +385,14 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 4. ✅ docs: update roadmap to reflect Phase 3 completion
 5. ✅ feat(admin): enhance Phase 3 with date filter, CSV export, audio notifications, and kitchen monitor
 
+### Post-Phase 3 (i18n & Schema)
+
+1. ✅ feat(admin): add next-intl, locale routing (vi/en), locale files
+2. ✅ feat(api): API errors return messageKey for i18n
+3. ✅ feat(schema): Category.name, MenuItem.name/description, Tenant.name, Role.name/description as Json (vi/en)
+4. ✅ feat(admin): translatable forms and get\*DisplayName helpers; Order create with locale
+5. ✅ docs: add Translate (i18n) to each phase in development-phases.md; simplify todo.md
+
 ---
 
 ## Notes
@@ -400,3 +434,9 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - Components mới: Badge, Popover, Calendar, DateRangePicker
 - Urgency highlighting: 15+ min = orange, 30+ min = red
 - Item status workflow: PENDING → PREPARING → READY → SERVED
+
+### i18n & Schema (Post-Phase 3) ✅
+
+- **Translate (i18n):** Admin dùng next-intl, routing [locale], locale files vi/en; API trả về messageKey cho lỗi; Sidebar, Settings, Orders, Kitchen, Menu, Roles, Users đã dịch.
+- **Schema đa ngôn ngữ:** Category.name, MenuItem.name/description, Tenant.name, Role.name/description chuyển sang Json (vi/en); form nameVi/nameEn; helper get\*DisplayName(..., locale); Order snapshot menuItemName theo locale.
+- **Docs:** development-phases.md có mục Translate cho từng phase; todo.md rút gọn, đồng bộ với phases.
