@@ -15,6 +15,7 @@ import {
   Search,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
@@ -51,6 +52,7 @@ import { OrderDetailDialog } from './order-detail-dialog';
 const ITEMS_PER_PAGE = 10;
 
 export default function OrdersPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const t = useTranslations('UI.orders');
@@ -147,14 +149,6 @@ export default function OrdersPage() {
 
   const completeMutation = useMutation({
     mutationFn: ordersApi.complete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      queryClient.invalidateQueries({ queryKey: ['order-statistics'] });
-    },
-  });
-
-  const markPaidMutation = useMutation({
-    mutationFn: ordersApi.markPaid,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       queryClient.invalidateQueries({ queryKey: ['order-statistics'] });
@@ -544,8 +538,9 @@ export default function OrdersPage() {
 
                           {order.status === 'COMPLETED' && (
                             <DropdownMenuItem
-                              onClick={() => markPaidMutation.mutate(order.id)}
-                              disabled={markPaidMutation.isPending}
+                              onClick={() =>
+                                router.push(`/orders/${order.id}/payment`)
+                              }
                             >
                               <CreditCard className="mr-2 h-4 w-4" />
                               {t('markPaid')}

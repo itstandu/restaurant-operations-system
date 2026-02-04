@@ -3,9 +3,11 @@
 import {
   ChefHat,
   ClipboardList,
+  CreditCard,
   Home,
   LogOut,
   Menu as MenuIcon,
+  Receipt,
   Settings,
   Shield,
   Table,
@@ -22,6 +24,8 @@ import { useAuth } from '@/providers/auth-provider';
 const navigation = [
   { key: 'dashboard', href: '/', icon: Home },
   { key: 'orders', href: '/orders', icon: ClipboardList },
+  { key: 'orderHistory', href: '/orders/history', icon: Receipt },
+  { key: 'payments', href: '/payments', icon: CreditCard },
   { key: 'kitchen', href: '/kitchen', icon: ChefHat },
   { key: 'users', href: '/users', icon: Users },
   { key: 'roles', href: '/roles', icon: Shield },

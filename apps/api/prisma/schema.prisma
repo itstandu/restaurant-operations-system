@@ -31,6 +31,7 @@ model Tenant {
   tables     Table[]
   qrcodes    QRCode[]
   orders     Order[]
+  payments   Payment[]
 
   @@map("tenants")
 }
@@ -50,6 +51,7 @@ model User {
   tenant        Tenant         @relation(fields: [tenantId], references: [id])
   userRoles     UserRole[]
   refreshTokens RefreshToken[]
+  payments      Payment[]
 
   @@unique([tenantId, email])
   @@index([tenantId, isActive])
@@ -57,12 +59,12 @@ model User {
 }
 
 model RefreshToken {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   userId    String
-  token     String   @unique
+  token     String    @unique
   expiresAt DateTime
   revokedAt DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -160,8 +162,8 @@ model MenuItem {
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
-  tenant   Tenant   @relation(fields: [tenantId], references: [id])
-  category Category @relation(fields: [categoryId], references: [id])
+  tenant     Tenant      @relation(fields: [tenantId], references: [id])
+  category   Category    @relation(fields: [categoryId], references: [id])
   orderItems OrderItem[]
 
   @@index([tenantId, categoryId, deletedAt])
@@ -228,6 +230,12 @@ enum OrderItemStatus {
   SERVED
 }
 
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+}
+
 model Order {
   id           String      @id @default(uuid())
   tenantId     String
@@ -250,6 +258,7 @@ model Order {
   table         Table?               @relation(fields: [tableId], references: [id])
   items         OrderItem[]
   statusHistory OrderStatusHistory[]
+  payments      Payment[]
 
   @@unique([tenantId, orderNumber])
   @@index([tenantId, status])
@@ -259,22 +268,22 @@ model Order {
 }
 
 model OrderItem {
-  id             String          @id @default(uuid())
-  orderId        String
-  menuItemId     String
-  status         OrderItemStatus @default(PENDING)
-  quantity       Int
-  unitPrice      Decimal         @db.Decimal(10, 2)
-  totalPrice     Decimal         @db.Decimal(10, 2)
-  note           String?
+  id            String          @id @default(uuid())
+  orderId       String
+  menuItemId    String
+  status        OrderItemStatus @default(PENDING)
+  quantity      Int
+  unitPrice     Decimal         @db.Decimal(10, 2)
+  totalPrice    Decimal         @db.Decimal(10, 2)
+  note          String?
   // Snapshot of menu item details at order time
-  menuItemName   String
-  menuItemImage  String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  preparedAt     DateTime?
-  readyAt        DateTime?
-  servedAt       DateTime?
+  menuItemName  String
+  menuItemImage String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  preparedAt    DateTime?
+  readyAt       DateTime?
+  servedAt      DateTime?
 
   order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   menuItem MenuItem @relation(fields: [menuItemId], references: [id])
@@ -284,16 +293,43 @@ model OrderItem {
 }
 
 model OrderStatusHistory {
-  id        String      @id @default(uuid())
-  orderId   String
+  id         String       @id @default(uuid())
+  orderId    String
   fromStatus OrderStatus?
-  toStatus  OrderStatus
-  changedBy String? // User ID who made the change
-  note      String?
-  createdAt DateTime    @default(now())
+  toStatus   OrderStatus
+  changedBy  String? // User ID who made the change
+  note       String?
+  createdAt  DateTime     @default(now())
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, createdAt])
   @@map("order_status_history")
+}
+
+// ============================================
+// Payment (Manual)
+// ============================================
+
+model Payment {
+  id        String        @id @default(uuid())
+  tenantId  String
+  orderId   String
+  method    PaymentMethod
+  amount    Decimal       @db.Decimal(10, 2)
+  note      String?
+  meta      Json?
+  paidAt    DateTime      @default(now())
+  createdBy String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [createdBy], references: [id])
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, method, createdAt])
+  @@index([orderId, paidAt])
+  @@map("payments")
 }

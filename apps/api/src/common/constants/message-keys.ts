@@ -151,6 +151,18 @@ export const KITCHEN_MESSAGE_KEYS = {
 } as const;
 
 // ============================================
+// Payment (Manual)
+// ============================================
+export const PAYMENT_MESSAGE_KEYS = {
+  PAYMENT_CREATED: 'PAYMENT.CREATED',
+  PAYMENT_NOT_FOUND: 'PAYMENT.NOT_FOUND',
+  PAYMENT_INVALID_AMOUNT: 'PAYMENT.INVALID_AMOUNT',
+  PAYMENT_ORDER_NOT_FOUND: 'PAYMENT.ORDER_NOT_FOUND',
+  PAYMENT_ORDER_NOT_COMPLETED: 'PAYMENT.ORDER_NOT_COMPLETED',
+  PAYMENT_ORDER_ALREADY_PAID: 'PAYMENT.ORDER_ALREADY_PAID',
+} as const;
+
+// ============================================
 // Validation & Common
 // ============================================
 export const VALIDATION_MESSAGE_KEYS = {
@@ -188,6 +200,7 @@ export const MESSAGE_KEYS = {
   ...QR_CODE_MESSAGE_KEYS,
   ...ORDER_MESSAGE_KEYS,
   ...KITCHEN_MESSAGE_KEYS,
+  ...PAYMENT_MESSAGE_KEYS,
   ...VALIDATION_MESSAGE_KEYS,
   ...COMMON_MESSAGE_KEYS,
 } as const;

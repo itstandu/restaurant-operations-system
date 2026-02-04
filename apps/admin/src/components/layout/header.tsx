@@ -6,7 +6,6 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import {
   Avatar,
   AvatarFallback,
-  AvatarImage,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -58,7 +57,6 @@ export function Header({ onMenuClick }: HeaderProps) {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
               <Avatar className="h-9 w-9">
-                <AvatarImage src="/avatar.png" alt="User" />
                 <AvatarFallback>AD</AvatarFallback>
               </Avatar>
             </Button>

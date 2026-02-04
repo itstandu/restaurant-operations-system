@@ -8,6 +8,7 @@ import { CategoryModule } from './category';
 import { KitchenModule } from './kitchen';
 import { MenuItemModule } from './menu-item';
 import { OrderModule } from './order';
+import { PaymentModule } from './payment';
 import { PermissionModule } from './permission';
 import { PrismaModule } from './prisma';
 import { QRCodeModule } from './qr-code';
@@ -34,6 +35,7 @@ import { UserModule } from './user';
     QRCodeModule,
     OrderModule,
     KitchenModule,
+    PaymentModule,
   ],
   controllers: [AppController],
   providers: [AppService],
