@@ -9,7 +9,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 | **Phase 1: Foundation**         | 1-2    | 4 tuần                 | Infrastructure, IAM APIs + Admin Auth UI        | 🟢 Completed (100%)   |
 | **Phase 2: Core Features**      | 3-4    | 4 tuần                 | Menu, Table & QR APIs + Admin Management UI     | 🟢 Completed (100%)   |
 | **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🟢 Completed (100%)   |
-| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🟡 In Progress (50%)  |
+| **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🟡 In Progress (60%)  |
 | **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🔴 Not Started        |
 | **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started        |
 | **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started        |
@@ -424,14 +424,14 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 #### Testing - API
 
-- [ ] Unit tests cho core modules
+- [x] Unit tests cho core modules ✅
 - [ ] Integration tests cho APIs
 - [ ] E2E tests cho critical flows
 - [ ] Test coverage > 70%
 
 #### Testing - Admin UI
 
-- [ ] Component unit tests (Jest + Testing Library)
+- [x] Component unit tests (Jest + Testing Library) ✅
 - [ ] Integration tests cho forms
 - [ ] E2E tests cho critical flows (Playwright/Cypress)
 - [ ] Accessibility testing (axe-core)
@@ -448,7 +448,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 #### Translate (i18n)
 
 - [ ] Rà soát toàn bộ UI strings còn hardcode → chuyển sang locale
-- [ ] Thêm/chuẩn hóa messageKey cho API errors dùng trong Phase 4
+- [x] Thêm/chuẩn hóa messageKey cho API errors dùng trong Phase 4 ✅
 - [ ] E2E tests dùng locale (vi/en) nếu cần assert text
 
 **Deliverables:**

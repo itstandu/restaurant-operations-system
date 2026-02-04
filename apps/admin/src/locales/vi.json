@@ -131,6 +131,15 @@
     "INTERNAL_SERVER_ERROR": "Lỗi máy chủ"
   },
   "UI": {
+    "header": {
+      "toggleMenu": "Mở/đóng menu",
+      "searchPlaceholder": "Tìm kiếm...",
+      "notifications": "Thông báo",
+      "userName": "Admin User",
+      "userEmail": "admin@demo.com",
+      "profile": "Hồ sơ",
+      "settings": "Cài đặt"
+    },
     "login": {
       "title": "Đăng nhập",
       "subtitle": "Hệ thống quản lý vận hành nhà hàng",
@@ -685,7 +694,8 @@
       "networkError": "Lỗi kết nối",
       "unknownError": "Lỗi không xác định",
       "tryAgain": "Vui lòng thử lại",
-      "changeLanguage": "Đổi ngôn ngữ"
+      "changeLanguage": "Đổi ngôn ngữ",
+      "logout": "Đăng xuất"
     }
   }
 }

@@ -131,6 +131,15 @@
     "INTERNAL_SERVER_ERROR": "Internal server error"
   },
   "UI": {
+    "header": {
+      "toggleMenu": "Toggle menu",
+      "searchPlaceholder": "Search...",
+      "notifications": "Notifications",
+      "userName": "Admin User",
+      "userEmail": "admin@demo.com",
+      "profile": "Profile",
+      "settings": "Settings"
+    },
     "login": {
       "title": "Login",
       "subtitle": "Restaurant Operations Management System",
@@ -685,7 +694,8 @@
       "networkError": "Network error",
       "unknownError": "Unknown error",
       "tryAgain": "Please try again",
-      "changeLanguage": "Change language"
+      "changeLanguage": "Change language",
+      "logout": "Logout"
     }
   }
 }
