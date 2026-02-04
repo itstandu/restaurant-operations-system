@@ -1,11 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   createContext,
   type ReactNode,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 
@@ -33,6 +35,10 @@ const WebSocketContext = createContext<WebSocketContextValue | null>(null);
 const MAX_NOTIFICATIONS = 50;
 
 export function WebSocketProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations('notifications');
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const [isConnected, setIsConnected] = useState(false);
   const [connectionInfo, setConnectionInfo] = useState<ConnectionInfo | null>(
     null,
@@ -83,8 +89,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         const notification: NotificationPayload = {
           id: `order-${Date.now()}`,
           type: 'order',
-          title: 'New Order',
-          message: `Order ${payload.orderNumber} received${payload.tableName ? ` for ${payload.tableName}` : ''}`,
+          title: tRef.current('newOrderTitle'),
+          message: payload.tableName
+            ? tRef.current('newOrderMessageWithTable', {
+                orderNumber: payload.orderNumber,
+                tableName: payload.tableName,
+              })
+            : tRef.current('newOrderMessage', {
+                orderNumber: payload.orderNumber,
+              }),
           data: payload,
           tenantId: payload.tenantId,
           read: false,
@@ -107,8 +120,15 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         const notification: NotificationPayload = {
           id: `kitchen-${Date.now()}`,
           type: 'kitchen',
-          title: 'Order Ready',
-          message: `Order ${payload.orderNumber} is ready${payload.tableName ? ` for ${payload.tableName}` : ''}`,
+          title: tRef.current('orderReadyTitle'),
+          message: payload.tableName
+            ? tRef.current('orderReadyMessageWithTable', {
+                orderNumber: payload.orderNumber,
+                tableName: payload.tableName,
+              })
+            : tRef.current('orderReadyMessage', {
+                orderNumber: payload.orderNumber,
+              }),
           data: payload,
           tenantId: payload.tenantId,
           read: false,
@@ -131,8 +151,11 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         const notification: NotificationPayload = {
           id: `payment-${Date.now()}`,
           type: 'payment',
-          title: 'Payment Received',
-          message: `Payment of ${payload.amount.toLocaleString()} received for order ${payload.orderNumber}`,
+          title: tRef.current('paymentReceivedTitle'),
+          message: tRef.current('paymentReceivedMessage', {
+            amount: payload.amount.toLocaleString(),
+            orderNumber: payload.orderNumber,
+          }),
           data: payload,
           tenantId: payload.tenantId,
           read: false,
