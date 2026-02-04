@@ -137,6 +137,14 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] CSS cleanup (removed duplicate dark theme variables) ✅
 - [x] Toast hook dependency fix ✅
 
+#### Translate (i18n) ✅
+
+- [x] API: messageKey cho lỗi (AUTH, TENANT, USER, ROLE) ✅
+- [x] Admin: next-intl setup, routing [locale] ✅
+- [x] Admin: locale files (vi.json, en.json) cho Login, Nav, Users, Roles, Settings ✅
+- [x] Admin: form labels và validation messages dịch ✅
+- [x] Admin: Tenant/Role name + description dạng Json (vi/en), helper getTenantDisplayName / getRoleDisplayName ✅
+
 **Deliverables:**
 
 - [x] Complete authentication flow (API + UI) ✅
@@ -183,6 +191,15 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Menu preview component ✅
 - [x] Bulk actions (enable/disable multiple items) ✅
 
+#### Translate (i18n) ✅
+
+- [x] Schema: Category.name, MenuItem.name/description, Tenant.name, Role.name/description → Json (vi/en) ✅
+- [x] API: DTOs và services hỗ trợ name/description Record<string, string> ✅
+- [x] API: OrderItem snapshot menuItemName theo locale (CreateOrderDto.locale, AddOrderItemDto.locale) ✅
+- [x] Admin: Category/MenuItem/Tenant/Role form nameVi, nameEn (và descriptionVi/En khi có) ✅
+- [x] Admin: getCategoryDisplayName, getMenuItemDisplayName, getTenantDisplayName, getRoleDisplayName(..., locale) ✅
+- [x] Admin: Menu, Categories, Menu items, Settings tenant, Roles, Orders/new dùng locale ✅
+
 **Deliverables:**
 
 - ✅ Complete menu management APIs
@@ -221,6 +238,11 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] QR code download (PNG) ✅
 - [x] QR code print support ✅
 - [x] QR code regenerate with confirmation ✅
+
+#### Translate (i18n) ✅
+
+- [x] Admin: Table management UI strings trong locale (Phase 2 scope) ✅
+- [x] Admin: Sidebar, Settings, status labels đã dùng useTranslations ✅
 
 **Deliverables:**
 
@@ -271,6 +293,13 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Order date range filter ✅
 - [x] Order export (CSV) ✅
 
+#### Translate (i18n) ✅
+
+- [x] API: messageKey cho ORDER\_\* errors ✅
+- [x] Admin: Order status labels (pending, confirmed, preparing, …) dùng i18n ✅
+- [x] Admin: Orders list, Order detail, New order (locale cho snapshot tên món) ✅
+- [x] Admin: useErrorTranslation cho API messageKey ✅
+
 **Deliverables:**
 
 - ✅ Order creation và management APIs
@@ -316,6 +345,11 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Order status distribution (progress bars) ✅
 - [x] Urgency breakdown ✅
 - [x] Item statistics ✅
+
+#### Translate (i18n) ✅
+
+- [x] Admin: Kitchen page status labels và UI strings trong locale ✅
+- [x] Admin: Order item status (PENDING, PREPARING, READY, SERVED) dịch ✅
 
 **Deliverables:**
 
@@ -369,6 +403,13 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Order receipt print/download
 - [ ] Order history export
 
+#### Translate (i18n)
+
+- [ ] API: messageKey cho PAYMENT\_\* errors
+- [ ] Admin: Payment UI labels (method, amount, change, receipt) trong locale
+- [ ] Admin: Order history filters và column headers dịch
+- [ ] Admin: Receipt / summary text hỗ trợ đa ngôn ngữ (nếu in theo locale)
+
 **Deliverables:**
 
 - ✅ Manual payment processing APIs
@@ -403,6 +444,12 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Deployment scripts (API + Admin)
 - [ ] Monitoring setup (basic)
 - [ ] Error tracking setup (Sentry)
+
+#### Translate (i18n)
+
+- [ ] Rà soát toàn bộ UI strings còn hardcode → chuyển sang locale
+- [ ] Thêm/chuẩn hóa messageKey cho API errors dùng trong Phase 4
+- [ ] E2E tests dùng locale (vi/en) nếu cần assert text
 
 **Deliverables:**
 
@@ -456,6 +503,12 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Browser push notification support (optional)
 - [ ] Sound notification toggle
 
+#### Translate (i18n)
+
+- [ ] Admin: Real-time notification messages (new order, status change) trong locale
+- [ ] Admin: Connection status, reconnect messages dịch
+- [ ] Admin: Notification center labels (mark read, clear, empty state)
+
 **Deliverables:**
 
 - ✅ WebSocket infrastructure complete
@@ -498,6 +551,11 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Virtualized lists for large data
 - [ ] Skeleton loading states
 - [ ] Prefetching for navigation
+
+#### Translate (i18n)
+
+- [ ] Admin: Session timeout, logout warning, security messages trong locale
+- [ ] API: messageKey cho token/security errors (nếu chưa có)
 
 **Deliverables:**
 
@@ -549,6 +607,12 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Report export buttons (CSV, PDF)
 - [ ] Dashboard customization (widget arrangement)
 
+#### Translate (i18n)
+
+- [ ] Admin: Report labels (sales, revenue, period, export) trong locale
+- [ ] Admin: Chart axis labels, tooltips, empty states dịch
+- [ ] Admin: Role/Permission UI bổ sung (nếu có màn hình mới) dùng i18n
+
 **Deliverables:**
 
 - ✅ Custom roles APIs working
@@ -591,6 +655,12 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Order scheduling calendar view
 - [ ] Scheduled orders management
 - [ ] Order modification modal (for allowed changes)
+
+#### Translate (i18n)
+
+- [ ] Admin: Promotion form (discount type, conditions, validity) trong locale
+- [ ] Admin: Advanced order search/filters labels dịch
+- [ ] API: messageKey cho promotion/order validation errors
 
 **Deliverables:**
 
@@ -641,6 +711,11 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] Action details modal
 - [ ] Audit log export
 
+#### Translate (i18n)
+
+- [ ] Admin: System monitor labels (health, metrics, errors) trong locale
+- [ ] Admin: Audit log column headers và filter labels dịch
+
 **Deliverables:**
 
 - ✅ Scalable infrastructure
@@ -689,6 +764,13 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [ ] API documentation (Swagger/OpenAPI)
 - [ ] Deployment documentation
 - [ ] Developer onboarding guide
+
+#### Translate (i18n)
+
+- [ ] Admin: Analytics dashboard (revenue, trends, heatmap) labels trong locale
+- [ ] Admin: Tooltips, empty/error states, help text đầy đủ vi/en
+- [ ] Rà soát cuối: toàn bộ Admin UI có locale key, không hardcode string hiển thị
+- [ ] Tài liệu: ghi chú hướng dẫn thêm ngôn ngữ mới (locale file + routing)
 
 **Deliverables:**
 
