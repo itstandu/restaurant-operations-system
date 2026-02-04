@@ -56,6 +56,14 @@ export class OrderController {
     return this.orderService.findAll(tenantId, query);
   }
 
+  @Get('history')
+  findHistory(
+    @TenantId() tenantId: string,
+    @Query() query: OrderPaginationQueryDto,
+  ) {
+    return this.orderService.findHistory(tenantId, query);
+  }
+
   @Get('statistics')
   getStatistics(@TenantId() tenantId: string) {
     return this.orderService.getStatistics(tenantId);

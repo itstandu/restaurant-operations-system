@@ -325,6 +325,47 @@ export class OrderService {
     };
   }
 
+  async findHistory(
+    tenantId: string,
+    query?: OrderPaginationQueryDto,
+  ): Promise<PaginatedResult<unknown>> {
+    const page = query?.page ?? 1;
+    const limit = query?.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const whereClause = this.buildWhereClause(tenantId, query);
+    const historyWhere: Prisma.OrderWhereInput = {
+      ...whereClause,
+      status: {
+        in: [OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.CANCELLED],
+      },
+    };
+
+    const [orders, total] = await Promise.all([
+      this.prisma.order.findMany({
+        where: historyWhere,
+        include: {
+          ...DEFAULT_ORDER_INCLUDE,
+          _count: { select: { items: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.order.count({ where: historyWhere }),
+    ]);
+
+    return {
+      data: orders,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
   async findOne(id: string, tenantId: string) {
     const order = await this.prisma.order.findFirst({
       where: {

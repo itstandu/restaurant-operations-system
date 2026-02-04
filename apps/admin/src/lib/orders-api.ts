@@ -148,6 +148,25 @@ export const ordersApi = {
     return api.get<PaginatedResponse<Order>>(url);
   },
 
+  getHistoryList: async (
+    params?: OrdersQueryParams,
+  ): Promise<PaginatedResponse<Order>> => {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.set('page', String(params.page));
+    if (params?.limit) searchParams.set('limit', String(params.limit));
+    if (params?.search) searchParams.set('search', params.search);
+    if (params?.status) searchParams.set('status', params.status);
+    if (params?.tableId) searchParams.set('tableId', params.tableId);
+    if (params?.startDate) searchParams.set('startDate', params.startDate);
+    if (params?.endDate) searchParams.set('endDate', params.endDate);
+
+    const queryString = searchParams.toString();
+    const url = queryString
+      ? `/orders/history?${queryString}`
+      : '/orders/history';
+    return api.get<PaginatedResponse<Order>>(url);
+  },
+
   getById: async (id: string): Promise<Order> => {
     return api.get<Order>(`/orders/${id}`);
   },

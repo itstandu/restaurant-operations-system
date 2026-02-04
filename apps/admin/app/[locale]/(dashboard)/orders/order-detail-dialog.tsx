@@ -1,10 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Package } from 'lucide-react';
+import { Clock, Package, Printer } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -57,7 +59,9 @@ export function OrderDetailDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
-            <span>Chi tiết đơn hàng #{currentOrder.orderNumber}</span>
+            <span>
+              {t('detailTitle', { orderNumber: currentOrder.orderNumber })}
+            </span>
             <span
               className={cn(
                 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
@@ -75,29 +79,37 @@ export function OrderDetailDialog({
           </div>
         ) : (
           <div className="space-y-6">
+            <div className="flex justify-end">
+              <Button variant="outline" asChild>
+                <Link href={`/orders/${currentOrder.id}/receipt`}>
+                  <Printer className="mr-2 h-4 w-4" />
+                  {t('printReceipt')}
+                </Link>
+              </Button>
+            </div>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-muted-foreground">Bàn</p>
+                <p className="text-muted-foreground">{t('table')}</p>
                 <p className="font-medium">
                   {currentOrder.table
-                    ? `Bàn ${currentOrder.table.number}`
-                    : 'Mang đi'}
+                    ? `${t('table')} ${currentOrder.table.number}`
+                    : t('takeaway')}
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground">Khách hàng</p>
+                <p className="text-muted-foreground">{t('customer')}</p>
                 <p className="font-medium">
                   {currentOrder.customerName || '-'}
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground">Thời gian tạo</p>
+                <p className="text-muted-foreground">{t('createdAt')}</p>
                 <p className="font-medium">
                   {formatDate(currentOrder.createdAt)}
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground">Ghi chú</p>
+                <p className="text-muted-foreground">{t('note')}</p>
                 <p className="font-medium">{currentOrder.note || '-'}</p>
               </div>
             </div>
@@ -107,16 +119,26 @@ export function OrderDetailDialog({
             <div>
               <h3 className="mb-3 font-semibold flex items-center gap-2">
                 <Package className="h-4 w-4" />
-                Các món trong đơn ({currentOrder.items.length} món)
+                {t('itemsTitle', {
+                  count: currentOrder.items.length.toString(),
+                })}
               </h3>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Món</TableHead>
-                    <TableHead className="text-center">SL</TableHead>
-                    <TableHead className="text-right">Đơn giá</TableHead>
-                    <TableHead className="text-right">Thành tiền</TableHead>
-                    <TableHead className="text-center">Trạng thái</TableHead>
+                    <TableHead>{t('item')}</TableHead>
+                    <TableHead className="text-center">
+                      {t('quantity')}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      {t('unitPrice')}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      {t('lineTotal')}
+                    </TableHead>
+                    <TableHead className="text-center">
+                      {t('itemStatus')}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -127,7 +149,7 @@ export function OrderDetailDialog({
                           <p className="font-medium">{item.menuItemName}</p>
                           {item.note && (
                             <p className="text-xs text-muted-foreground">
-                              Ghi chú: {item.note}
+                              {t('note')}: {item.note}
                             </p>
                           )}
                         </div>
@@ -161,16 +183,16 @@ export function OrderDetailDialog({
 
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span>Tạm tính</span>
+                <span>{t('subtotal')}</span>
                 <span>{formatPrice(currentOrder.subtotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Thuế</span>
+                <span>{t('tax')}</span>
                 <span>{formatPrice(currentOrder.tax)}</span>
               </div>
               <Separator />
               <div className="flex justify-between text-lg font-semibold">
-                <span>Tổng cộng</span>
+                <span>{t('total')}</span>
                 <span>{formatPrice(currentOrder.total)}</span>
               </div>
             </div>
@@ -182,7 +204,7 @@ export function OrderDetailDialog({
                   <div>
                     <h3 className="mb-3 font-semibold flex items-center gap-2">
                       <Clock className="h-4 w-4" />
-                      Lịch sử trạng thái
+                      {t('statusHistory')}
                     </h3>
                     <div className="space-y-2">
                       {currentOrder.statusHistory.map((history) => (
