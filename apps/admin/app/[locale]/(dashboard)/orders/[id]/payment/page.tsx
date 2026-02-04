@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
+import { OrderReceipt } from '@/components/receipt/order-receipt';
 import {
   Button,
   Card,
@@ -19,7 +20,6 @@ import {
   Spinner,
   Textarea,
 } from '@/components/ui';
-import { OrderReceipt } from '@/components/receipt/order-receipt';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
