@@ -6,9 +6,9 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Tổng quan
 
-**Current Status**: 🟢 Phase 3 - Kitchen & Workflow (Completed)
-**Completion**: ~75%
-**Last Updated**: 2026-02-03
+**Current Status**: 🟢 Phase 5 - Production Ready (Completed)
+**Completion**: ~85%
+**Last Updated**: 2026-02-05
 
 ---
 
@@ -209,27 +209,70 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Phase 4: MVP Completion (Sprint 7-8)
 
-**Status**: 🔴 Not Started
-**Progress**: 0%
+**Status**: 🟡 In Progress
+**Progress**: ~75%
 
-### API: Payment & Testing ⚪
+### API: Payment & Order History ✅
 
-- [ ] Payment Module (Manual)
-- [ ] Testing (Unit, Integration, E2E)
-- [ ] Production Deployment
+- [x] Payment Module (Manual) ✅
+- [x] Payment methods (CASH, CARD, TRANSFER), history, daily summary ✅
+- [x] Order completion flow, order history API ✅
 
-### Admin UI: Payment ⚪
+### Admin UI: Payment ✅
 
-- [ ] Payment processing modal
-- [ ] Payment method selection
-- [ ] Receipt preview
-- [ ] Payment history list
+- [x] Payment processing page (`/orders/[id]/payment`) ✅
+- [x] Payment method selection, split bill, change calculation ✅
+- [x] Receipt preview (OrderReceipt), confirmation dialog ✅
+- [x] Payment history list (`/payments`), daily summary ✅
 
-### Admin UI: Testing ⚪
+### API: Testing 🟡
 
-- [ ] Component unit tests
-- [ ] Integration tests
-- [ ] E2E tests (Playwright)
+- [x] Unit tests (EventsService, WebSocketGateway, PaymentService) ✅
+- [x] Service tests với Prisma mock ✅
+- [ ] E2E tests cho critical flows ⚪
+
+### Admin UI: Testing 🟡
+
+- [x] Component unit tests (OrderReceipt, Payments page) ✅
+- [ ] E2E tests (Playwright) ⚪
+
+### Deployment 🟡
+
+- [x] Dockerfile (API), docker-compose ✅
+- [ ] Production deploy workflow (CI/CD) ⚪
+
+---
+
+## Phase 5: Production Ready (Sprint 9-10)
+
+**Status**: 🟢 Completed
+**Progress**: 100%
+
+### API: WebSocket & Real-time ✅
+
+- [x] WebSocket server (Socket.io), connection/room management, JWT auth ✅
+- [x] Real-time order/kitchen/payment updates via EventsService ✅
+
+### API: Security & Performance ✅
+
+- [x] Rate limiting (ThrottlerModule), auth 5/min, session 30/min ✅
+- [x] Compression (gzip), input validation hardening ✅
+
+### Admin UI: Real-time Integration ✅
+
+- [x] Socket.io client, WebSocketProvider, useWebSocket, useOrderEvents ✅
+- [x] Connection status indicator, auto-reconnection ✅
+- [x] Notification center (dropdown, badge, list, ScrollArea, mark as read) ✅
+
+### Admin UI: Security & Performance ✅
+
+- [x] Auto-logout on token expiry, session timeout warning modal ✅
+- [x] Activity-based token refresh, secure cookie handling ✅
+- [x] Skeleton loading components, ScrollArea ✅
+
+### Translate (i18n) ✅
+
+- [x] Real-time notification messages, connection status, session timeout ✅
 
 ---
 
@@ -278,13 +321,12 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Next Steps
 
-### Immediate (Phase 4 Ready)
+### Immediate (Phase 4 còn lại)
 
-1. **Phase 4: Payment & Testing**
-   - [ ] Payment Module API (Manual)
-   - [ ] Payment Admin UI
-   - [ ] Unit Tests, Integration Tests, E2E Tests
-   - [ ] Production Deployment
+1. **Phase 4: Testing & Deployment**
+   - [ ] E2E tests (Playwright) cho critical flows
+   - [ ] CI: thêm bước chạy test
+   - [ ] Production deploy workflow (API + Admin)
 
 ---
 
@@ -300,9 +342,9 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | Table & QR       | 100% ✅      | 100% ✅           |
 | Order Management | 100% ✅      | 100% ✅           |
 | Kitchen Workflow | 100% ✅      | 100% ✅           |
-| Payment          | 0% ⚪        | 0% ⚪             |
-| Testing          | 0% ⚪        | 0% ⚪             |
-| Deployment       | 0% ⚪        | 0% ⚪             |
+| Payment          | 100% ✅      | 100% ✅           |
+| Testing          | ~70% 🟡      | ~60% 🟡           |
+| Deployment       | ~40% 🟡      | N/A               |
 
 ### MVP Progress
 
@@ -311,36 +353,37 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | Phase 1 | 100% ✅      | 100% ✅           | 100% ✅ |
 | Phase 2 | 100% ✅      | 100% ✅           | 100% ✅ |
 | Phase 3 | 100% ✅      | 100% ✅           | 100% ✅ |
-| Phase 4 | 0% ⚪        | 0% ⚪             | 0% ⚪   |
+| Phase 4 | ~75% 🟡      | ~75% 🟡           | ~75% 🟡 |
+| Phase 5 | 100% ✅      | 100% ✅           | 100% ✅ |
 
-**MVP Overall**: ~75%
+**MVP Overall**: ~90%
 
 ---
 
 ## Admin UI Pages Status
 
-| Page            | Status         | Route                  |
-| --------------- | -------------- | ---------------------- |
-| Login           | ✅ Done        | `/login`               |
-| Dashboard       | ✅ Done        | `/`                    |
-| User List       | ✅ Done        | `/users`               |
-| User Form       | ✅ Done        | Modal                  |
-| Role List       | ✅ Done        | `/roles`               |
-| Role Form       | ✅ Done        | Modal                  |
-| Settings        | ✅ Done        | `/settings`            |
-| Tenant Settings | ✅ Done        | `/settings/tenant`     |
-| Category List   | ✅ Done        | `/menu/categories`     |
-| Menu Item List  | ✅ Done        | `/menu/items`          |
-| Menu Item Form  | ✅ Done        | Modal                  |
-| Table List      | ✅ Done        | `/tables`              |
-| QR Management   | ✅ Done        | `/tables/[id]/qr`      |
-| Order List      | ✅ Done        | `/orders`              |
-| Order Detail    | ✅ Done        | Modal                  |
-| New Order       | ✅ Done        | `/orders/new`          |
-| Menu Preview    | ✅ Done        | `/menu/preview`        |
-| Kitchen Display | ✅ Done        | `/kitchen`             |
-| Kitchen Monitor | ✅ Done        | `/kitchen/monitor`     |
-| Payment         | ⚪ Not Started | `/orders/[id]/payment` |
+| Page            | Status  | Route                  |
+| --------------- | ------- | ---------------------- |
+| Login           | ✅ Done | `/login`               |
+| Dashboard       | ✅ Done | `/`                    |
+| User List       | ✅ Done | `/users`               |
+| User Form       | ✅ Done | Modal                  |
+| Role List       | ✅ Done | `/roles`               |
+| Role Form       | ✅ Done | Modal                  |
+| Settings        | ✅ Done | `/settings`            |
+| Tenant Settings | ✅ Done | `/settings/tenant`     |
+| Category List   | ✅ Done | `/menu/categories`     |
+| Menu Item List  | ✅ Done | `/menu/items`          |
+| Menu Item Form  | ✅ Done | Modal                  |
+| Table List      | ✅ Done | `/tables`              |
+| QR Management   | ✅ Done | `/tables/[id]/qr`      |
+| Order List      | ✅ Done | `/orders`              |
+| Order Detail    | ✅ Done | Modal                  |
+| New Order       | ✅ Done | `/orders/new`          |
+| Menu Preview    | ✅ Done | `/menu/preview`        |
+| Kitchen Display | ✅ Done | `/kitchen`             |
+| Kitchen Monitor | ✅ Done | `/kitchen/monitor`     |
+| Payment         | ✅ Done | `/orders/[id]/payment` |
 
 ---
 
@@ -393,6 +436,22 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 4. ✅ feat(admin): translatable forms and get\*DisplayName helpers; Order create with locale
 5. ✅ docs: add Translate (i18n) to each phase in development-phases.md; simplify todo.md
 
+### Phase 4 (In Progress)
+
+1. ✅ feat(api): Payment module (manual), payment history, daily summary
+2. ✅ feat(admin): Payment processing page, receipt, payments history page
+3. ✅ feat(api): Unit tests (EventsService, WebSocketGateway, PaymentService)
+4. ✅ feat(admin): Unit tests (OrderReceipt, Payments page)
+5. ⚪ E2E tests, production deploy workflow – chưa làm
+
+### Phase 5 (Completed)
+
+1. ✅ feat(api): WebSocket gateway, EventsService, real-time order/kitchen/payment
+2. ✅ feat(api): Rate limiting, compression, auth/session throttling
+3. ✅ feat(admin): WebSocket client, WebSocketProvider, notification center
+4. ✅ feat(admin): Session timeout modal, activity-based refresh, auto-logout
+5. ✅ docs: Phase 5 completion - update todo.md and progress.md
+
 ---
 
 ## Notes
@@ -440,3 +499,19 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - **Translate (i18n):** Admin dùng next-intl, routing [locale], locale files vi/en; API trả về messageKey cho lỗi; Sidebar, Settings, Orders, Kitchen, Menu, Roles, Users đã dịch.
 - **Schema đa ngôn ngữ:** Category.name, MenuItem.name/description, Tenant.name, Role.name/description chuyển sang Json (vi/en); form nameVi/nameEn; helper get\*DisplayName(..., locale); Order snapshot menuItemName theo locale.
 - **Docs:** development-phases.md có mục Translate cho từng phase; todo.md rút gọn, đồng bộ với phases.
+
+### Phase 4 🟡
+
+- **Phase 4 đang ~75%**
+- Payment API + Admin UI hoàn thành (processing, receipt, history, split bill)
+- Unit tests: API (3 specs), Admin (2 tests)
+- E2E tests, production deploy workflow chưa có
+
+### Phase 5 ✅
+
+- **Phase 5 hoàn thành 100%**
+- API: WebSocket (Socket.io) với JWT auth, room management; EventsService emit real-time order/kitchen/payment
+- API: ThrottlerModule (login 5/min, session 30/min), compression gzip, ValidationPipe hardening
+- Admin: WebSocketProvider, useWebSocket, useOrderEvents; notification dropdown với badge, ScrollArea, mark as read
+- Admin: Session timeout warning modal, activity-based token refresh, auto-logout khi hết hạn
+- Admin: Skeleton components, connection status indicator, auto-reconnection

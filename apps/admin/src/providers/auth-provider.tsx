@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,8 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const router = useRouter();
+  const t = useTranslations('session');
+  const tCommon = useTranslations('UI.common');
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const [showPreExpiryModal, setShowPreExpiryModal] = React.useState(false);
@@ -218,16 +221,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle>Phiên sắp hết hạn</DialogTitle>
-            <DialogDescription>
-              Phiên làm việc sắp hết hạn. Bạn có muốn tiếp tục?
-            </DialogDescription>
+            <DialogTitle>{t('expiringTitle')}</DialogTitle>
+            <DialogDescription>{t('expiringMessage')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={logout}>
-              Đăng xuất
+              {tCommon('logout')}
             </Button>
-            <Button onClick={handlePreExpiryContinue}>Tiếp tục</Button>
+            <Button onClick={handlePreExpiryContinue}>{t('continue')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

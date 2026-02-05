@@ -6,6 +6,7 @@ import {
   AppNotFoundException,
 } from '../common/exceptions/app.exception';
 import { PaginatedResult } from '../common/types/pagination.types';
+import { EventsService } from '../events';
 import { OrderStatus, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
 
@@ -13,7 +14,10 @@ import { CreatePaymentDto, PaymentPaginationQueryDto } from './dto';
 
 @Injectable()
 export class PaymentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsService: EventsService,
+  ) {}
 
   async createManualPayment(
     tenantId: string,
@@ -59,7 +63,7 @@ export class PaymentService {
 
     const amount = new Prisma.Decimal(dto.amount);
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const paidAgg = await tx.payment.aggregate({
         where: { tenantId, orderId: order.id },
         _sum: { amount: true },
@@ -124,8 +128,31 @@ export class PaymentService {
         });
       }
 
-      return payment;
+      return { payment, orderFullyPaid: newRemaining.lte(0) };
     });
+    this.eventsService.emitPaymentCreated({
+      id: result.payment.id,
+      orderId: result.payment.orderId,
+      orderNumber: result.payment.order.orderNumber,
+      tenantId: result.payment.tenantId,
+      amount: Number(result.payment.amount),
+      method: result.payment.method,
+      status: result.orderFullyPaid ? 'completed' : 'partial',
+    });
+
+    if (result.orderFullyPaid) {
+      this.eventsService.emitPaymentCompleted({
+        id: result.payment.id,
+        orderId: result.payment.orderId,
+        orderNumber: result.payment.order.orderNumber,
+        tenantId: result.payment.tenantId,
+        amount: Number(result.payment.amount),
+        method: result.payment.method,
+        status: 'completed',
+      });
+    }
+
+    return result.payment;
   }
 
   async getPaymentsByOrder(orderId: string, tenantId: string) {

@@ -1,4 +1,5 @@
 /* global describe, it, expect, jest */
+import { EventsService } from '../events';
 import { OrderStatus, PaymentMethod, Prisma } from '../generated/prisma/client';
 
 import { PaymentService } from './payment.service';
@@ -17,6 +18,14 @@ function makeTx() {
     },
   };
 }
+
+const mockEventsService: Pick<
+  EventsService,
+  'emitPaymentCreated' | 'emitPaymentCompleted'
+> = {
+  emitPaymentCreated: jest.fn(),
+  emitPaymentCompleted: jest.fn(),
+};
 
 describe('PaymentService', () => {
   it('marks order PAID when total covered', async () => {
@@ -47,9 +56,13 @@ describe('PaymentService', () => {
       paidAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
+      order: { orderNumber: 'ORD-001' },
     });
 
-    const service = new PaymentService(prismaMock);
+    const service = new PaymentService(
+      prismaMock,
+      mockEventsService as unknown as EventsService,
+    );
 
     await service.createManualPayment(
       'tenant-1',

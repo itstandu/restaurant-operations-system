@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth';
 import { CategoryModule } from './category';
+import { EventsModule } from './events';
 import { KitchenModule } from './kitchen';
 import { MenuItemModule } from './menu-item';
 import { OrderModule } from './order';
@@ -16,6 +19,7 @@ import { RoleModule } from './role';
 import { TableModule } from './table';
 import { TenantModule } from './tenant';
 import { UserModule } from './user';
+import { WebSocketModule } from './websocket';
 
 @Module({
   imports: [
@@ -23,7 +27,14 @@ import { UserModule } from './user';
       isGlobal: true,
       envFilePath: '.env',
     }),
+    ThrottlerModule.forRoot([
+      { name: 'short', ttl: 1000, limit: 10 },
+      { name: 'medium', ttl: 10000, limit: 50 },
+      { name: 'long', ttl: 60000, limit: 200 },
+    ]),
     PrismaModule,
+    WebSocketModule,
+    EventsModule,
     TenantModule,
     UserModule,
     AuthModule,
@@ -38,6 +49,12 @@ import { UserModule } from './user';
     PaymentModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

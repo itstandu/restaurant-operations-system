@@ -51,10 +51,10 @@
 
 ## High (Sau MVP – Phase 4–5)
 
-- [ ] **Payment**: Manual payment API + Admin UI (processing, receipt, history)
-- [ ] **Testing & Deploy**: Unit/integration/E2E, production deploy (Phase 4)
-- [ ] **Refresh tokens**, token revocation, session timeout (Phase 5)
-- [ ] **Real-time**: WebSocket, live order/kitchen, notification center (Phase 5)
+- [x] **Payment**: Manual payment API + Admin UI (processing, receipt, history) ✅
+- [ ] **Testing & Deploy**: E2E tests, CI chạy test, production deploy (Phase 4) – Unit/integration đã có
+- [x] **Refresh tokens**, token revocation, session timeout (Phase 5) ✅
+- [x] **Real-time**: WebSocket, live order/kitchen, notification center (Phase 5) ✅
 
 ---
 
@@ -81,7 +81,7 @@
 
 **Còn lại cho MVP (Phase 4):** Manual payment, order history, testing, deployment.
 
-**Deferred (sau MVP):** Refresh token, custom roles, payment gateway, real-time (dùng polling cho MVP), reporting nâng cao, promotions, customer accounts.
+**Deferred (sau MVP):** Custom roles, payment gateway, reporting nâng cao, promotions, customer accounts.
 
 ---
 

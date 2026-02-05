@@ -130,6 +130,33 @@
     "CONFLICT": "Conflict",
     "INTERNAL_SERVER_ERROR": "Internal server error"
   },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications",
+    "markAllRead": "Mark all read",
+    "clearAll": "Clear all",
+    "newOrderTitle": "New Order",
+    "newOrderMessage": "Order {orderNumber} received",
+    "newOrderMessageWithTable": "Order {orderNumber} for {tableName}",
+    "orderReadyTitle": "Order Ready",
+    "orderReadyMessage": "Order {orderNumber} is ready to serve",
+    "orderReadyMessageWithTable": "Order {orderNumber} for {tableName} is ready",
+    "paymentReceivedTitle": "Payment Received",
+    "paymentReceivedMessage": "Payment of {amount} received for order {orderNumber}",
+    "orderCreated": "New order #{orderNumber}",
+    "orderStatusChanged": "Order #{orderNumber} changed to {status}",
+    "kitchenItemReady": "Item ready to serve",
+    "paymentReceived": "Payment {amount} received",
+    "connectionLost": "Connection lost",
+    "connectionRestored": "Connection restored"
+  },
+  "session": {
+    "expiringTitle": "Session Expiring",
+    "expiringMessage": "Your session is about to expire. Would you like to continue?",
+    "continue": "Continue",
+    "expiredTitle": "Session Expired",
+    "expiredMessage": "Your session has expired. Please login again."
+  },
   "UI": {
     "header": {
       "toggleMenu": "Toggle menu",
@@ -292,10 +319,8 @@
       "number": "Table Number",
       "numberPlaceholder": "e.g. 1, 2, A1...",
       "numberRequired": "Table number is required",
-      "capacity": "Capacity",
       "capacityPlaceholder": "4",
       "capacityRequired": "Capacity must be greater than 0",
-      "capacityLabel": "people",
       "status": "Status",
       "save": "Save",
       "cancel": "Cancel",

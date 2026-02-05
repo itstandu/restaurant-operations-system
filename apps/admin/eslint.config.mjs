@@ -9,4 +9,10 @@ export default [
       globals: { __dirname: 'readonly', process: 'readonly' },
     },
   },
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    languageOptions: {
+      globals: { process: 'readonly' },
+    },
+  },
 ];

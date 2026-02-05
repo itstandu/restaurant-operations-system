@@ -130,6 +130,33 @@
     "CONFLICT": "Dữ liệu xung đột",
     "INTERNAL_SERVER_ERROR": "Lỗi máy chủ"
   },
+  "notifications": {
+    "title": "Thông báo",
+    "empty": "Không có thông báo",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "clearAll": "Xóa tất cả",
+    "newOrderTitle": "Đơn hàng mới",
+    "newOrderMessage": "Đơn hàng {orderNumber} đã được tạo",
+    "newOrderMessageWithTable": "Đơn hàng {orderNumber} cho {tableName}",
+    "orderReadyTitle": "Đơn hàng sẵn sàng",
+    "orderReadyMessage": "Đơn hàng {orderNumber} đã sẵn sàng phục vụ",
+    "orderReadyMessageWithTable": "Đơn hàng {orderNumber} cho {tableName} đã sẵn sàng",
+    "paymentReceivedTitle": "Đã nhận thanh toán",
+    "paymentReceivedMessage": "Đã nhận {amount} cho đơn {orderNumber}",
+    "orderCreated": "Đơn hàng mới #{orderNumber}",
+    "orderStatusChanged": "Đơn #{orderNumber} chuyển sang {status}",
+    "kitchenItemReady": "Món đã sẵn sàng phục vụ",
+    "paymentReceived": "Thanh toán {amount} đã được ghi nhận",
+    "connectionLost": "Mất kết nối máy chủ",
+    "connectionRestored": "Đã kết nối lại"
+  },
+  "session": {
+    "expiringTitle": "Phiên sắp hết hạn",
+    "expiringMessage": "Phiên làm việc của bạn sắp hết hạn. Bạn có muốn tiếp tục?",
+    "continue": "Tiếp tục",
+    "expiredTitle": "Phiên đã hết hạn",
+    "expiredMessage": "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại."
+  },
   "UI": {
     "header": {
       "toggleMenu": "Mở/đóng menu",
@@ -292,10 +319,8 @@
       "number": "Số bàn",
       "numberPlaceholder": "Ví dụ: 1, 2, A1...",
       "numberRequired": "Số bàn không được để trống",
-      "capacity": "Sức chứa",
       "capacityPlaceholder": "4",
       "capacityRequired": "Sức chứa phải lớn hơn 0",
-      "capacityLabel": "người",
       "status": "Trạng thái",
       "save": "Lưu",
       "cancel": "Hủy",
