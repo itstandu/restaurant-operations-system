@@ -35,9 +35,10 @@ class WebSocketClient {
     }
 
     const apiUrl =
-      typeof window !== 'undefined'
+      process.env.NEXT_PUBLIC_API_URL ||
+      (typeof window !== 'undefined'
         ? window.location.origin.replace(':3333', ':8080')
-        : 'http://localhost:8080';
+        : 'http://localhost:8080');
 
     this.socket = io(apiUrl, {
       auth: {
@@ -60,6 +61,8 @@ class WebSocketClient {
 
   private setupEventHandlers(): void {
     if (!this.socket) return;
+
+    this.removeAllSocketListeners();
 
     this.socket.on('connect', () => {
       this.reconnectAttempts = 0;
@@ -88,13 +91,24 @@ class WebSocketClient {
 
     const allEvents = Object.values(WebSocketEvent);
     allEvents.forEach((event) => {
-      this.socket?.on(event, (data) => {
+      this.socket?.on(event, (data: unknown) => {
         this.emit(event, data);
       });
     });
 
-    this.socket.on('pong', (data) => {
+    this.socket.on('pong', (data: unknown) => {
       this.emit('pong', data);
+    });
+  }
+
+  private removeAllSocketListeners(): void {
+    if (!this.socket) return;
+    this.socket.off('connect');
+    this.socket.off('disconnect');
+    this.socket.off('connect_error');
+    this.socket.off('pong');
+    Object.values(WebSocketEvent).forEach((event) => {
+      this.socket?.off(event);
     });
   }
 
@@ -173,7 +187,11 @@ class WebSocketClient {
   private emit(event: string, data: unknown): void {
     const listeners = this.eventListeners.get(event);
     if (listeners) {
-      listeners.forEach((cb) => cb(data));
+      listeners.forEach((cb) => {
+        try {
+          cb(data);
+        } catch {}
+      });
     }
   }
 

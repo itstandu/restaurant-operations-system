@@ -83,7 +83,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           tenantId: string;
         };
         const notification: NotificationPayload = {
-          id: `order-${Date.now()}`,
+          id: `order-${crypto.randomUUID()}`,
           type: 'order',
           title: tRef.current('newOrderTitle'),
           message: payload.tableName
@@ -114,7 +114,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           tenantId: string;
         };
         const notification: NotificationPayload = {
-          id: `kitchen-${Date.now()}`,
+          id: `kitchen-${crypto.randomUUID()}`,
           type: 'kitchen',
           title: tRef.current('orderReadyTitle'),
           message: payload.tableName
@@ -145,7 +145,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           tenantId: string;
         };
         const notification: NotificationPayload = {
-          id: `payment-${Date.now()}`,
+          id: `payment-${crypto.randomUUID()}`,
           type: 'payment',
           title: tRef.current('paymentReceivedTitle'),
           message: tRef.current('paymentReceivedMessage', {

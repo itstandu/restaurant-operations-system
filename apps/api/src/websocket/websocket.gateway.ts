@@ -191,8 +191,8 @@ export class WebSocketGatewayService
     if (!client.user) {
       return { success: false, error: 'Not authenticated' };
     }
-    const tenantRoom = WebSocketRoom.tenant(client.user.tenantId);
-    if (!data.room.startsWith(tenantRoom.replace(':tenant', ''))) {
+    const tenantRoomPrefix = `tenant:${client.user.tenantId}`;
+    if (!data.room.startsWith(tenantRoomPrefix)) {
       return { success: false, error: 'Access denied to this room' };
     }
 
