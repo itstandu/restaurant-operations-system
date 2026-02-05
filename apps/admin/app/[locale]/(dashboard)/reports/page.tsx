@@ -128,7 +128,12 @@ export default function ReportsPage() {
       </div>
 
       <div className="flex items-center gap-4">
-        <Select value={period} onValueChange={(v: any) => setPeriod(v)}>
+        <Select
+          value={period}
+          onValueChange={(v) =>
+            setPeriod(v as 'daily' | 'weekly' | 'monthly' | 'custom')
+          }
+        >
           <SelectTrigger className="w-48">
             <Calendar className="mr-2 h-4 w-4" />
             <SelectValue />

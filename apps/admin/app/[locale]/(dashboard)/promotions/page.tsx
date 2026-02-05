@@ -31,7 +31,7 @@ export default function PromotionsPage() {
   const loadPromotions = useCallback(async () => {
     try {
       setLoading(true);
-      const filters: any = {};
+      const filters: { isActive?: boolean; search?: string } = {};
       if (filterActive !== 'all') {
         filters.isActive = filterActive === 'active';
       }
@@ -41,7 +41,6 @@ export default function PromotionsPage() {
       const data = await promotionsApi.getAll(filters);
       setPromotions(data);
     } catch {
-      // Error handling can be improved with toast notification
     } finally {
       setLoading(false);
     }

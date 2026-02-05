@@ -80,8 +80,6 @@ export default function NewPromotionPage() {
       await promotionsApi.create(dto);
       router.push(`/${locale}/promotions`);
     } catch {
-      // Error handling can be improved with toast notification
-      // For now, we just log and show basic error
     } finally {
       setLoading(false);
     }
@@ -191,7 +189,7 @@ export default function NewPromotionPage() {
                 <Label htmlFor="discountType">{t('discountType')} *</Label>
                 <Select
                   value={formData.discountType}
-                  onValueChange={(value: any) =>
+                  onValueChange={(value: 'PERCENTAGE' | 'FIXED' | 'BOGO') =>
                     setFormData({ ...formData, discountType: value })
                   }
                 >

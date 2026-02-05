@@ -633,7 +633,6 @@ export class OrderService {
       tenantId,
     };
 
-    // Search by order number or customer name
     if (searchDto.search) {
       where.OR = [
         { orderNumber: { contains: searchDto.search, mode: 'insensitive' } },
@@ -641,17 +640,14 @@ export class OrderService {
       ];
     }
 
-    // Filter by status
     if (searchDto.status) {
       where.status = searchDto.status;
     }
 
-    // Filter by table
     if (searchDto.tableId) {
       where.tableId = searchDto.tableId;
     }
 
-    // Filter by creation date range
     if (searchDto.startDate || searchDto.endDate) {
       where.createdAt = {};
       if (searchDto.startDate) {
@@ -662,7 +658,6 @@ export class OrderService {
       }
     }
 
-    // Filter by scheduled date range
     if (searchDto.scheduledStartDate || searchDto.scheduledEndDate) {
       where.scheduledFor = {};
       if (searchDto.scheduledStartDate) {
@@ -673,7 +668,6 @@ export class OrderService {
       }
     }
 
-    // Build orderBy
     const orderBy: Prisma.OrderOrderByWithRelationInput = {};
     const sortBy = searchDto.sortBy || 'createdAt';
     const sortOrder = searchDto.sortOrder || 'desc';
@@ -690,7 +684,7 @@ export class OrderService {
       where,
       include: DEFAULT_ORDER_INCLUDE,
       orderBy,
-      take: 100, // Limit to 100 results
+      take: 100,
     });
   }
 
@@ -701,7 +695,6 @@ export class OrderService {
   ) {
     const order = await this.findOne(tenantId, orderId);
 
-    // Only allow modification for PENDING or CONFIRMED orders
     if (
       order.status !== OrderStatus.PENDING &&
       order.status !== OrderStatus.CONFIRMED

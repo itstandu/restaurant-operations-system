@@ -47,7 +47,12 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { getOrderStatusLabel, STATUS_COLORS } from '@/lib/order-constants';
-import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
+import {
+  type Order,
+  ordersApi,
+  type OrdersQueryParams,
+  type OrderStatus,
+} from '@/lib/orders-api';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
 import { cn, formatDate, formatPrice, getElapsedTime } from '@/lib/utils';
 
@@ -210,12 +215,10 @@ export default function OrdersPage() {
     }
   };
 
-  const handleAdvancedSearch = (params: any) => {
-    // Update filters based on advanced search params
+  const handleAdvancedSearch = (params: OrdersQueryParams) => {
     if (params.search) setSearch(params.search);
     if (params.status) setStatusFilter(params.status);
     if (params.tableId) setTableFilter(params.tableId);
-    // Note: scheduledFor and other advanced params would need backend support
     setPage(1);
   };
 
@@ -240,7 +243,7 @@ export default function OrdersPage() {
         t('items'),
         t('total'),
         t('status'),
-        'Date', // Keep English for CSV
+        'Date',
         t('note'),
       ];
 

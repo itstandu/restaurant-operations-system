@@ -22,7 +22,6 @@ export class PromotionService {
   constructor(private prisma: PrismaService) {}
 
   async create(tenantId: string, dto: CreatePromotionDto) {
-    // Check if code already exists for this tenant
     const existing = await this.prisma.promotion.findUnique({
       where: {
         tenantId_code: {
@@ -38,7 +37,6 @@ export class PromotionService {
       );
     }
 
-    // Validate date range
     const startDate = new Date(dto.startDate);
     const endDate = new Date(dto.endDate);
 
@@ -50,8 +48,8 @@ export class PromotionService {
       data: {
         tenantId,
         code: dto.code,
-        name: dto.name as any,
-        description: dto.description as any,
+        name: dto.name as unknown as Prisma.InputJsonValue,
+        description: dto.description as unknown as Prisma.InputJsonValue,
         discountType: dto.discountType,
         discountValue: new Prisma.Decimal(dto.discountValue),
         minOrderAmount: dto.minOrderAmount
@@ -125,7 +123,6 @@ export class PromotionService {
   async update(tenantId: string, id: string, dto: UpdatePromotionDto) {
     await this.findOne(tenantId, id);
 
-    // If code is being changed, check uniqueness
     if (dto.code) {
       const existing = await this.prisma.promotion.findFirst({
         where: {
@@ -143,7 +140,6 @@ export class PromotionService {
       }
     }
 
-    // Validate date range if provided
     if (dto.startDate || dto.endDate) {
       const promotion = await this.findOne(tenantId, id);
       const startDate = dto.startDate
@@ -159,9 +155,12 @@ export class PromotionService {
     const updateData: Prisma.PromotionUpdateInput = {};
 
     if (dto.code) updateData.code = dto.code;
-    if (dto.name) updateData.name = dto.name as any;
+    if (dto.name) {
+      updateData.name = dto.name as unknown as Prisma.InputJsonValue;
+    }
     if (dto.description !== undefined) {
-      updateData.description = dto.description as any;
+      updateData.description =
+        dto.description as unknown as Prisma.InputJsonValue;
     }
     if (dto.discountType) updateData.discountType = dto.discountType;
     if (dto.discountValue !== undefined) {
@@ -207,7 +206,6 @@ export class PromotionService {
     try {
       const promotion = await this.findByCode(tenantId, dto.code);
 
-      // Validate promotion
       const now = new Date();
 
       if (!promotion.isActive) {
@@ -245,7 +243,6 @@ export class PromotionService {
         };
       }
 
-      // Check minimum order amount
       if (
         promotion.minOrderAmount !== null &&
         dto.subtotal < promotion.minOrderAmount.toNumber()
@@ -257,14 +254,12 @@ export class PromotionService {
         };
       }
 
-      // Calculate discount
       let discountAmount = 0;
 
       switch (promotion.discountType) {
         case DiscountType.PERCENTAGE:
           discountAmount =
             (dto.subtotal * promotion.discountValue.toNumber()) / 100;
-          // Apply max discount cap if set
           if (
             promotion.maxDiscountAmount !== null &&
             discountAmount > promotion.maxDiscountAmount.toNumber()
@@ -281,14 +276,11 @@ export class PromotionService {
           break;
 
         case DiscountType.BOGO:
-          // Buy One Get One logic
-          // Find applicable items
           if (promotion.applicableItems.length > 0) {
             const applicableOrderItems = dto.items.filter((item) =>
               promotion.applicableItems.includes(item.menuItemId),
             );
 
-            // For each pair of applicable items, give one free (cheapest in pair)
             for (const item of applicableOrderItems) {
               if (item.quantity >= 2) {
                 const pairs = Math.floor(item.quantity / 2);
@@ -302,12 +294,11 @@ export class PromotionService {
           throw new BadRequestException('Invalid discount type');
       }
 
-      // Ensure discount doesn't exceed subtotal
       discountAmount = Math.min(discountAmount, dto.subtotal);
 
       return {
         valid: true,
-        discountAmount: Math.round(discountAmount * 100) / 100, // Round to 2 decimals
+        discountAmount: Math.round(discountAmount * 100) / 100,
         promotion: {
           id: promotion.id,
           code: promotion.code,
