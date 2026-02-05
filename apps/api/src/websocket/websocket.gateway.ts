@@ -207,6 +207,14 @@ export class WebSocketGatewayService
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: { room: string },
   ) {
+    if (!client.user) {
+      return { success: false, error: 'Not authenticated' };
+    }
+    const tenantRoomPrefix = `tenant:${client.user.tenantId}`;
+    if (!data.room.startsWith(tenantRoomPrefix)) {
+      return { success: false, error: 'Access denied to this room' };
+    }
+
     await client.leave(data.room);
     this.logger.debug(`Client ${client.id} left room: ${data.room}`);
 

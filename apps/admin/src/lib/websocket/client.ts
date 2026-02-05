@@ -190,7 +190,9 @@ class WebSocketClient {
       listeners.forEach((cb) => {
         try {
           cb(data);
-        } catch {}
+        } catch (error) {
+          this.emit('listener:error', { event, error });
+        }
       });
     }
   }

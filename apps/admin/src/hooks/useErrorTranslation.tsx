@@ -4,19 +4,22 @@ import { useTranslations } from 'next-intl';
 
 import { getErrorMessageKey } from '@/lib/api-client';
 
+/** Hook to translate API error messages using messageKey and next-intl. */
 export function useErrorTranslation() {
   const t = useTranslations();
 
   const translateError = (error: unknown): string => {
     const { messageKey, metadata } = getErrorMessageKey(error);
-    const out =
-      metadata != null
-        ? (t as (k: string, v: Record<string, string | number>) => string)(
-            messageKey,
-            metadata as Record<string, string | number>,
-          )
-        : t(messageKey as never);
-    return out || t('COMMON.ERROR');
+    try {
+      if (metadata != null) {
+        const out = t(messageKey, metadata as Record<string, string | number>);
+        return out || t('COMMON.ERROR');
+      }
+      const out = t(messageKey);
+      return out || t('COMMON.ERROR');
+    } catch {
+      return t('COMMON.ERROR');
+    }
   };
 
   return { translateError };
