@@ -43,6 +43,7 @@ export function AdvancedSearchDialog({
   tables,
 }: AdvancedSearchDialogProps) {
   const t = useTranslations('UI.orders');
+  const tCommon = useTranslations('UI.common');
   const [formData, setFormData] = React.useState<OrdersQueryParams>({
     search: '',
     status: undefined,
@@ -331,7 +332,7 @@ export function AdvancedSearchDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={handleReset}>
-              Đặt lại
+              {tCommon('reset')}
             </Button>
             <Button type="submit">{t('search')}</Button>
           </DialogFooter>
