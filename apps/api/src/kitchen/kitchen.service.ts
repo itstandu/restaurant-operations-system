@@ -209,16 +209,11 @@ export class KitchenService {
         },
       });
     });
-
-    // Emit real-time event after transaction commits
-    if (updatedOrder) {
-      this.eventsService.emitKitchenItemStatusChanged(
-        updatedOrder,
-        { id: itemId, menuItemName: item.menuItemName, status: dto.status },
-        previousStatus,
-      );
-    }
-
+    this.eventsService.emitKitchenItemStatusChanged(
+      updatedOrder,
+      { id: itemId, menuItemName: item.menuItemName, status: dto.status },
+      previousStatus,
+    );
     return updatedOrder;
   }
 

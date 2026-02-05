@@ -34,8 +34,6 @@ export class EventsService {
 
   constructor(private readonly wsGateway: WebSocketGatewayService) {}
 
-  // === ORDER EVENTS ===
-
   emitOrderCreated(order: OrderWithDetails) {
     const payload: OrderEventPayload = {
       orderId: order.id,
@@ -54,8 +52,6 @@ export class EventsService {
       WebSocketEvent.ORDER_CREATED,
       payload,
     );
-
-    // Also emit to kitchen if order is new
     this.emitKitchenNewOrder(order);
 
     this.logger.debug(`Emitted order:created for order ${order.orderNumber}`);
@@ -80,8 +76,6 @@ export class EventsService {
       WebSocketEvent.ORDER_STATUS_CHANGED,
       payload,
     );
-
-    // Emit specific events based on status
     if (order.status === OrderStatus.CONFIRMED) {
       this.emitKitchenNewOrder(order);
     } else if (order.status === OrderStatus.READY) {
@@ -137,8 +131,6 @@ export class EventsService {
     this.logger.debug(`Emitted order:updated for order ${order.orderNumber}`);
   }
 
-  // === KITCHEN EVENTS ===
-
   emitKitchenNewOrder(order: OrderWithDetails) {
     const payload: KitchenEventPayload = {
       orderId: order.id,
@@ -192,8 +184,6 @@ export class EventsService {
       WebSocketEvent.KITCHEN_ITEM_STATUS_CHANGED,
       payload,
     );
-
-    // Also emit to tenant room for order list updates
     this.wsGateway.emitToTenant(
       order.tenantId,
       WebSocketEvent.KITCHEN_ITEM_STATUS_CHANGED,
@@ -204,8 +194,6 @@ export class EventsService {
       `Emitted kitchen:item_status_changed for item ${item.menuItemName}: ${previousStatus} -> ${item.status}`,
     );
   }
-
-  // === PAYMENT EVENTS ===
 
   emitPaymentCreated(payment: {
     id: string;
@@ -269,8 +257,6 @@ export class EventsService {
     );
   }
 
-  // === NOTIFICATION EVENTS ===
-
   emitNotification(
     tenantId: string,
     notification: Omit<NotificationPayload, 'tenantId'>,
@@ -297,7 +283,6 @@ export class EventsService {
     this.logger.debug(`Emitted notification: ${notification.title}`);
   }
 
-  // Helper method
   private toNumber(value: { toNumber?: () => number } | number): number {
     if (typeof value === 'number') return value;
     if (typeof value?.toNumber === 'function') return value.toNumber();

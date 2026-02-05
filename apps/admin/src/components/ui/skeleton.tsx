@@ -12,7 +12,6 @@ function Skeleton({
   );
 }
 
-// Common skeleton patterns
 function SkeletonCard({ className }: { className?: string }) {
   return (
     <div className={cn('rounded-lg border bg-card p-6', className)}>
@@ -28,7 +27,6 @@ function SkeletonCard({ className }: { className?: string }) {
 function SkeletonTable({ rows = 5 }: { rows?: number }) {
   return (
     <div className="rounded-lg border">
-      {/* Header */}
       <div className="border-b bg-muted/50 p-4">
         <div className="flex gap-4">
           <Skeleton className="h-4 w-24" />
@@ -37,7 +35,6 @@ function SkeletonTable({ rows = 5 }: { rows?: number }) {
           <Skeleton className="h-4 w-16" />
         </div>
       </div>
-      {/* Rows */}
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}

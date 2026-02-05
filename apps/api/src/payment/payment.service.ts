@@ -130,8 +130,6 @@ export class PaymentService {
 
       return { payment, orderFullyPaid: newRemaining.lte(0) };
     });
-
-    // Emit real-time events after transaction commits
     this.eventsService.emitPaymentCreated({
       id: result.payment.id,
       orderId: result.payment.orderId,

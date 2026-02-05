@@ -218,8 +218,6 @@ export class OrderStateMachineService {
 
       return order;
     });
-
-    // Emit real-time event after transaction commits
     this.eventsService.emitOrderStatusChanged(updatedOrder, fromStatus);
 
     return updatedOrder;

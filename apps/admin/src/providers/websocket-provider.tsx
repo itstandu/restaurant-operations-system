@@ -48,7 +48,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
-    // Connection status handler
     const unsubStatus = wsClient.on('connection:status', (data: unknown) => {
       const { connected } = data as { connected: boolean };
       setIsConnected(connected);
@@ -57,7 +56,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    // Connected handler
     const unsubConnected = wsClient.on(
       WebSocketEvent.CONNECTED,
       (data: unknown) => {
@@ -65,7 +63,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       },
     );
 
-    // Notification handler
     const unsubNotification = wsClient.on(
       WebSocketEvent.NOTIFICATION,
       (data: unknown) => {
@@ -77,7 +74,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       },
     );
 
-    // Auto-generate notifications from order events
     const unsubOrderCreated = wsClient.on(
       WebSocketEvent.ORDER_CREATED,
       (data: unknown) => {
@@ -167,7 +163,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       },
     );
 
-    // Initial connection check
     setIsConnected(wsClient.isConnected);
     setConnectionInfo(wsClient.getConnectionInfo());
 

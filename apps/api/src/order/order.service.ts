@@ -260,8 +260,6 @@ export class OrderService {
 
       return createdOrder;
     });
-
-    // Emit real-time event after transaction commits
     this.eventsService.emitOrderCreated(newOrder);
 
     return newOrder;

@@ -114,8 +114,6 @@ export class WebSocketGatewayService
       };
 
       this.connectedClients.set(client.id, client);
-
-      // Auto-join tenant room
       const tenantRoom = WebSocketRoom.tenant(payload.tenantId);
       await client.join(tenantRoom);
 
@@ -146,19 +144,16 @@ export class WebSocketGatewayService
   }
 
   private extractToken(client: Socket): string | null {
-    // Try auth header first
     const authHeader = client.handshake.headers.authorization;
     if (authHeader?.startsWith('Bearer ')) {
       return authHeader.slice(7);
     }
 
-    // Try query param
     const queryToken = client.handshake.query.token;
     if (typeof queryToken === 'string') {
       return queryToken;
     }
 
-    // Try cookie
     const cookies = client.handshake.headers.cookie;
     if (cookies) {
       const accessTokenCookie = cookies
@@ -196,8 +191,6 @@ export class WebSocketGatewayService
     if (!client.user) {
       return { success: false, error: 'Not authenticated' };
     }
-
-    // Validate room access - only allow joining rooms within same tenant
     const tenantRoom = WebSocketRoom.tenant(client.user.tenantId);
     if (!data.room.startsWith(tenantRoom.replace(':tenant', ''))) {
       return { success: false, error: 'Access denied to this room' };
@@ -224,8 +217,6 @@ export class WebSocketGatewayService
   handlePing() {
     return { event: 'pong', data: { timestamp: Date.now() } };
   }
-
-  // === PUBLIC METHODS FOR EMITTING EVENTS ===
 
   emitToTenant(tenantId: string, event: string, data: unknown) {
     const room = WebSocketRoom.tenant(tenantId);

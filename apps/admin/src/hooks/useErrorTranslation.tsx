@@ -12,19 +12,7 @@ export function useErrorTranslation() {
 
   const translateError = (error: unknown): string => {
     const { messageKey, metadata } = getErrorMessageKey(error);
-
-    // Try to get translation with metadata
-    try {
-      return t(messageKey as any, metadata);
-    } catch {
-      // Fallback to key without metadata
-      try {
-        return t(messageKey as any);
-      } catch {
-        // Final fallback to generic error
-        return t('COMMON.ERROR');
-      }
-    }
+    return t(messageKey as any, metadata) || t('COMMON.ERROR');
   };
 
   return { translateError };

@@ -40,7 +40,6 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Enable compression for better performance
   app.use(compression());
 
   app.use(cookieParser());

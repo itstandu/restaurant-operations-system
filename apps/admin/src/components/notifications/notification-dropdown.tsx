@@ -162,7 +162,6 @@ export function NotificationDropdown() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        {/* Header */}
         <div className="flex items-center justify-between px-3 py-2 border-b">
           <div className="flex items-center gap-2">
             <span className="font-semibold">{t('title')}</span>
@@ -187,7 +186,6 @@ export function NotificationDropdown() {
           </div>
         </div>
 
-        {/* Notification List */}
         <ScrollArea className="h-[400px]">
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
@@ -207,7 +205,6 @@ export function NotificationDropdown() {
           )}
         </ScrollArea>
 
-        {/* Footer */}
         {notifications.length > 0 && (
           <>
             <DropdownMenuSeparator />

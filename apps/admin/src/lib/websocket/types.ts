@@ -1,15 +1,9 @@
-// WebSocket event names (must match API)
 export const WebSocketEvent = {
-  // Connection events
   CONNECTED: 'connected',
   DISCONNECTED: 'disconnected',
   ERROR: 'error',
-
-  // Room events
   JOIN_ROOM: 'join:room',
   LEAVE_ROOM: 'leave:room',
-
-  // Order events
   ORDER_CREATED: 'order:created',
   ORDER_UPDATED: 'order:updated',
   ORDER_STATUS_CHANGED: 'order:status_changed',
@@ -18,20 +12,12 @@ export const WebSocketEvent = {
   ORDER_CANCELLED: 'order:cancelled',
   ORDER_COMPLETED: 'order:completed',
   ORDER_PAID: 'order:paid',
-
-  // Kitchen events
   KITCHEN_NEW_ORDER: 'kitchen:new_order',
   KITCHEN_ITEM_STATUS_CHANGED: 'kitchen:item_status_changed',
   KITCHEN_ORDER_READY: 'kitchen:order_ready',
-
-  // Payment events
   PAYMENT_CREATED: 'payment:created',
   PAYMENT_COMPLETED: 'payment:completed',
-
-  // Table events
   TABLE_STATUS_CHANGED: 'table:status_changed',
-
-  // Notification events
   NOTIFICATION: 'notification',
   NOTIFICATION_READ: 'notification:read',
   NOTIFICATION_CLEAR: 'notification:clear',
@@ -40,7 +26,6 @@ export const WebSocketEvent = {
 export type WebSocketEventType =
   (typeof WebSocketEvent)[keyof typeof WebSocketEvent];
 
-// Room naming conventions
 export const WebSocketRoom = {
   tenant: (tenantId: string) => `tenant:${tenantId}`,
   kitchen: (tenantId: string) => `tenant:${tenantId}:kitchen`,
@@ -52,7 +37,6 @@ export const WebSocketRoom = {
   user: (userId: string) => `user:${userId}`,
 } as const;
 
-// Event payload types
 export interface OrderEventPayload {
   orderId: string;
   orderNumber: string;

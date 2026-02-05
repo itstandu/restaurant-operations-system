@@ -29,7 +29,6 @@ export function useWebSocket(
   );
 
   useEffect(() => {
-    // Set up connection status listener
     const unsubscribeStatus = wsClient.on(
       'connection:status',
       (data: unknown) => {
@@ -45,7 +44,6 @@ export function useWebSocket(
       setConnectionInfo(data as ConnectionInfo);
     });
 
-    // Auto-connect if enabled
     if (autoConnect && !wsClient.isConnected) {
       wsClient.connect();
     }
@@ -83,7 +81,6 @@ export function useWebSocket(
   };
 }
 
-// Hook for subscribing to specific WebSocket events
 export function useWebSocketEvent<T = unknown>(
   event: string,
   callback: (data: T) => void,
@@ -104,7 +101,6 @@ export function useWebSocketEvent<T = unknown>(
   }, [event]);
 }
 
-// Hook for order-related events
 export function useOrderEvents(callbacks: {
   onOrderCreated?: (data: unknown) => void;
   onOrderUpdated?: (data: unknown) => void;
@@ -159,7 +155,6 @@ export function useOrderEvents(callbacks: {
   }, []);
 }
 
-// Hook for kitchen-related events
 export function useKitchenEvents(callbacks: {
   onNewOrder?: (data: unknown) => void;
   onItemStatusChanged?: (data: unknown) => void;
@@ -196,7 +191,6 @@ export function useKitchenEvents(callbacks: {
   }, []);
 }
 
-// Hook for payment-related events
 export function usePaymentEvents(callbacks: {
   onPaymentCreated?: (data: unknown) => void;
   onPaymentCompleted?: (data: unknown) => void;

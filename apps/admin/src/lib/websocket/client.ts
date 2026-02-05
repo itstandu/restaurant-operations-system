@@ -34,7 +34,6 @@ class WebSocketClient {
       return;
     }
 
-    // Connect to API server (same origin or configured URL)
     const apiUrl =
       typeof window !== 'undefined'
         ? window.location.origin.replace(':3333', ':8080')
@@ -80,8 +79,6 @@ class WebSocketClient {
     this.socket.on(WebSocketEvent.CONNECTED, (data: ConnectionInfo) => {
       this.connectionInfo = data;
       this.emit(WebSocketEvent.CONNECTED, data);
-
-      // Auto-join kitchen room if needed
       this.joinRoom(WebSocketRoom.kitchen(data.tenantId));
     });
 
@@ -89,7 +86,6 @@ class WebSocketClient {
       this.emit(WebSocketEvent.ERROR, data);
     });
 
-    // Forward all events to registered listeners
     const allEvents = Object.values(WebSocketEvent);
     allEvents.forEach((event) => {
       this.socket?.on(event, (data) => {
@@ -97,7 +93,6 @@ class WebSocketClient {
       });
     });
 
-    // Handle ping/pong for heartbeat
     this.socket.on('pong', (data) => {
       this.emit('pong', data);
     });
@@ -118,7 +113,6 @@ class WebSocketClient {
     this.connect();
   }
 
-  // Room management
   joinRoom(
     room: string,
   ): Promise<{ success: boolean; room?: string; error?: string }> {
@@ -155,7 +149,6 @@ class WebSocketClient {
     });
   }
 
-  // Event subscription
   on(event: string, callback: EventCallback): () => void {
     if (!this.eventListeners.has(event)) {
       this.eventListeners.set(event, new Set());
@@ -164,8 +157,6 @@ class WebSocketClient {
     if (listeners) {
       listeners.add(callback);
     }
-
-    // Return unsubscribe function
     return () => {
       this.eventListeners.get(event)?.delete(callback);
     };
@@ -182,15 +173,10 @@ class WebSocketClient {
   private emit(event: string, data: unknown): void {
     const listeners = this.eventListeners.get(event);
     if (listeners) {
-      listeners.forEach((callback) => {
-        try {
-          callback(data);
-        } catch {}
-      });
+      listeners.forEach((cb) => cb(data));
     }
   }
 
-  // Utility
   ping(): void {
     this.socket?.emit('ping');
   }
@@ -200,7 +186,6 @@ class WebSocketClient {
   }
 }
 
-// Singleton instance
 export const wsClient = new WebSocketClient();
 
 export default wsClient;
