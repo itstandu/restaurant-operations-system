@@ -158,4 +158,44 @@ export class RoleService {
 
     return this.prisma.role.delete({ where: { id } });
   }
+
+  async duplicate(id: string, tenantId: string) {
+    const sourceRole = await this.findOne(id, tenantId);
+
+    const sourceName = sourceRole.name as Record<string, string>;
+    const newName: Record<string, string> = {};
+    for (const [locale, text] of Object.entries(sourceName)) {
+      newName[locale] = `${text} (Copy)`;
+    }
+
+    const permissionIds =
+      sourceRole.rolePermissions?.map((rp) => rp.permissionId) ?? [];
+
+    return this.create({
+      tenantId,
+      name: newName,
+      description: sourceRole.description as Record<string, string> | undefined,
+      permissionIds,
+      isSystemRole: false,
+    });
+  }
+
+  async getStatistics(id: string, tenantId: string) {
+    const role = await this.findOne(id, tenantId);
+
+    const userCount = await this.prisma.userRole.count({
+      where: { roleId: id },
+    });
+
+    const permissionCount = role.rolePermissions?.length ?? 0;
+
+    return {
+      roleId: id,
+      roleName: role.name,
+      userCount,
+      permissionCount,
+      isSystemRole: role.isSystemRole,
+      createdAt: role.createdAt,
+    };
+  }
 }

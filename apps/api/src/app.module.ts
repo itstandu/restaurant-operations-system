@@ -15,6 +15,7 @@ import { PaymentModule } from './payment';
 import { PermissionModule } from './permission';
 import { PrismaModule } from './prisma';
 import { QRCodeModule } from './qr-code';
+import { ReportsModule } from './reports';
 import { RoleModule } from './role';
 import { TableModule } from './table';
 import { TenantModule } from './tenant';
@@ -47,6 +48,7 @@ import { WebSocketModule } from './websocket';
     OrderModule,
     KitchenModule,
     PaymentModule,
+    ReportsModule,
   ],
   controllers: [AppController],
   providers: [
