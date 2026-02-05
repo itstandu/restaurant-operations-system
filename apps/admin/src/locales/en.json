@@ -262,6 +262,7 @@
       "noRoles": "No roles yet",
       "noRolesDesc": "Add a new role to get started",
       "edit": "Edit",
+      "duplicate": "Duplicate",
       "delete": "Delete",
       "deleteTitle": "Delete Role",
       "deleteMessage": "Are you sure you want to delete role \"{name}\"? This action cannot be undone.",

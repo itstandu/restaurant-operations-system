@@ -262,6 +262,7 @@
       "noRoles": "Chưa có vai trò nào",
       "noRolesDesc": "Thêm vai trò mới để bắt đầu",
       "edit": "Chỉnh sửa",
+      "duplicate": "Nhân bản",
       "delete": "Xóa",
       "deleteTitle": "Xóa vai trò",
       "deleteMessage": "Bạn có chắc muốn xóa vai trò \"{name}\"? Hành động này không thể hoàn tác.",

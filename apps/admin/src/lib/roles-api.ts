@@ -48,6 +48,23 @@ export const rolesApi = {
   delete: async (id: string): Promise<void> => {
     return api.delete<void>(`/roles/${id}`);
   },
+
+  duplicate: async (id: string): Promise<Role> => {
+    return api.post<Role>(`/roles/${id}/duplicate`, {});
+  },
+
+  getStatistics: async (
+    id: string,
+  ): Promise<{
+    roleId: string;
+    roleName: Record<string, string>;
+    userCount: number;
+    permissionCount: number;
+    isSystemRole: boolean;
+    createdAt: string;
+  }> => {
+    return api.get(`/roles/${id}/statistics`);
+  },
 };
 
 export const permissionsApi = {
