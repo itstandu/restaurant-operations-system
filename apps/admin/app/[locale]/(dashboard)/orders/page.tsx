@@ -9,7 +9,9 @@ import {
   Clock,
   CreditCard,
   Download,
+  Edit,
   Eye,
+  Filter,
   MoreHorizontal,
   Plus,
   Search,
@@ -19,6 +21,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
+import { AdvancedSearchDialog } from '@/components/orders/advanced-search-dialog';
+import { ModifyOrderDialog } from '@/components/orders/modify-order-dialog';
 import {
   Button,
   Card,
@@ -71,6 +75,9 @@ export default function OrdersPage() {
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
   const [orderToCancel, setOrderToCancel] = React.useState<Order | null>(null);
   const [isExporting, setIsExporting] = React.useState(false);
+  const [advancedSearchOpen, setAdvancedSearchOpen] = React.useState(false);
+  const [modifyDialogOpen, setModifyDialogOpen] = React.useState(false);
+  const [orderToModify, setOrderToModify] = React.useState<Order | null>(null);
 
   const STATUS_TABS: { label: string; value: OrderStatus | 'ALL' }[] = [
     { label: t('statusAll'), value: 'ALL' },
@@ -155,6 +162,24 @@ export default function OrdersPage() {
     },
   });
 
+  const modifyMutation = useMutation({
+    mutationFn: ({
+      id,
+      modifyData,
+    }: {
+      id: string;
+      modifyData: { customerName?: string; note?: string };
+    }) => ordersApi.modify(id, modifyData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      toast({
+        title: t('modifySuccess'),
+      });
+      setModifyDialogOpen(false);
+      setOrderToModify(null);
+    },
+  });
+
   const handleViewOrder = (order: Order) => {
     setSelectedOrder(order);
     setDetailDialogOpen(true);
@@ -169,6 +194,29 @@ export default function OrdersPage() {
     if (orderToCancel) {
       cancelMutation.mutate({ id: orderToCancel.id });
     }
+  };
+
+  const handleModifyClick = (order: Order) => {
+    setOrderToModify(order);
+    setModifyDialogOpen(true);
+  };
+
+  const handleModifySubmit = async (modifyData: {
+    customerName?: string;
+    note?: string;
+  }) => {
+    if (orderToModify) {
+      await modifyMutation.mutateAsync({ id: orderToModify.id, modifyData });
+    }
+  };
+
+  const handleAdvancedSearch = (params: any) => {
+    // Update filters based on advanced search params
+    if (params.search) setSearch(params.search);
+    if (params.status) setStatusFilter(params.status);
+    if (params.tableId) setTableFilter(params.tableId);
+    // Note: scheduledFor and other advanced params would need backend support
+    setPage(1);
   };
 
   const handleExportCSV = async () => {
@@ -257,6 +305,10 @@ export default function OrdersPage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setAdvancedSearchOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {t('advancedSearch')}
+          </Button>
           <Button
             variant="outline"
             onClick={handleExportCSV}
@@ -495,6 +547,17 @@ export default function OrdersPage() {
                             <Eye className="mr-2 h-4 w-4" />
                             {t('viewDetails')}
                           </DropdownMenuItem>
+
+                          {(order.status === 'PENDING' ||
+                            order.status === 'CONFIRMED') && (
+                            <DropdownMenuItem
+                              onClick={() => handleModifyClick(order)}
+                            >
+                              <Edit className="mr-2 h-4 w-4" />
+                              {t('modifyOrder')}
+                            </DropdownMenuItem>
+                          )}
+
                           <DropdownMenuSeparator />
 
                           {order.status === 'PENDING' && (
@@ -590,6 +653,20 @@ export default function OrdersPage() {
         confirmText={t('cancel')}
         variant="danger"
         isLoading={cancelMutation.isPending}
+      />
+
+      <AdvancedSearchDialog
+        open={advancedSearchOpen}
+        onOpenChange={setAdvancedSearchOpen}
+        onSearch={handleAdvancedSearch}
+        tables={tables}
+      />
+
+      <ModifyOrderDialog
+        order={orderToModify}
+        open={modifyDialogOpen}
+        onOpenChange={setModifyDialogOpen}
+        onModify={handleModifySubmit}
       />
     </div>
   );

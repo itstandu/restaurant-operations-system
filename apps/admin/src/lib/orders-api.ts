@@ -53,6 +53,7 @@ export interface Order {
   completedAt?: string | null;
   paidAt?: string | null;
   cancelledAt?: string | null;
+  scheduledFor?: string | null;
   items: OrderItem[];
   table?: {
     id: string;
@@ -84,6 +85,7 @@ export interface CreateOrderDto {
   note?: string;
   items: CreateOrderItemDto[];
   locale?: string;
+  scheduledFor?: string;
 }
 
 export interface UpdateOrderDto {
@@ -112,6 +114,10 @@ export interface OrdersQueryParams {
   tableId?: string;
   startDate?: string;
   endDate?: string;
+  scheduledStartDate?: string;
+  scheduledEndDate?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface OrderStatistics {
@@ -229,5 +235,35 @@ export const ordersApi = {
 
   getStatistics: async (): Promise<OrderStatistics> => {
     return api.get<OrderStatistics>('/orders/statistics');
+  },
+
+  search: async (
+    params: OrdersQueryParams,
+  ): Promise<PaginatedResponse<Order>> => {
+    const searchParams = new URLSearchParams();
+    if (params.page) searchParams.set('page', String(params.page));
+    if (params.limit) searchParams.set('limit', String(params.limit));
+    if (params.search) searchParams.set('search', params.search);
+    if (params.status) searchParams.set('status', params.status);
+    if (params.tableId) searchParams.set('tableId', params.tableId);
+    if (params.startDate) searchParams.set('startDate', params.startDate);
+    if (params.endDate) searchParams.set('endDate', params.endDate);
+    if (params.scheduledStartDate) {
+      searchParams.set('scheduledStartDate', params.scheduledStartDate);
+    }
+    if (params.scheduledEndDate) {
+      searchParams.set('scheduledEndDate', params.scheduledEndDate);
+    }
+    if (params.sortBy) searchParams.set('sortBy', params.sortBy);
+    if (params.sortOrder) searchParams.set('sortOrder', params.sortOrder);
+
+    return api.post<PaginatedResponse<Order>>('/orders/search', params);
+  },
+
+  modify: async (
+    id: string,
+    data: { customerName?: string; note?: string },
+  ): Promise<Order> => {
+    return api.patch<Order>(`/orders/${id}/modify`, data);
   },
 };

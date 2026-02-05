@@ -412,7 +412,22 @@
       "statsReady": "Sẵn sàng",
       "statsCompleted": "Hoàn thành hôm nay",
       "note": "Ghi chú",
-      "customerName": "Tên khách hàng"
+      "customerName": "Tên khách hàng",
+      "advancedSearch": "Tìm kiếm nâng cao",
+      "advancedSearchTitle": "Tìm kiếm đơn hàng nâng cao",
+      "scheduledFor": "Lên lịch lúc",
+      "scheduledOrders": "Đơn hàng đã lên lịch",
+      "scheduledStartDate": "Từ ngày lên lịch",
+      "scheduledEndDate": "Đến ngày lên lịch",
+      "modifyOrder": "Chỉnh sửa đơn",
+      "modifyOrderTitle": "Chỉnh sửa đơn hàng",
+      "modifyOrderDesc": "Chỉ cho phép sửa tên khách và ghi chú (đơn PENDING/CONFIRMED)",
+      "modifySuccess": "Đã cập nhật đơn hàng",
+      "cannotModify": "Không thể chỉnh sửa đơn hàng này",
+      "sortBy": "Sắp xếp theo",
+      "sortOrder": "Thứ tự",
+      "sortAsc": "Tăng dần",
+      "sortDesc": "Giảm dần"
     },
     "orderHistory": {
       "title": "Lịch sử đơn hàng",
