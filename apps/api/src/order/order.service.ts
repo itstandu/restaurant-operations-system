@@ -17,7 +17,9 @@ import { PrismaService } from '../prisma';
 import {
   AddOrderItemDto,
   CreateOrderDto,
+  ModifyOrderDto,
   OrderPaginationQueryDto,
+  SearchOrdersDto,
   UpdateOrderDto,
   UpdateOrderItemDto,
 } from './dto';
@@ -242,6 +244,9 @@ export class OrderService {
           subtotal: totals.subtotal,
           tax: totals.tax,
           total: totals.total,
+          scheduledFor: dto.scheduledFor
+            ? new Date(dto.scheduledFor)
+            : undefined,
           items: {
             create: orderItemsData,
           },
@@ -618,5 +623,108 @@ export class OrderService {
       todayOrders,
       todayRevenue: todayRevenue._sum.total || 0,
     };
+  }
+
+  async searchOrders(
+    tenantId: string,
+    searchDto: SearchOrdersDto,
+  ): Promise<unknown[]> {
+    const where: Prisma.OrderWhereInput = {
+      tenantId,
+    };
+
+    // Search by order number or customer name
+    if (searchDto.search) {
+      where.OR = [
+        { orderNumber: { contains: searchDto.search, mode: 'insensitive' } },
+        { customerName: { contains: searchDto.search, mode: 'insensitive' } },
+      ];
+    }
+
+    // Filter by status
+    if (searchDto.status) {
+      where.status = searchDto.status;
+    }
+
+    // Filter by table
+    if (searchDto.tableId) {
+      where.tableId = searchDto.tableId;
+    }
+
+    // Filter by creation date range
+    if (searchDto.startDate || searchDto.endDate) {
+      where.createdAt = {};
+      if (searchDto.startDate) {
+        where.createdAt.gte = new Date(searchDto.startDate);
+      }
+      if (searchDto.endDate) {
+        where.createdAt.lte = new Date(searchDto.endDate);
+      }
+    }
+
+    // Filter by scheduled date range
+    if (searchDto.scheduledStartDate || searchDto.scheduledEndDate) {
+      where.scheduledFor = {};
+      if (searchDto.scheduledStartDate) {
+        where.scheduledFor.gte = new Date(searchDto.scheduledStartDate);
+      }
+      if (searchDto.scheduledEndDate) {
+        where.scheduledFor.lte = new Date(searchDto.scheduledEndDate);
+      }
+    }
+
+    // Build orderBy
+    const orderBy: Prisma.OrderOrderByWithRelationInput = {};
+    const sortBy = searchDto.sortBy || 'createdAt';
+    const sortOrder = searchDto.sortOrder || 'desc';
+
+    if (sortBy === 'createdAt') {
+      orderBy.createdAt = sortOrder;
+    } else if (sortBy === 'total') {
+      orderBy.total = sortOrder;
+    } else if (sortBy === 'scheduledFor') {
+      orderBy.scheduledFor = sortOrder;
+    }
+
+    return this.prisma.order.findMany({
+      where,
+      include: DEFAULT_ORDER_INCLUDE,
+      orderBy,
+      take: 100, // Limit to 100 results
+    });
+  }
+
+  async modifyOrder(
+    tenantId: string,
+    orderId: string,
+    modifyDto: ModifyOrderDto,
+  ) {
+    const order = await this.findOne(tenantId, orderId);
+
+    // Only allow modification for PENDING or CONFIRMED orders
+    if (
+      order.status !== OrderStatus.PENDING &&
+      order.status !== OrderStatus.CONFIRMED
+    ) {
+      throw new AppBadRequestException(
+        MESSAGE_KEYS.ORDER_CANNOT_BE_MODIFIED_STATUS,
+        {
+          status: order.status,
+        },
+      );
+    }
+
+    const updatedOrder = await this.prisma.order.update({
+      where: { id: orderId },
+      data: {
+        customerName: modifyDto.customerName,
+        note: modifyDto.note,
+      },
+      include: DEFAULT_ORDER_INCLUDE,
+    });
+
+    this.eventsService.emitOrderUpdated(updatedOrder);
+
+    return updatedOrder;
   }
 }
