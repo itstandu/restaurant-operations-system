@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BarChart3,
   ChefHat,
   ClipboardList,
   CreditCard,
@@ -35,6 +36,7 @@ const navigation = [
     icon: UtensilsCrossed,
   },
   { key: 'tables', href: '/tables', icon: Table },
+  { key: 'reports', href: '/reports', icon: BarChart3 },
   { key: 'settings', href: '/settings', icon: Settings },
 ];
 
