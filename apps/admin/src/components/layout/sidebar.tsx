@@ -12,6 +12,7 @@ import {
   Settings,
   Shield,
   Table,
+  Tag,
   Users,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ const navigation = [
     icon: UtensilsCrossed,
   },
   { key: 'tables', href: '/tables', icon: Table },
+  { key: 'promotions', href: '/promotions', icon: Tag },
   { key: 'reports', href: '/reports', icon: BarChart3 },
   { key: 'settings', href: '/settings', icon: Settings },
 ];
