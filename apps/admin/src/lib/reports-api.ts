@@ -70,4 +70,18 @@ export const reportsApi = {
       responseType: 'blob',
     });
   },
+
+  exportSalesPDF: async (params: ReportQueryParams): Promise<Blob> => {
+    return api.get<Blob>('/reports/export/sales/pdf', {
+      params,
+      responseType: 'blob',
+    });
+  },
+
+  exportAnalyticsPDF: async (params: ReportQueryParams): Promise<Blob> => {
+    return api.get<Blob>('/reports/export/analytics/pdf', {
+      params,
+      responseType: 'blob',
+    });
+  },
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { format } from 'date-fns';
-import { CalendarIcon } from 'lucide-react';
+import { Bookmark, CalendarIcon, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
@@ -28,6 +28,29 @@ import {
 import { type OrdersQueryParams, type OrderStatus } from '@/lib/orders-api';
 import { type Table as TableType } from '@/lib/tables-api';
 import { cn } from '@/lib/utils';
+
+const ORDER_SAVED_FILTERS_KEY = 'orderSavedFilters';
+
+interface SavedFilter {
+  id: string;
+  name: string;
+  params: OrdersQueryParams;
+}
+
+function loadSavedFilters(): SavedFilter[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(ORDER_SAVED_FILTERS_KEY);
+    return raw ? (JSON.parse(raw) as SavedFilter[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSavedFilters(filters: SavedFilter[]) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(ORDER_SAVED_FILTERS_KEY, JSON.stringify(filters));
+}
 
 interface AdvancedSearchDialogProps {
   open: boolean;
@@ -60,6 +83,85 @@ export function AdvancedSearchDialog({
   const [endDate, setEndDate] = React.useState<Date>();
   const [scheduledStartDate, setScheduledStartDate] = React.useState<Date>();
   const [scheduledEndDate, setScheduledEndDate] = React.useState<Date>();
+
+  const [savedFilters, setSavedFilters] = React.useState<SavedFilter[]>([]);
+  const [selectedFilterId, setSelectedFilterId] = React.useState<string>('');
+  const [saveFilterName, setSaveFilterName] = React.useState('');
+  const [showSaveFilterInput, setShowSaveFilterInput] = React.useState(false);
+
+  React.useEffect(() => {
+    if (open) setSavedFilters(loadSavedFilters());
+  }, [open]);
+
+  const currentParams = (): OrdersQueryParams => ({
+    ...formData,
+    startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
+    endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+    scheduledStartDate: scheduledStartDate
+      ? format(scheduledStartDate, 'yyyy-MM-dd')
+      : undefined,
+    scheduledEndDate: scheduledEndDate
+      ? format(scheduledEndDate, 'yyyy-MM-dd')
+      : undefined,
+  });
+
+  const handleOpenSaveFilter = () => {
+    setSaveFilterName('');
+    setShowSaveFilterInput(true);
+  };
+
+  const handleConfirmSaveFilter = () => {
+    const name = saveFilterName.trim();
+    if (!name) return;
+    const params = currentParams();
+    const next: SavedFilter[] = [
+      ...savedFilters,
+      {
+        id: crypto.randomUUID(),
+        name,
+        params,
+      },
+    ];
+    setSavedFilters(next);
+    saveSavedFilters(next);
+    setShowSaveFilterInput(false);
+    setSaveFilterName('');
+  };
+
+  const handleLoadSavedFilter = () => {
+    const filter = savedFilters.find((f) => f.id === selectedFilterId);
+    if (!filter) return;
+    const p = filter.params;
+    setFormData({
+      search: p.search ?? '',
+      status: p.status,
+      tableId: p.tableId,
+      startDate: p.startDate,
+      endDate: p.endDate,
+      scheduledStartDate: p.scheduledStartDate,
+      scheduledEndDate: p.scheduledEndDate,
+      sortBy: p.sortBy ?? 'createdAt',
+      sortOrder: p.sortOrder ?? 'desc',
+    });
+    setStartDate(p.startDate ? new Date(p.startDate) : undefined);
+    setEndDate(p.endDate ? new Date(p.endDate) : undefined);
+    setScheduledStartDate(
+      p.scheduledStartDate ? new Date(p.scheduledStartDate) : undefined,
+    );
+    setScheduledEndDate(
+      p.scheduledEndDate ? new Date(p.scheduledEndDate) : undefined,
+    );
+    onSearch(filter.params);
+    onOpenChange(false);
+  };
+
+  const handleDeleteSavedFilter = () => {
+    if (!selectedFilterId) return;
+    const next = savedFilters.filter((f) => f.id !== selectedFilterId);
+    setSavedFilters(next);
+    setSelectedFilterId('');
+    saveSavedFilters(next);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,6 +205,91 @@ export function AdvancedSearchDialog({
           <DialogTitle>{t('advancedSearchTitle')}</DialogTitle>
           <DialogDescription>{t('advancedSearch')}</DialogDescription>
         </DialogHeader>
+
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border p-3">
+          <Bookmark className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium">{t('savedFiltersTitle')}</span>
+          {savedFilters.length > 0 && (
+            <>
+              <Select
+                value={selectedFilterId || '_'}
+                onValueChange={(v) => setSelectedFilterId(v === '_' ? '' : v)}
+              >
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder={t('savedFilterSelect')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="_">{t('savedFilterSelect')}</SelectItem>
+                  {savedFilters.map((f) => (
+                    <SelectItem key={f.id} value={f.id}>
+                      {f.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleLoadSavedFilter}
+                disabled={!selectedFilterId}
+              >
+                {t('loadFilter')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleDeleteSavedFilter}
+                disabled={!selectedFilterId}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          )}
+          {showSaveFilterInput ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                placeholder={t('savedFilterPrompt')}
+                value={saveFilterName}
+                onChange={(e) => setSaveFilterName(e.target.value)}
+                className="h-8 w-40"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleConfirmSaveFilter();
+                  if (e.key === 'Escape') setShowSaveFilterInput(false);
+                }}
+              />
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleConfirmSaveFilter}
+                disabled={!saveFilterName.trim()}
+              >
+                {tCommon('save')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setShowSaveFilterInput(false);
+                  setSaveFilterName('');
+                }}
+              >
+                {tCommon('cancel')}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleOpenSaveFilter}
+            >
+              {t('saveCurrentFilter')}
+            </Button>
+          )}
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">

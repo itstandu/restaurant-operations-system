@@ -216,9 +216,11 @@ export default function OrdersPage() {
   };
 
   const handleAdvancedSearch = (params: OrdersQueryParams) => {
-    if (params.search) setSearch(params.search);
-    if (params.status) setStatusFilter(params.status);
-    if (params.tableId) setTableFilter(params.tableId);
+    setSearch(params.search ?? '');
+    setStatusFilter((params.status as OrderStatus) ?? 'ALL');
+    setTableFilter(params.tableId ?? '');
+    setStartDate(params.startDate ? new Date(params.startDate) : undefined);
+    setEndDate(params.endDate ? new Date(params.endDate) : undefined);
     setPage(1);
   };
 

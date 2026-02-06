@@ -90,6 +90,26 @@ export default function ReportsPage() {
     window.URL.revokeObjectURL(url);
   };
 
+  const handleExportSalesPDF = async () => {
+    const blob = await reportsApi.exportSalesPDF(queryParams);
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sales-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
+  const handleExportAnalyticsPDF = async () => {
+    const blob = await reportsApi.exportAnalyticsPDF(queryParams);
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analytics-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   const statusChartData = React.useMemo(() => {
     if (!analytics) return [];
     return Object.entries(analytics.statusBreakdown).map(([name, value]) => ({
@@ -115,14 +135,26 @@ export default function ReportsPage() {
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={handleExportSales} variant="outline" size="sm">
             <Download className="mr-2 h-4 w-4" />
             {t('exportSales')}
           </Button>
+          <Button onClick={handleExportSalesPDF} variant="outline" size="sm">
+            <Download className="mr-2 h-4 w-4" />
+            {t('exportSalesPdf')}
+          </Button>
           <Button onClick={handleExportAnalytics} variant="outline" size="sm">
             <Download className="mr-2 h-4 w-4" />
             {t('exportAnalytics')}
+          </Button>
+          <Button
+            onClick={handleExportAnalyticsPDF}
+            variant="outline"
+            size="sm"
+          >
+            <Download className="mr-2 h-4 w-4" />
+            {t('exportAnalyticsPdf')}
           </Button>
         </div>
       </div>

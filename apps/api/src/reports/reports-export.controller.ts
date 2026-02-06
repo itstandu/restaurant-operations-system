@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Query, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
+import PDFDocument from 'pdfkit';
 
 import { TenantId } from '../auth/decorators/tenant-id.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -28,6 +29,43 @@ export class ReportsExportController {
     res.send(csv);
   }
 
+  @Get('sales/pdf')
+  @Header('Content-Type', 'application/pdf')
+  @Header('Content-Disposition', 'attachment; filename=sales-report.pdf')
+  async exportSalesPDF(
+    @TenantId() tenantId: string,
+    @Query() query: ReportQueryDto,
+    @Res() res: Response,
+  ) {
+    const report = await this.reportsService.getSalesReport(tenantId, query);
+
+    const doc = new PDFDocument({ margin: 50 });
+    doc.pipe(res);
+
+    doc.fontSize(18).text('Sales Report', { continued: false });
+    doc.fontSize(10).text(`Period: ${report.period}`);
+    doc.text(
+      `Date range: ${new Date(report.startDate).toLocaleDateString()} - ${new Date(report.endDate).toLocaleDateString()}`,
+    );
+    doc.moveDown();
+
+    doc.text(`Total Orders: ${report.totalOrders}`);
+    doc.text(`Total Revenue: ${report.totalRevenue.toFixed(2)}`);
+    doc.text(`Total Tax: ${report.totalTax.toFixed(2)}`);
+    doc.text(`Total Subtotal: ${report.totalSubtotal.toFixed(2)}`);
+    doc.text(`Average Order Value: ${report.averageOrderValue.toFixed(2)}`);
+    doc.moveDown();
+
+    doc.text('Payment method breakdown:');
+    for (const [method, amount] of Object.entries(
+      report.paymentMethodBreakdown,
+    )) {
+      doc.text(`  ${method}: ${amount.toFixed(2)}`);
+    }
+
+    doc.end();
+  }
+
   @Get('analytics/csv')
   @Header('Content-Type', 'text/csv')
   @Header('Content-Disposition', 'attachment; filename=analytics-report.csv')
@@ -41,6 +79,48 @@ export class ReportsExportController {
     const csv = this.convertAnalyticsReportToCSV(report);
 
     res.send(csv);
+  }
+
+  @Get('analytics/pdf')
+  @Header('Content-Type', 'application/pdf')
+  @Header('Content-Disposition', 'attachment; filename=analytics-report.pdf')
+  async exportAnalyticsPDF(
+    @TenantId() tenantId: string,
+    @Query() query: ReportQueryDto,
+    @Res() res: Response,
+  ) {
+    const report = await this.reportsService.getOrderAnalytics(tenantId, query);
+
+    const doc = new PDFDocument({ margin: 50 });
+    doc.pipe(res);
+
+    doc.fontSize(18).text('Order Analytics Report', { continued: false });
+    doc.fontSize(10).text(`Period: ${report.period}`);
+    doc.text(
+      `Date range: ${new Date(report.startDate).toLocaleDateString()} - ${new Date(report.endDate).toLocaleDateString()}`,
+    );
+    doc.moveDown();
+
+    doc.text('Status breakdown:');
+    for (const [status, count] of Object.entries(report.statusBreakdown)) {
+      doc.text(`  ${status}: ${count}`);
+    }
+    doc.moveDown();
+
+    doc.text('Top selling items:');
+    for (const item of report.topSellingItems) {
+      doc.text(
+        `  ${item.menuItemName}: qty ${item.totalQuantity}, revenue ${item.totalRevenue.toFixed(2)}`,
+      );
+    }
+    doc.moveDown();
+
+    doc.text('Orders by hour:');
+    for (const row of report.ordersByHour) {
+      doc.text(`  ${row.hour}:00 - ${row.count}`);
+    }
+
+    doc.end();
   }
 
   private convertSalesReportToCSV(

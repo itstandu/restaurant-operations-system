@@ -46,6 +46,33 @@ export default function NewPromotionPage() {
     usageLimit: '',
     isActive: true,
   });
+  const [previewSubtotal, setPreviewSubtotal] = useState('');
+
+  const previewResult = (() => {
+    const subtotal = parseFloat(previewSubtotal);
+    if (Number.isNaN(subtotal) || subtotal <= 0) return null;
+    const value = parseFloat(formData.discountValue);
+    const minOrder = formData.minOrderAmount
+      ? parseFloat(formData.minOrderAmount)
+      : 0;
+    const maxDiscount = formData.maxDiscountAmount
+      ? parseFloat(formData.maxDiscountAmount)
+      : null;
+    if (Number.isNaN(value) || value < 0) return null;
+    if (minOrder > 0 && subtotal < minOrder) {
+      return { discount: 0, final: subtotal };
+    }
+    let discount = 0;
+    if (formData.discountType === 'PERCENTAGE') {
+      discount = (subtotal * value) / 100;
+      if (maxDiscount != null) discount = Math.min(discount, maxDiscount);
+    } else if (formData.discountType === 'FIXED') {
+      discount = Math.min(value, subtotal);
+    } else {
+      return null;
+    }
+    return { discount, final: Math.max(0, subtotal - discount) };
+  })();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -278,6 +305,47 @@ export default function NewPromotionPage() {
                       }
                     />
                   </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('previewTitle')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <Label htmlFor="previewSubtotal">{t('previewSubtotal')}</Label>
+                <Input
+                  id="previewSubtotal"
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={previewSubtotal}
+                  onChange={(e) => setPreviewSubtotal(e.target.value)}
+                  placeholder="500000"
+                />
+                {previewResult != null && (
+                  <div className="space-y-1 pt-2 text-sm">
+                    <p>
+                      {t('previewDiscount')}:{' '}
+                      <span className="font-medium">
+                        {previewResult.discount.toLocaleString()} đ
+                      </span>
+                    </p>
+                    <p>
+                      {t('previewFinal')}:{' '}
+                      <span className="font-bold">
+                        {previewResult.final.toLocaleString()} đ
+                      </span>
+                    </p>
+                  </div>
+                )}
+                {formData.discountType === 'BOGO' && (
+                  <p className="text-sm text-muted-foreground">
+                    {t('previewBogoNote')}
+                  </p>
                 )}
               </div>
             </CardContent>
