@@ -54,6 +54,13 @@ export default function RolesPage() {
     },
   });
 
+  const duplicateMutation = useMutation({
+    mutationFn: rolesApi.duplicate,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['roles'] });
+    },
+  });
+
   const filteredRoles = roles.filter((role) => {
     const nameStr = getRoleDisplayName(role, locale);
     const descStr = role.description?.[locale] ?? '';
@@ -88,6 +95,10 @@ export default function RolesPage() {
     if (roleToDelete) {
       deleteMutation.mutate(roleToDelete.id);
     }
+  };
+
+  const handleDuplicate = (role: Role) => {
+    duplicateMutation.mutate(role.id);
   };
 
   if (isLoading) {
@@ -168,6 +179,9 @@ export default function RolesPage() {
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => handleEdit(role)}>
                       {role.isSystemRole ? t('viewDetails') : t('edit')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDuplicate(role)}>
+                      {t('duplicate')}
                     </DropdownMenuItem>
                     {!role.isSystemRole && (
                       <>

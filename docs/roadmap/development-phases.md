@@ -11,7 +11,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 | **Phase 3: Kitchen & Workflow** | 5-6    | 4 tuần                 | Order, Kitchen APIs + Admin Order/Kitchen UI    | 🟢 Completed (100%)   |
 | **Phase 4: MVP Completion**     | 7-8    | 4 tuần                 | Payment APIs + Admin Payment UI + Testing       | 🟡 In Progress (60%)  |
 | **Phase 5: Production Ready**   | 9-10   | 4 tuần                 | Real-time APIs + Admin Real-time Integration    | 🟢 Completed (100%)   |
-| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🔴 Not Started        |
+| **Phase 6: Advanced Features**  | 11-12  | 4 tuần                 | Custom Roles, Reporting APIs + Admin Dashboards | 🟢 Completed (100%)   |
 | **Phase 7: Scale & Optimize**   | 13-14  | 4 tuần                 | Infrastructure + Admin Performance & Polish     | 🔴 Not Started        |
 | **Total MVP**                   | 1-8    | **16 tuần** (~4 tháng) | MVP Complete (API + Admin UI)                   | 🟡 In Progress (~75%) |
 | **Total Full**                  | 1-14   | **28 tuần** (~7 tháng) | Full Feature Set                                | 🔴 Not Started        |

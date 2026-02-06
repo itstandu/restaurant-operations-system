@@ -60,10 +60,10 @@
 
 ## Medium (Phase 6)
 
-- [ ] Custom roles & permission matrix UI
-- [ ] Reporting APIs + Admin dashboard (sales, revenue, export)
-- [ ] Promotions/discounts API + Admin UI
-- [ ] Order scheduling, advanced search/filters
+- [x] Custom roles & permission matrix UI
+- [x] Reporting APIs + Admin dashboard (sales, revenue, export)
+- [x] Promotions/discounts API + Admin UI
+- [x] Order scheduling, advanced search/filters
 
 ---
 

@@ -57,4 +57,21 @@ export class RoleController {
   remove(@Param('id', ParseUUIDPipe) id: string, @TenantId() tenantId: string) {
     return this.roleService.remove(id, tenantId);
   }
+
+  @Post(':id/duplicate')
+  @HttpCode(HttpStatus.CREATED)
+  duplicate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @TenantId() tenantId: string,
+  ) {
+    return this.roleService.duplicate(id, tenantId);
+  }
+
+  @Get(':id/statistics')
+  getStatistics(
+    @Param('id', ParseUUIDPipe) id: string,
+    @TenantId() tenantId: string,
+  ) {
+    return this.roleService.getStatistics(id, tenantId);
+  }
 }

@@ -9,7 +9,9 @@ import {
   Clock,
   CreditCard,
   Download,
+  Edit,
   Eye,
+  Filter,
   MoreHorizontal,
   Plus,
   Search,
@@ -19,6 +21,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
+import { AdvancedSearchDialog } from '@/components/orders/advanced-search-dialog';
+import { ModifyOrderDialog } from '@/components/orders/modify-order-dialog';
 import {
   Button,
   Card,
@@ -43,7 +47,12 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { getOrderStatusLabel, STATUS_COLORS } from '@/lib/order-constants';
-import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
+import {
+  type Order,
+  ordersApi,
+  type OrdersQueryParams,
+  type OrderStatus,
+} from '@/lib/orders-api';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
 import { cn, formatDate, formatPrice, getElapsedTime } from '@/lib/utils';
 
@@ -71,6 +80,9 @@ export default function OrdersPage() {
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
   const [orderToCancel, setOrderToCancel] = React.useState<Order | null>(null);
   const [isExporting, setIsExporting] = React.useState(false);
+  const [advancedSearchOpen, setAdvancedSearchOpen] = React.useState(false);
+  const [modifyDialogOpen, setModifyDialogOpen] = React.useState(false);
+  const [orderToModify, setOrderToModify] = React.useState<Order | null>(null);
 
   const STATUS_TABS: { label: string; value: OrderStatus | 'ALL' }[] = [
     { label: t('statusAll'), value: 'ALL' },
@@ -155,6 +167,24 @@ export default function OrdersPage() {
     },
   });
 
+  const modifyMutation = useMutation({
+    mutationFn: ({
+      id,
+      modifyData,
+    }: {
+      id: string;
+      modifyData: { customerName?: string; note?: string };
+    }) => ordersApi.modify(id, modifyData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      toast({
+        title: t('modifySuccess'),
+      });
+      setModifyDialogOpen(false);
+      setOrderToModify(null);
+    },
+  });
+
   const handleViewOrder = (order: Order) => {
     setSelectedOrder(order);
     setDetailDialogOpen(true);
@@ -171,11 +201,37 @@ export default function OrdersPage() {
     }
   };
 
+  const handleModifyClick = (order: Order) => {
+    setOrderToModify(order);
+    setModifyDialogOpen(true);
+  };
+
+  const handleModifySubmit = async (modifyData: {
+    customerName?: string;
+    note?: string;
+  }) => {
+    if (orderToModify) {
+      await modifyMutation.mutateAsync({ id: orderToModify.id, modifyData });
+    }
+  };
+
+  const handleAdvancedSearch = (params: OrdersQueryParams) => {
+    setSearch(params.search ?? '');
+    setStatusFilter((params.status as OrderStatus) ?? 'ALL');
+    setTableFilter(params.tableId ?? '');
+    setStartDate(params.startDate ? new Date(params.startDate) : undefined);
+    setEndDate(params.endDate ? new Date(params.endDate) : undefined);
+    setPage(1);
+  };
+
+  const MAX_EXPORT_RECORDS = 5000;
+
   const handleExportCSV = async () => {
     setIsExporting(true);
+    let url: string | null = null;
     try {
       const allOrders = await ordersApi.getAll({
-        limit: 1000,
+        limit: MAX_EXPORT_RECORDS,
         search: debouncedSearch || undefined,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         tableId: tableFilter || undefined,
@@ -185,6 +241,27 @@ export default function OrdersPage() {
 
       const ordersToExport = allOrders.data || [];
 
+      // Validate empty data
+      if (ordersToExport.length === 0) {
+        toast({
+          title: t('exportEmpty'),
+          description: t('exportEmptyDescription'),
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      // Warn if data is truncated
+      if (allOrders.meta?.total && allOrders.meta.total > MAX_EXPORT_RECORDS) {
+        toast({
+          title: t('exportTruncated'),
+          description: t('exportTruncatedDescription', {
+            exported: MAX_EXPORT_RECORDS.toString(),
+            total: allOrders.meta.total.toString(),
+          }),
+        });
+      }
+
       const headers = [
         t('orderNumber'),
         t('table'),
@@ -192,7 +269,7 @@ export default function OrdersPage() {
         t('items'),
         t('total'),
         t('status'),
-        'Date', // Keep English for CSV
+        t('date'),
         t('note'),
       ];
 
@@ -219,14 +296,13 @@ export default function OrdersPage() {
         type: 'text/csv;charset=utf-8;',
       });
 
-      const url = URL.createObjectURL(blob);
+      url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = `orders_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
     } catch (err) {
       toast({
         title: t('exportFailed'),
@@ -234,6 +310,7 @@ export default function OrdersPage() {
         variant: 'destructive',
       });
     } finally {
+      if (url) URL.revokeObjectURL(url);
       setIsExporting(false);
     }
   };
@@ -257,6 +334,10 @@ export default function OrdersPage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setAdvancedSearchOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {t('advancedSearch')}
+          </Button>
           <Button
             variant="outline"
             onClick={handleExportCSV}
@@ -495,6 +576,17 @@ export default function OrdersPage() {
                             <Eye className="mr-2 h-4 w-4" />
                             {t('viewDetails')}
                           </DropdownMenuItem>
+
+                          {(order.status === 'PENDING' ||
+                            order.status === 'CONFIRMED') && (
+                            <DropdownMenuItem
+                              onClick={() => handleModifyClick(order)}
+                            >
+                              <Edit className="mr-2 h-4 w-4" />
+                              {t('modifyOrder')}
+                            </DropdownMenuItem>
+                          )}
+
                           <DropdownMenuSeparator />
 
                           {order.status === 'PENDING' && (
@@ -590,6 +682,20 @@ export default function OrdersPage() {
         confirmText={t('cancel')}
         variant="danger"
         isLoading={cancelMutation.isPending}
+      />
+
+      <AdvancedSearchDialog
+        open={advancedSearchOpen}
+        onOpenChange={setAdvancedSearchOpen}
+        onSearch={handleAdvancedSearch}
+        tables={tables}
+      />
+
+      <ModifyOrderDialog
+        order={orderToModify}
+        open={modifyDialogOpen}
+        onOpenChange={setModifyDialogOpen}
+        onModify={handleModifySubmit}
       />
     </div>
   );

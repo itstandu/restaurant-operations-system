@@ -23,7 +23,9 @@ import {
   AddOrderItemDto,
   CancelOrderDto,
   CreateOrderDto,
+  ModifyOrderDto,
   OrderPaginationQueryDto,
+  SearchOrdersDto,
   UpdateOrderDto,
   UpdateOrderItemDto,
 } from './dto';
@@ -205,5 +207,20 @@ export class OrderController {
     @TenantId() tenantId: string,
   ) {
     return this.orderService.removeItem(orderId, itemId, tenantId);
+  }
+
+  @Post('search')
+  @HttpCode(HttpStatus.OK)
+  searchOrders(@TenantId() tenantId: string, @Body() dto: SearchOrdersDto) {
+    return this.orderService.searchOrders(tenantId, dto);
+  }
+
+  @Patch(':id/modify')
+  modifyOrder(
+    @Param('id', ParseUUIDPipe) id: string,
+    @TenantId() tenantId: string,
+    @Body() dto: ModifyOrderDto,
+  ) {
+    return this.orderService.modifyOrder(tenantId, id, dto);
   }
 }

@@ -32,6 +32,7 @@ model Tenant {
   qrcodes    QRCode[]
   orders     Order[]
   payments   Payment[]
+  promotions Promotion[]
 
   @@map("tenants")
 }
@@ -247,6 +248,7 @@ model Order {
   subtotal     Decimal     @db.Decimal(10, 2)
   tax          Decimal     @default(0) @db.Decimal(10, 2)
   total        Decimal     @db.Decimal(10, 2)
+  scheduledFor DateTime? // For scheduled orders (future orders)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   confirmedAt  DateTime?
@@ -264,6 +266,7 @@ model Order {
   @@index([tenantId, status])
   @@index([tenantId, tableId])
   @@index([tenantId, createdAt])
+  @@index([tenantId, scheduledFor])
   @@map("orders")
 }
 
@@ -332,4 +335,42 @@ model Payment {
   @@index([tenantId, method, createdAt])
   @@index([orderId, paidAt])
   @@map("payments")
+}
+
+// ============================================
+// Promotions & Discounts
+// ============================================
+
+enum DiscountType {
+  PERCENTAGE // e.g., 10% off
+  FIXED      // e.g., $5 off
+  BOGO       // Buy One Get One
+}
+
+model Promotion {
+  id                String       @id @default(uuid())
+  tenantId          String
+  code              String // Promotion code (e.g., "SUMMER10")
+  name              Json // Multi-language name
+  description       Json? // Multi-language description
+  discountType      DiscountType
+  discountValue     Decimal      @db.Decimal(10, 2) // Percentage (0-100) or Fixed amount
+  minOrderAmount    Decimal?     @db.Decimal(10, 2) // Minimum order amount to apply
+  maxDiscountAmount Decimal?     @db.Decimal(10, 2) // Maximum discount cap for percentage
+  applicableItems   String[] // Array of MenuItem IDs (empty = all items)
+  startDate         DateTime
+  endDate           DateTime
+  usageLimit        Int? // Max total uses (null = unlimited)
+  usageCount        Int          @default(0) // Current usage count
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  deletedAt         DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, code])
+  @@index([tenantId, isActive, startDate, endDate])
+  @@index([tenantId, code, isActive])
+  @@map("promotions")
 }
