@@ -9,6 +9,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 
 import { TenantId } from '../auth/decorators/tenant-id.decorator';
@@ -26,12 +27,15 @@ interface AuthenticatedRequest extends Request {
   user?: { id: string; tenantId: string };
 }
 
+@ApiTags('Kitchen')
+@ApiBearerAuth()
 @Controller('kitchen')
 @UseGuards(JwtAuthGuard, TenantGuard)
 export class KitchenController {
   constructor(private readonly kitchenService: KitchenService) {}
 
   @Get('orders')
+  @ApiOperation({ summary: 'Get kitchen orders' })
   getKitchenOrders(
     @TenantId() tenantId: string,
     @Query() query: KitchenOrdersQueryDto,
@@ -40,6 +44,7 @@ export class KitchenController {
   }
 
   @Get('orders/:id')
+  @ApiOperation({ summary: 'Get kitchen order by ID' })
   getKitchenOrder(
     @Param('id', ParseUUIDPipe) id: string,
     @TenantId() tenantId: string,
@@ -48,11 +53,13 @@ export class KitchenController {
   }
 
   @Get('statistics')
+  @ApiOperation({ summary: 'Get kitchen statistics' })
   getKitchenStatistics(@TenantId() tenantId: string) {
     return this.kitchenService.getKitchenStatistics(tenantId);
   }
 
   @Patch('orders/:orderId/items/batch-status')
+  @ApiOperation({ summary: 'Batch update item status' })
   batchUpdateItemStatus(
     @Param('orderId', ParseUUIDPipe) orderId: string,
     @TenantId() tenantId: string,
@@ -69,6 +76,7 @@ export class KitchenController {
   }
 
   @Patch('orders/:orderId/items/:itemId/status')
+  @ApiOperation({ summary: 'Update item status' })
   updateItemStatus(
     @Param('orderId', ParseUUIDPipe) orderId: string,
     @Param('itemId', ParseUUIDPipe) itemId: string,

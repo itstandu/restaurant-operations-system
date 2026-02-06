@@ -1,10 +1,12 @@
 'use client';
 
 import {
+  Activity,
   BarChart3,
   ChefHat,
   ClipboardList,
   CreditCard,
+  FileText,
   Home,
   LogOut,
   Menu as MenuIcon,
@@ -13,6 +15,7 @@ import {
   Shield,
   Table,
   Tag,
+  TrendingUp,
   Users,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -39,6 +42,9 @@ const navigation = [
   { key: 'tables', href: '/tables', icon: Table },
   { key: 'promotions', href: '/promotions', icon: Tag },
   { key: 'reports', href: '/reports', icon: BarChart3 },
+  { key: 'analytics', href: '/analytics', icon: TrendingUp },
+  { key: 'monitoring', href: '/monitoring', icon: Activity },
+  { key: 'auditLogs', href: '/audit-logs', icon: FileText },
   { key: 'settings', href: '/settings', icon: Settings },
 ];
 

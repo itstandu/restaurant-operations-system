@@ -1,0 +1,167 @@
+# ============================================
+# Cloudflare CDN Configuration Guide
+# ============================================
+# This file documents the recommended Cloudflare
+# settings for the restaurant operations system.
+# Apply these settings via Cloudflare Dashboard or API.
+# ============================================
+
+# -------------------------------------------
+# DNS Records
+# -------------------------------------------
+dns_records:
+  - type: A
+    name: restaurant.example.com
+    content: '<LOAD_BALANCER_IP>'
+    proxied: true
+    ttl: auto
+
+  - type: A
+    name: api.restaurant.example.com
+    content: '<LOAD_BALANCER_IP>'
+    proxied: true
+    ttl: auto
+
+  - type: CNAME
+    name: www
+    content: restaurant.example.com
+    proxied: true
+    ttl: auto
+
+# -------------------------------------------
+# SSL/TLS Settings
+# -------------------------------------------
+ssl:
+  mode: full_strict
+  min_version: '1.2'
+  always_use_https: true
+  automatic_https_rewrites: true
+  opportunistic_encryption: true
+  tls_1_3: 'zrt'
+
+# -------------------------------------------
+# Caching Rules
+# -------------------------------------------
+cache_rules:
+  # Static assets - aggressive caching
+  - name: 'Static Assets'
+    expression: '(http.request.uri.path.extension in {"js" "css" "png" "jpg" "jpeg" "gif" "ico" "svg" "woff" "woff2" "ttf" "eot"})'
+    action: cache
+    edge_ttl: 604800 # 7 days
+    browser_ttl: 86400 # 1 day
+
+  # API responses - no cache by default
+  - name: 'API No Cache'
+    expression: '(starts_with(http.request.uri.path, "/api/"))'
+    action: bypass_cache
+
+  # Public menu/QR endpoints - short cache
+  - name: 'Public Endpoints Cache'
+    expression: '(starts_with(http.request.uri.path, "/qr/"))'
+    action: cache
+    edge_ttl: 300 # 5 minutes
+    browser_ttl: 60 # 1 minute
+
+  # Health/metrics - no cache
+  - name: 'Health No Cache'
+    expression: '(http.request.uri.path in {"/health" "/metrics"})'
+    action: bypass_cache
+
+# -------------------------------------------
+# Page Rules
+# -------------------------------------------
+page_rules:
+  - url: 'restaurant.example.com/api/*'
+    settings:
+      cache_level: bypass
+      ssl: full_strict
+
+  - url: 'restaurant.example.com/socket.io/*'
+    settings:
+      cache_level: bypass
+      rocket_loader: 'off'
+
+  - url: 'restaurant.example.com/_next/static/*'
+    settings:
+      cache_level: cache_everything
+      edge_cache_ttl: 604800
+      browser_cache_ttl: 86400
+
+# -------------------------------------------
+# Security Settings
+# -------------------------------------------
+security:
+  security_level: medium
+  challenge_ttl: 3600
+  browser_integrity_check: true
+  email_obfuscation: true
+  hotlink_protection: true
+  ip_geolocation: true
+  server_side_exclude: true
+
+  waf:
+    enabled: true
+    rules:
+      - 'OWASP Core Rule Set'
+      - 'Cloudflare Managed Ruleset'
+      - 'Cloudflare OWASP Core Ruleset'
+
+  rate_limiting:
+    - name: 'API Rate Limit'
+      expression: '(starts_with(http.request.uri.path, "/api/"))'
+      characteristics: ['ip.src']
+      period: 60
+      requests_per_period: 100
+      action: challenge
+
+    - name: 'Auth Rate Limit'
+      expression: '(starts_with(http.request.uri.path, "/auth/"))'
+      characteristics: ['ip.src']
+      period: 300
+      requests_per_period: 20
+      action: block
+
+  ddos_protection:
+    enabled: true
+    sensitivity: medium
+
+# -------------------------------------------
+# Performance Settings
+# -------------------------------------------
+performance:
+  auto_minify:
+    javascript: true
+    css: true
+    html: true
+  brotli: true
+  early_hints: true
+  rocket_loader: false # Disabled - may interfere with Next.js
+  mirage: false
+  polish: lossless
+  http2: true
+  http3: true
+  '0rtt': true
+
+# -------------------------------------------
+# WebSocket Support
+# -------------------------------------------
+websockets:
+  enabled: true
+  # Note: Cloudflare supports WebSocket proxying
+  # Socket.IO connections via /socket.io/ will be proxied
+
+# -------------------------------------------
+# Firewall Rules
+# -------------------------------------------
+firewall_rules:
+  - name: 'Block Bad Bots'
+    expression: '(cf.client.bot and not cf.client.bot in {"googlebot" "bingbot" "yandexbot"})'
+    action: challenge
+
+  - name: 'Allow Monitoring'
+    expression: '(ip.src in {10.0.0.0/8 172.16.0.0/12 192.168.0.0/16})'
+    action: allow
+
+  - name: 'Block Non-GET/POST on Auth'
+    expression: '(starts_with(http.request.uri.path, "/auth/") and not http.request.method in {"GET" "POST" "OPTIONS"})'
+    action: block

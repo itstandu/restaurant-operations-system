@@ -1,4 +1,5 @@
 import { Controller, Get, Header, Query, Res, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import PDFDocument from 'pdfkit';
 
@@ -9,6 +10,8 @@ import { TenantGuard } from '../auth/guards/tenant.guard';
 import { ReportQueryDto } from './dto';
 import { ReportsService } from './reports.service';
 
+@ApiTags('Reports Export')
+@ApiBearerAuth()
 @Controller('reports/export')
 @UseGuards(JwtAuthGuard, TenantGuard)
 export class ReportsExportController {
@@ -17,6 +20,7 @@ export class ReportsExportController {
   @Get('sales/csv')
   @Header('Content-Type', 'text/csv')
   @Header('Content-Disposition', 'attachment; filename=sales-report.csv')
+  @ApiOperation({ summary: 'Export sales report as CSV' })
   async exportSalesCSV(
     @TenantId() tenantId: string,
     @Query() query: ReportQueryDto,
@@ -32,6 +36,7 @@ export class ReportsExportController {
   @Get('sales/pdf')
   @Header('Content-Type', 'application/pdf')
   @Header('Content-Disposition', 'attachment; filename=sales-report.pdf')
+  @ApiOperation({ summary: 'Export sales report as PDF' })
   async exportSalesPDF(
     @TenantId() tenantId: string,
     @Query() query: ReportQueryDto,
@@ -69,6 +74,7 @@ export class ReportsExportController {
   @Get('analytics/csv')
   @Header('Content-Type', 'text/csv')
   @Header('Content-Disposition', 'attachment; filename=analytics-report.csv')
+  @ApiOperation({ summary: 'Export analytics report as CSV' })
   async exportAnalyticsCSV(
     @TenantId() tenantId: string,
     @Query() query: ReportQueryDto,
@@ -84,6 +90,7 @@ export class ReportsExportController {
   @Get('analytics/pdf')
   @Header('Content-Type', 'application/pdf')
   @Header('Content-Disposition', 'attachment; filename=analytics-report.pdf')
+  @ApiOperation({ summary: 'Export analytics report as PDF' })
   async exportAnalyticsPDF(
     @TenantId() tenantId: string,
     @Query() query: ReportQueryDto,

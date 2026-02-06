@@ -9,6 +9,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { TenantId } from '../auth/decorators/tenant-id.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -17,6 +18,8 @@ import { TenantGuard } from '../auth/guards/tenant.guard';
 import { GenerateQRCodeDto } from './dto';
 import { QRCodeService } from './qr-code.service';
 
+@ApiTags('QR Codes')
+@ApiBearerAuth()
 @Controller('tables/:tableId/qr-code')
 @UseGuards(JwtAuthGuard, TenantGuard)
 export class QRCodeController {
@@ -24,6 +27,7 @@ export class QRCodeController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Generate QR code for table' })
   generate(
     @Param('tableId', ParseUUIDPipe) tableId: string,
     @TenantId() tenantId: string,
@@ -33,6 +37,7 @@ export class QRCodeController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'Get QR code by table' })
   getByTable(
     @Param('tableId', ParseUUIDPipe) tableId: string,
     @TenantId() tenantId: string,
@@ -41,6 +46,7 @@ export class QRCodeController {
   }
 
   @Post('regenerate')
+  @ApiOperation({ summary: 'Regenerate QR code for table' })
   regenerate(
     @Param('tableId', ParseUUIDPipe) tableId: string,
     @TenantId() tenantId: string,
