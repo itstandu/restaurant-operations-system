@@ -18,10 +18,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { type CreatePromotionDto, promotionsApi } from '@/lib/promotions-api';
 
 export default function NewPromotionPage() {
   const t = useTranslations('UI.promotions');
+  const { toast } = useToast();
+  const { translateError } = useErrorTranslation();
   const router = useRouter();
   const params = useParams();
   const locale = params.locale as string;
@@ -79,7 +83,12 @@ export default function NewPromotionPage() {
 
       await promotionsApi.create(dto);
       router.push(`/${locale}/promotions`);
-    } catch {
+    } catch (error) {
+      toast({
+        title: t('createFailed'),
+        description: translateError(error),
+        variant: 'destructive',
+      });
     } finally {
       setLoading(false);
     }

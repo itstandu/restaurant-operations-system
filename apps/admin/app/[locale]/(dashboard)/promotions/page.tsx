@@ -16,10 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { type Promotion, promotionsApi } from '@/lib/promotions-api';
 
 export default function PromotionsPage() {
   const t = useTranslations('UI.promotions');
+  const { toast } = useToast();
+  const { translateError } = useErrorTranslation();
   const params = useParams();
   const locale = params.locale as string;
 
@@ -40,11 +44,16 @@ export default function PromotionsPage() {
       }
       const data = await promotionsApi.getAll(filters);
       setPromotions(data);
-    } catch {
+    } catch (error) {
+      toast({
+        title: t('loadFailed'),
+        description: translateError(error),
+        variant: 'destructive',
+      });
     } finally {
       setLoading(false);
     }
-  }, [filterActive, search]);
+  }, [filterActive, search, t, toast, translateError]);
 
   useEffect(() => {
     void loadPromotions();
