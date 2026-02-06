@@ -20,6 +20,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
+import { calculateDiscountPreview } from '@/lib/promotion-utils';
 import { type CreatePromotionDto, promotionsApi } from '@/lib/promotions-api';
 
 export default function NewPromotionPage() {
@@ -48,31 +49,12 @@ export default function NewPromotionPage() {
   });
   const [previewSubtotal, setPreviewSubtotal] = useState('');
 
-  const previewResult = (() => {
-    const subtotal = parseFloat(previewSubtotal);
-    if (Number.isNaN(subtotal) || subtotal <= 0) return null;
-    const value = parseFloat(formData.discountValue);
-    const minOrder = formData.minOrderAmount
-      ? parseFloat(formData.minOrderAmount)
-      : 0;
-    const maxDiscount = formData.maxDiscountAmount
-      ? parseFloat(formData.maxDiscountAmount)
-      : null;
-    if (Number.isNaN(value) || value < 0) return null;
-    if (minOrder > 0 && subtotal < minOrder) {
-      return { discount: 0, final: subtotal };
-    }
-    let discount = 0;
-    if (formData.discountType === 'PERCENTAGE') {
-      discount = (subtotal * value) / 100;
-      if (maxDiscount != null) discount = Math.min(discount, maxDiscount);
-    } else if (formData.discountType === 'FIXED') {
-      discount = Math.min(value, subtotal);
-    } else {
-      return null;
-    }
-    return { discount, final: Math.max(0, subtotal - discount) };
-  })();
+  const previewResult = calculateDiscountPreview(parseFloat(previewSubtotal), {
+    discountType: formData.discountType,
+    discountValue: formData.discountValue,
+    minOrderAmount: formData.minOrderAmount,
+    maxDiscountAmount: formData.maxDiscountAmount,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

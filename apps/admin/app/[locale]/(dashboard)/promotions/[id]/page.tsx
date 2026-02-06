@@ -22,6 +22,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import {
+  calculateDiscountPreview,
+  formatDateForInput,
+} from '@/lib/promotion-utils';
+import {
   type CreatePromotionDto,
   type Promotion,
   promotionsApi,
@@ -56,31 +60,12 @@ export default function EditPromotionPage() {
   });
   const [previewSubtotal, setPreviewSubtotal] = useState('');
 
-  const previewResult = (() => {
-    const subtotal = parseFloat(previewSubtotal);
-    if (Number.isNaN(subtotal) || subtotal <= 0) return null;
-    const value = parseFloat(formData.discountValue);
-    const minOrder = formData.minOrderAmount
-      ? parseFloat(formData.minOrderAmount)
-      : 0;
-    const maxDiscount = formData.maxDiscountAmount
-      ? parseFloat(formData.maxDiscountAmount)
-      : null;
-    if (Number.isNaN(value) || value < 0) return null;
-    if (minOrder > 0 && subtotal < minOrder) {
-      return { discount: 0, final: subtotal };
-    }
-    let discount = 0;
-    if (formData.discountType === 'PERCENTAGE') {
-      discount = (subtotal * value) / 100;
-      if (maxDiscount != null) discount = Math.min(discount, maxDiscount);
-    } else if (formData.discountType === 'FIXED') {
-      discount = Math.min(value, subtotal);
-    } else {
-      return null;
-    }
-    return { discount, final: Math.max(0, subtotal - discount) };
-  })();
+  const previewResult = calculateDiscountPreview(parseFloat(previewSubtotal), {
+    discountType: formData.discountType,
+    discountValue: formData.discountValue,
+    minOrderAmount: formData.minOrderAmount,
+    maxDiscountAmount: formData.maxDiscountAmount,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -90,8 +75,8 @@ export default function EditPromotionPage() {
         const data = await promotionsApi.getById(id);
         if (cancelled) return;
         setPromotion(data);
-        const start = new Date(data.startDate);
-        const end = new Date(data.endDate);
+        const startDateValue = formatDateForInput(new Date(data.startDate));
+        const endDateValue = formatDateForInput(new Date(data.endDate));
         setFormData({
           code: data.code,
           nameVi: data.name?.vi ?? '',
@@ -106,8 +91,8 @@ export default function EditPromotionPage() {
           maxDiscountAmount: data.maxDiscountAmount
             ? String(data.maxDiscountAmount)
             : '',
-          startDate: start.toISOString().slice(0, 16),
-          endDate: end.toISOString().slice(0, 16),
+          startDate: startDateValue,
+          endDate: endDateValue,
           usageLimit: data.usageLimit != null ? String(data.usageLimit) : '',
           isActive: data.isActive,
         });

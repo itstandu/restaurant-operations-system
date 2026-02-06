@@ -432,7 +432,12 @@
       "sortBy": "Sort By",
       "sortOrder": "Sort Order",
       "sortAsc": "Ascending",
-      "sortDesc": "Descending"
+      "sortDesc": "Descending",
+      "date": "Date",
+      "exportEmpty": "No data",
+      "exportEmptyDescription": "No orders match the criteria for export.",
+      "exportTruncated": "Data limited",
+      "exportTruncatedDescription": "Only exported {exported} of {total} orders."
     },
     "orderHistory": {
       "title": "Order History",

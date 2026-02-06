@@ -224,11 +224,14 @@ export default function OrdersPage() {
     setPage(1);
   };
 
+  const MAX_EXPORT_RECORDS = 5000;
+
   const handleExportCSV = async () => {
     setIsExporting(true);
+    let url: string | null = null;
     try {
       const allOrders = await ordersApi.getAll({
-        limit: 1000,
+        limit: MAX_EXPORT_RECORDS,
         search: debouncedSearch || undefined,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         tableId: tableFilter || undefined,
@@ -238,6 +241,27 @@ export default function OrdersPage() {
 
       const ordersToExport = allOrders.data || [];
 
+      // Validate empty data
+      if (ordersToExport.length === 0) {
+        toast({
+          title: t('exportEmpty'),
+          description: t('exportEmptyDescription'),
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      // Warn if data is truncated
+      if (allOrders.meta?.total && allOrders.meta.total > MAX_EXPORT_RECORDS) {
+        toast({
+          title: t('exportTruncated'),
+          description: t('exportTruncatedDescription', {
+            exported: MAX_EXPORT_RECORDS.toString(),
+            total: allOrders.meta.total.toString(),
+          }),
+        });
+      }
+
       const headers = [
         t('orderNumber'),
         t('table'),
@@ -245,7 +269,7 @@ export default function OrdersPage() {
         t('items'),
         t('total'),
         t('status'),
-        'Date',
+        t('date'),
         t('note'),
       ];
 
@@ -272,14 +296,13 @@ export default function OrdersPage() {
         type: 'text/csv;charset=utf-8;',
       });
 
-      const url = URL.createObjectURL(blob);
+      url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = `orders_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
     } catch (err) {
       toast({
         title: t('exportFailed'),
@@ -287,6 +310,7 @@ export default function OrdersPage() {
         variant: 'destructive',
       });
     } finally {
+      if (url) URL.revokeObjectURL(url);
       setIsExporting(false);
     }
   };

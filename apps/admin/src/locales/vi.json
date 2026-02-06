@@ -432,7 +432,12 @@
       "sortBy": "Sắp xếp theo",
       "sortOrder": "Thứ tự",
       "sortAsc": "Tăng dần",
-      "sortDesc": "Giảm dần"
+      "sortDesc": "Giảm dần",
+      "date": "Ngày",
+      "exportEmpty": "Không có dữ liệu",
+      "exportEmptyDescription": "Không có đơn hàng nào phù hợp để xuất.",
+      "exportTruncated": "Dữ liệu bị giới hạn",
+      "exportTruncatedDescription": "Chỉ xuất {exported} trong tổng số {total} đơn hàng."
     },
     "orderHistory": {
       "title": "Lịch sử đơn hàng",

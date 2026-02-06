@@ -34,6 +34,7 @@ import {
   SelectValue,
   Spinner,
 } from '@/components/ui';
+import { useToast } from '@/hooks/use-toast';
 import { type ReportQueryParams, reportsApi } from '@/lib/reports-api';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
@@ -45,6 +46,7 @@ export default function ReportsPage() {
   >('daily');
   const [startDate, setStartDate] = React.useState<string>('');
   const [endDate, setEndDate] = React.useState<string>('');
+  const { toast } = useToast();
 
   const queryParams: ReportQueryParams = React.useMemo(() => {
     const params: ReportQueryParams = { period };
@@ -71,43 +73,93 @@ export default function ReportsPage() {
   });
 
   const handleExportSales = async () => {
-    const blob = await reportsApi.exportSalesCSV(queryParams);
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `sales-report-${new Date().toISOString()}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    let url: string | null = null;
+    try {
+      const blob = await reportsApi.exportSalesCSV(queryParams);
+      url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sales-report-${new Date().toISOString()}.csv`;
+      a.click();
+    } catch (error) {
+      toast({
+        title: 'Export failed',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Failed to export sales report',
+        variant: 'destructive',
+      });
+    } finally {
+      if (url) window.URL.revokeObjectURL(url);
+    }
   };
 
   const handleExportAnalytics = async () => {
-    const blob = await reportsApi.exportAnalyticsCSV(queryParams);
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `analytics-report-${new Date().toISOString()}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    let url: string | null = null;
+    try {
+      const blob = await reportsApi.exportAnalyticsCSV(queryParams);
+      url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `analytics-report-${new Date().toISOString()}.csv`;
+      a.click();
+    } catch (error) {
+      toast({
+        title: 'Export failed',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Failed to export analytics report',
+        variant: 'destructive',
+      });
+    } finally {
+      if (url) window.URL.revokeObjectURL(url);
+    }
   };
 
   const handleExportSalesPDF = async () => {
-    const blob = await reportsApi.exportSalesPDF(queryParams);
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `sales-report-${new Date().toISOString().slice(0, 10)}.pdf`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    let url: string | null = null;
+    try {
+      const blob = await reportsApi.exportSalesPDF(queryParams);
+      url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sales-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+    } catch (error) {
+      toast({
+        title: 'Export failed',
+        description:
+          error instanceof Error ? error.message : 'Failed to export sales PDF',
+        variant: 'destructive',
+      });
+    } finally {
+      if (url) window.URL.revokeObjectURL(url);
+    }
   };
 
   const handleExportAnalyticsPDF = async () => {
-    const blob = await reportsApi.exportAnalyticsPDF(queryParams);
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `analytics-report-${new Date().toISOString().slice(0, 10)}.pdf`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    let url: string | null = null;
+    try {
+      const blob = await reportsApi.exportAnalyticsPDF(queryParams);
+      url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `analytics-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+    } catch (error) {
+      toast({
+        title: 'Export failed',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Failed to export analytics PDF',
+        variant: 'destructive',
+      });
+    } finally {
+      if (url) window.URL.revokeObjectURL(url);
+    }
   };
 
   const statusChartData = React.useMemo(() => {
