@@ -681,7 +681,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 #### API: Monitoring & Logging
 
-- [ ] Comprehensive logging (Winston/Pino)
+- [ ] Comprehensive logging (NestJS Logger mặc định)
 - [ ] Metrics collection (Prometheus)
 - [ ] Distributed tracing (OpenTelemetry)
 - [ ] Alerting setup
