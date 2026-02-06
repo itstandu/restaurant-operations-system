@@ -7,8 +7,10 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 ## Tổng quan
 
 **Current Status**: 🟢 Phase 6 - Advanced Features (Completed)
-**Completion**: ~92%
+**Completion**: ~95%
 **Last Updated**: 2026-02-06
+
+**Còn thiếu**: Phase 4 (E2E tests, production deploy workflow); Phase 7 chưa bắt đầu.
 
 ---
 
@@ -355,8 +357,9 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | Phase 3 | 100% ✅      | 100% ✅           | 100% ✅ |
 | Phase 4 | ~75% 🟡      | ~75% 🟡           | ~75% 🟡 |
 | Phase 5 | 100% ✅      | 100% ✅           | 100% ✅ |
+| Phase 6 | 100% ✅      | 100% ✅           | 100% ✅ |
 
-**MVP Overall**: ~90%
+**MVP Overall**: ~95% (Phase 1–6 xong; còn Phase 4: E2E + deploy; Phase 7: chưa bắt đầu)
 
 ---
 
@@ -384,6 +387,10 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 | Kitchen Display | ✅ Done | `/kitchen`             |
 | Kitchen Monitor | ✅ Done | `/kitchen/monitor`     |
 | Payment         | ✅ Done | `/orders/[id]/payment` |
+| Reports         | ✅ Done | `/reports`             |
+| Promotions List | ✅ Done | `/promotions`          |
+| Promotion New   | ✅ Done | `/promotions/new`      |
+| Promotion Edit  | ✅ Done | `/promotions/[id]`     |
 
 ---
 
