@@ -11,7 +11,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
   Area,
@@ -50,7 +50,7 @@ import {
   TableRow,
 } from '@/components/ui';
 import { analyticsApi, type AnalyticsPeriod } from '@/lib/analytics-api';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber, formatPrice } from '@/lib/utils';
 
 const CHART_COLORS = [
   '#8884d8',
@@ -67,16 +67,27 @@ const CHART_COLORS = [
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
-function formatCurrency(value: number): string {
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat('vi-VN').format(value);
+function resolveCategoryName(
+  categoryName: string | undefined,
+  locale: string,
+): string {
+  if (!categoryName || typeof categoryName !== 'string') return '';
+  const trimmed = categoryName.trim();
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed) as Record<string, string>;
+      return (
+        parsed[locale] ??
+        parsed.en ??
+        parsed.vi ??
+        Object.values(parsed)[0] ??
+        trimmed
+      );
+    } catch {
+      return categoryName;
+    }
+  }
+  return categoryName;
 }
 
 function ChangeIndicator({
@@ -112,20 +123,22 @@ function ChangeIndicator({
 
 export default function AnalyticsPage() {
   const t = useTranslations('UI.analytics');
+  const locale = useLocale();
   const [period, setPeriod] = useState<AnalyticsPeriod>('monthly');
   const queryParams = { period };
 
-  const { data: revenueTrend, isLoading: trendLoading } = useQuery({
+  const { data: revenueTrend, isLoading: revenueTrendLoading } = useQuery({
     queryKey: ['analytics', 'revenue-trend', period],
     queryFn: () => analyticsApi.getRevenueTrend(queryParams),
   });
 
-  const { data: revenueByCategory, isLoading: categoryLoading } = useQuery({
-    queryKey: ['analytics', 'revenue-by-category', period],
-    queryFn: () => analyticsApi.getRevenueByCategory(queryParams),
-  });
+  const { data: revenueByCategory, isLoading: revenueByCategoryLoading } =
+    useQuery({
+      queryKey: ['analytics', 'revenue-by-category', period],
+      queryFn: () => analyticsApi.getRevenueByCategory(queryParams),
+    });
 
-  const { data: peakHours, isLoading: peakLoading } = useQuery({
+  const { data: peakHours, isLoading: peakHoursLoading } = useQuery({
     queryKey: ['analytics', 'peak-hours', period],
     queryFn: () => analyticsApi.getPeakHours(queryParams),
   });
@@ -140,20 +153,22 @@ export default function AnalyticsPage() {
     queryFn: () => analyticsApi.getCustomerAnalytics(queryParams),
   });
 
-  const { data: staffPerf, isLoading: staffLoading } = useQuery({
-    queryKey: ['analytics', 'staff-performance', period],
-    queryFn: () => analyticsApi.getStaffPerformance(queryParams),
-  });
+  const { data: staffPerformance, isLoading: staffPerformanceLoading } =
+    useQuery({
+      queryKey: ['analytics', 'staff-performance', period],
+      queryFn: () => analyticsApi.getStaffPerformance(queryParams),
+    });
 
   const { data: forecast, isLoading: forecastLoading } = useQuery({
     queryKey: ['analytics', 'demand-forecast'],
     queryFn: () => analyticsApi.getDemandForecast(),
   });
 
-  const { data: tableUtil, isLoading: tableLoading } = useQuery({
-    queryKey: ['analytics', 'table-utilization', period],
-    queryFn: () => analyticsApi.getTableUtilization(queryParams),
-  });
+  const { data: tableUtilization, isLoading: tableUtilizationLoading } =
+    useQuery({
+      queryKey: ['analytics', 'table-utilization', period],
+      queryFn: () => analyticsApi.getTableUtilization(queryParams),
+    });
 
   return (
     <div className="space-y-6">
@@ -204,7 +219,7 @@ export default function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {formatCurrency(comparison.current.totalRevenue)}
+                {formatPrice(comparison.current.totalRevenue)}
               </div>
               <ChangeIndicator value={comparison.revenueChange} />
             </CardContent>
@@ -232,11 +247,11 @@ export default function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {formatCurrency(comparison.current.avgOrderValue)}
+                {formatPrice(comparison.current.avgOrderValue)}
               </div>
               <p className="text-xs text-muted-foreground">
                 {t('previousPeriod')}:{' '}
-                {formatCurrency(comparison.previous.avgOrderValue)}
+                {formatPrice(comparison.previous.avgOrderValue)}
               </p>
             </CardContent>
           </Card>
@@ -269,7 +284,7 @@ export default function AnalyticsPage() {
             <CardTitle>{t('revenueTrend')}</CardTitle>
           </CardHeader>
           <CardContent>
-            {trendLoading ? (
+            {revenueTrendLoading ? (
               <Skeleton className="h-[300px] w-full" />
             ) : revenueTrend && revenueTrend.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
@@ -289,7 +304,7 @@ export default function AnalyticsPage() {
                     labelFormatter={(v) => new Date(v).toLocaleString('vi-VN')}
                     formatter={(value, name) => [
                       name === 'revenue'
-                        ? formatCurrency(Number(value))
+                        ? formatPrice(Number(value))
                         : formatNumber(Number(value)),
                       name === 'revenue' ? t('revenue') : t('orderCount'),
                     ]}
@@ -317,13 +332,19 @@ export default function AnalyticsPage() {
             <CardTitle>{t('revenueByCategory')}</CardTitle>
           </CardHeader>
           <CardContent>
-            {categoryLoading ? (
+            {revenueByCategoryLoading ? (
               <Skeleton className="h-[300px] w-full" />
             ) : revenueByCategory && revenueByCategory.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
-                    data={revenueByCategory}
+                    data={revenueByCategory.map((categoryItem) => ({
+                      ...categoryItem,
+                      categoryName: resolveCategoryName(
+                        categoryItem.categoryName,
+                        locale,
+                      ),
+                    }))}
                     dataKey="revenue"
                     nameKey="categoryName"
                     cx="50%"
@@ -337,16 +358,14 @@ export default function AnalyticsPage() {
                       percent?: number;
                     }) => `${name ?? ''} ${((percent ?? 0) * 100).toFixed(0)}%`}
                   >
-                    {revenueByCategory.map((_, index) => (
+                    {revenueByCategory.map((_, sliceIndex) => (
                       <Cell
-                        key={index}
-                        fill={CHART_COLORS[index % CHART_COLORS.length]}
+                        key={sliceIndex}
+                        fill={CHART_COLORS[sliceIndex % CHART_COLORS.length]}
                       />
                     ))}
                   </Pie>
-                  <Tooltip
-                    formatter={(value) => formatCurrency(Number(value))}
-                  />
+                  <Tooltip formatter={(value) => formatPrice(Number(value))} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
@@ -364,7 +383,7 @@ export default function AnalyticsPage() {
           <CardTitle>{t('peakHours')}</CardTitle>
         </CardHeader>
         <CardContent>
-          {peakLoading ? (
+          {peakHoursLoading ? (
             <Skeleton className="h-[300px] w-full" />
           ) : peakHours && peakHours.length > 0 ? (
             <div className="overflow-x-auto">
@@ -383,11 +402,11 @@ export default function AnalyticsPage() {
                 </div>
                 {/* Data rows - days */}
                 {DAY_KEYS.map((dayKey, dayIdx) => {
-                  const dayData = peakHours.filter(
-                    (p) => p.dayOfWeek === dayIdx,
+                  const dayRows = peakHours.filter(
+                    (peakHour) => peakHour.dayOfWeek === dayIdx,
                   );
                   const maxOrders = Math.max(
-                    ...peakHours.map((p) => p.orderCount),
+                    ...peakHours.map((peakHour) => peakHour.orderCount),
                     1,
                   );
 
@@ -399,14 +418,16 @@ export default function AnalyticsPage() {
                       <div className="flex items-center text-xs font-medium">
                         {t(dayKey)}
                       </div>
-                      {Array.from({ length: 24 }).map((_, h) => {
-                        const cell = dayData.find((d) => d.hour === h);
-                        const intensity = cell
-                          ? cell.orderCount / maxOrders
+                      {Array.from({ length: 24 }).map((_, hour) => {
+                        const hourCell = dayRows.find(
+                          (row) => row.hour === hour,
+                        );
+                        const intensity = hourCell
+                          ? hourCell.orderCount / maxOrders
                           : 0;
                         return (
                           <div
-                            key={h}
+                            key={hour}
                             className="aspect-square rounded-sm"
                             style={{
                               backgroundColor:
@@ -415,9 +436,9 @@ export default function AnalyticsPage() {
                                   : 'var(--muted)',
                             }}
                             title={
-                              cell
-                                ? `${t(dayKey)} ${h}:00 - ${cell.orderCount} ${t('orderCount')}, ${formatCurrency(cell.revenue)}`
-                                : `${t(dayKey)} ${h}:00`
+                              hourCell
+                                ? `${t(dayKey)} ${hour}:00 - ${hourCell.orderCount} ${t('orderCount')}, ${formatPrice(hourCell.revenue)}`
+                                : `${t(dayKey)} ${hour}:00`
                             }
                           />
                         );
@@ -460,16 +481,16 @@ export default function AnalyticsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {customers.topCustomers.map((c, i) => (
-                      <TableRow key={i}>
+                    {customers.topCustomers.map((customer, index) => (
+                      <TableRow key={index}>
                         <TableCell className="font-medium">
-                          {c.customerName}
+                          {customer.customerName}
                         </TableCell>
                         <TableCell className="text-right">
-                          {c.orderCount}
+                          {customer.orderCount}
                         </TableCell>
                         <TableCell className="text-right">
-                          {formatCurrency(c.totalSpent)}
+                          {formatPrice(customer.totalSpent)}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -490,9 +511,9 @@ export default function AnalyticsPage() {
             <CardTitle>{t('staffPerformance')}</CardTitle>
           </CardHeader>
           <CardContent>
-            {staffLoading ? (
+            {staffPerformanceLoading ? (
               <Skeleton className="h-[300px] w-full" />
-            ) : staffPerf ? (
+            ) : staffPerformance ? (
               <div className="space-y-4">
                 {/* Kitchen Metrics */}
                 <div className="grid grid-cols-2 gap-3">
@@ -502,7 +523,7 @@ export default function AnalyticsPage() {
                       {t('avgPrepTime')}
                     </div>
                     <p className="mt-1 text-xl font-bold">
-                      {staffPerf.kitchenMetrics.avgPrepTimeMinutes}{' '}
+                      {staffPerformance.kitchenMetrics.avgPrepTimeMinutes}{' '}
                       {t('minutes')}
                     </p>
                   </div>
@@ -513,13 +534,13 @@ export default function AnalyticsPage() {
                     </div>
                     <p className="mt-1 text-xl font-bold">
                       {formatNumber(
-                        staffPerf.kitchenMetrics.totalItemsPrepared,
+                        staffPerformance.kitchenMetrics.totalItemsPrepared,
                       )}
                     </p>
                   </div>
                 </div>
                 {/* Staff Table */}
-                {staffPerf.staff.length > 0 ? (
+                {staffPerformance.staff.length > 0 ? (
                   <div className="overflow-auto">
                     <Table>
                       <TableHeader>
@@ -534,18 +555,18 @@ export default function AnalyticsPage() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {staffPerf.staff.map((s) => (
-                          <TableRow key={s.userId}>
+                        {staffPerformance.staff.map((staff) => (
+                          <TableRow key={staff.userId}>
                             <TableCell className="font-medium">
-                              {[s.firstName, s.lastName]
+                              {[staff.firstName, staff.lastName]
                                 .filter(Boolean)
-                                .join(' ') || s.email}
+                                .join(' ') || staff.email}
                             </TableCell>
                             <TableCell className="text-right">
-                              {s.paymentCount}
+                              {staff.paymentCount}
                             </TableCell>
                             <TableCell className="text-right">
-                              {formatCurrency(s.totalCollected)}
+                              {formatPrice(staff.totalCollected)}
                             </TableCell>
                           </TableRow>
                         ))}
@@ -576,22 +597,28 @@ export default function AnalyticsPage() {
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart
                   data={[
-                    ...forecast.historicalData.map((d) => ({
-                      date: new Date(d.day).toLocaleDateString('vi-VN', {
-                        day: '2-digit',
-                        month: '2-digit',
-                      }),
-                      orders: d.orderCount,
-                      revenue: d.revenue,
+                    ...forecast.historicalData.map((historyRow) => ({
+                      date: new Date(historyRow.day).toLocaleDateString(
+                        'vi-VN',
+                        {
+                          day: '2-digit',
+                          month: '2-digit',
+                        },
+                      ),
+                      orders: historyRow.orderCount,
+                      revenue: historyRow.revenue,
                       type: 'historical',
                     })),
-                    ...forecast.forecast.map((f) => ({
-                      date: new Date(f.date).toLocaleDateString('vi-VN', {
-                        day: '2-digit',
-                        month: '2-digit',
-                      }),
-                      predictedOrders: f.predictedOrders,
-                      predictedRevenue: f.predictedRevenue,
+                    ...forecast.forecast.map((forecastItem) => ({
+                      date: new Date(forecastItem.date).toLocaleDateString(
+                        'vi-VN',
+                        {
+                          day: '2-digit',
+                          month: '2-digit',
+                        },
+                      ),
+                      predictedOrders: forecastItem.predictedOrders,
+                      predictedRevenue: forecastItem.predictedRevenue,
                       type: 'forecast',
                     })),
                   ]}
@@ -618,10 +645,15 @@ export default function AnalyticsPage() {
                 </LineChart>
               </ResponsiveContainer>
               <div className="flex flex-wrap gap-2">
-                {forecast.forecast.map((f) => (
-                  <Badge key={f.date} variant="outline" className="text-xs">
-                    {f.date}: {f.predictedOrders} {t('orderCount')} (
-                    {t('confidence')}: {f.confidence}%)
+                {forecast.forecast.map((forecastItem) => (
+                  <Badge
+                    key={forecastItem.date}
+                    variant="outline"
+                    className="text-xs"
+                  >
+                    {forecastItem.date}: {forecastItem.predictedOrders}{' '}
+                    {t('orderCount')} ({t('confidence')}:{' '}
+                    {forecastItem.confidence}%)
                   </Badge>
                 ))}
               </div>
@@ -640,11 +672,11 @@ export default function AnalyticsPage() {
           <CardTitle>{t('tableUtilization')}</CardTitle>
         </CardHeader>
         <CardContent>
-          {tableLoading ? (
+          {tableUtilizationLoading ? (
             <Skeleton className="h-[300px] w-full" />
-          ) : tableUtil && tableUtil.length > 0 ? (
+          ) : tableUtilization && tableUtilization.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={tableUtil}>
+              <BarChart data={tableUtilization}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
                   dataKey="tableNumber"
@@ -658,7 +690,7 @@ export default function AnalyticsPage() {
                 <Tooltip
                   formatter={(value, name) => [
                     name === 'totalRevenue'
-                      ? formatCurrency(Number(value))
+                      ? formatPrice(Number(value))
                       : formatNumber(Number(value)),
                     name === 'totalRevenue' ? t('revenue') : t('orderCount'),
                   ]}

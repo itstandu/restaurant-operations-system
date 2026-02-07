@@ -20,29 +20,36 @@ export class MonitoringService {
 
   async getSystemStatus() {
     let databaseStatus: 'up' | 'down' = 'down';
+    let responseTime = 0;
 
     try {
+      const start = Date.now();
       await this.prisma.$queryRawUnsafe('SELECT 1');
+      responseTime = Date.now() - start;
       databaseStatus = 'up';
     } catch {
       databaseStatus = 'down';
     }
 
     const memoryUsage = process.memoryUsage();
+    const uptime = process.uptime();
 
     return {
-      api: 'up' as const,
-      database: databaseStatus,
-      uptime: process.uptime(),
+      api: {
+        status: 'up' as const,
+        uptime:
+          typeof uptime === 'number' && Number.isFinite(uptime) ? uptime : 0,
+        pid: process.pid ?? 0,
+        nodeVersion: process.version,
+        platform: process.platform,
+      },
+      database: { status: databaseStatus, responseTime },
       memory: {
         rss: memoryUsage.rss,
         heapTotal: memoryUsage.heapTotal,
         heapUsed: memoryUsage.heapUsed,
         external: memoryUsage.external,
       },
-      node: process.version,
-      platform: process.platform,
-      pid: process.pid,
     };
   }
 
@@ -75,7 +82,7 @@ export class MonitoringService {
     });
 
     return {
-      activeUserCount: activeTokens.length,
+      count: activeTokens.length,
       timestamp: now.toISOString(),
     };
   }

@@ -31,19 +31,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { monitoringApi } from '@/lib/monitoring-api';
-import { cn } from '@/lib/utils';
-
-function formatUptime(seconds: number): string {
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor((seconds % 86400) / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  return `${days}d ${hours}h ${minutes}m`;
-}
-
-function formatBytes(bytes: number): string {
-  const mb = bytes / (1024 * 1024);
-  return `${mb.toFixed(1)} MB`;
-}
+import { cn, formatBytes, formatChartTime, formatUptime } from '@/lib/utils';
 
 export default function MonitoringPage() {
   const t = useTranslations('UI.monitoring');
@@ -209,9 +197,11 @@ export default function MonitoringPage() {
                   ? t('statusUp')
                   : t('statusDown')}
               </Badge>
-              <span className="text-sm text-muted-foreground">
-                {systemStatus?.database.responseTime}ms
-              </span>
+              {typeof systemStatus?.database?.responseTime === 'number' && (
+                <span className="text-sm text-muted-foreground">
+                  {systemStatus.database.responseTime}ms
+                </span>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -235,7 +225,7 @@ export default function MonitoringPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {systemStatus ? formatUptime(systemStatus.api.uptime) : '-'}
+              {systemStatus ? formatUptime(systemStatus.api?.uptime) : '-'}
             </div>
           </CardContent>
         </Card>
@@ -311,9 +301,11 @@ export default function MonitoringPage() {
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={apiMetrics.timeSeries}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="timestamp" />
+                  <XAxis dataKey="timestamp" tickFormatter={formatChartTime} />
                   <YAxis />
-                  <Tooltip />
+                  <Tooltip
+                    labelFormatter={(value) => formatChartTime(String(value))}
+                  />
                   <Line
                     type="monotone"
                     dataKey="requests"
@@ -339,9 +331,11 @@ export default function MonitoringPage() {
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={apiMetrics.timeSeries}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="timestamp" />
+                  <XAxis dataKey="timestamp" tickFormatter={formatChartTime} />
                   <YAxis />
-                  <Tooltip />
+                  <Tooltip
+                    labelFormatter={(value) => formatChartTime(String(value))}
+                  />
                   <Area
                     type="monotone"
                     dataKey="responseTime"
@@ -370,9 +364,11 @@ export default function MonitoringPage() {
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={apiMetrics.timeSeries}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="timestamp" />
+                <XAxis dataKey="timestamp" tickFormatter={formatChartTime} />
                 <YAxis />
-                <Tooltip />
+                <Tooltip
+                  labelFormatter={(value) => formatChartTime(String(value))}
+                />
                 <Line
                   type="monotone"
                   dataKey="errors"

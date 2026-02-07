@@ -5,10 +5,16 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(price: number) {
+export function formatPrice(
+  price: number,
+  options?: { maximumFractionDigits?: number },
+) {
   return new Intl.NumberFormat('vi-VN', {
     style: 'currency',
     currency: 'VND',
+    ...(options?.maximumFractionDigits !== undefined && {
+      maximumFractionDigits: options.maximumFractionDigits,
+    }),
   }).format(price);
 }
 
@@ -53,4 +59,34 @@ export function getElapsedTime(
     }
     return `${Math.floor(diffHours / 24)} ngày trước`;
   }
+}
+
+export function formatUptime(seconds: number | undefined): string {
+  const s =
+    typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0
+      ? seconds
+      : 0;
+  const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  return `${days}d ${hours}h ${minutes}m`;
+}
+
+export function formatBytes(bytes: number): string {
+  const mb = bytes / (1024 * 1024);
+  return `${mb.toFixed(1)} MB`;
+}
+
+export function formatChartTime(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('vi-VN').format(value);
 }
