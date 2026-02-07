@@ -372,6 +372,7 @@
       "statusHistory": "Status history",
       "subtotal": "Subtotal",
       "tax": "Tax",
+      "search": "Search",
       "searchPlaceholder": "Search by order number, customer name...",
       "allTables": "All Tables",
       "exportCsv": "Export CSV",

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useCallback } from 'react';
 
 import { getErrorMessageKey } from '@/lib/api-client';
 
@@ -8,19 +9,25 @@ import { getErrorMessageKey } from '@/lib/api-client';
 export function useErrorTranslation() {
   const t = useTranslations();
 
-  const translateError = (error: unknown): string => {
-    const { messageKey, metadata } = getErrorMessageKey(error);
-    try {
-      if (metadata != null) {
-        const out = t(messageKey, metadata as Record<string, string | number>);
+  const translateError = useCallback(
+    (error: unknown): string => {
+      const { messageKey, metadata } = getErrorMessageKey(error);
+      try {
+        if (metadata != null) {
+          const out = t(
+            messageKey,
+            metadata as Record<string, string | number>,
+          );
+          return out || t('COMMON.ERROR');
+        }
+        const out = t(messageKey);
         return out || t('COMMON.ERROR');
+      } catch {
+        return t('COMMON.ERROR');
       }
-      const out = t(messageKey);
-      return out || t('COMMON.ERROR');
-    } catch {
-      return t('COMMON.ERROR');
-    }
-  };
+    },
+    [t],
+  );
 
   return { translateError };
 }

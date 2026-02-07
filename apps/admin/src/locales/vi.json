@@ -372,6 +372,7 @@
       "statusHistory": "Lịch sử trạng thái",
       "subtotal": "Tạm tính",
       "tax": "Thuế",
+      "search": "Tìm kiếm",
       "searchPlaceholder": "Tìm theo mã đơn, tên khách...",
       "allTables": "Tất cả bàn",
       "exportCsv": "Xuất CSV",
@@ -825,6 +826,7 @@
     },
     "settings": {
       "title": "Cài đặt",
+      "subtitle": "Quản lý cài đặt hệ thống",
       "general": "Chung",
       "tenant": "Nhà hàng",
       "profile": "Hồ sơ",
