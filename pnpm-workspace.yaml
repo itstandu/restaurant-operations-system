@@ -6,8 +6,10 @@ ignoredBuiltDependencies:
   - '@nestjs/core'
   - '@parcel/watcher'
   - '@prisma/engines'
+  - '@scarf/scarf'
   - '@swc/core'
   - bcrypt
   - prisma
+  - protobufjs
   - sharp
   - unrs-resolver
