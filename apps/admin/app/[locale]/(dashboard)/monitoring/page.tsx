@@ -148,7 +148,7 @@ export default function MonitoringPage() {
       </div>
 
       {/* Status Cards Row */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">
@@ -227,6 +227,44 @@ export default function MonitoringPage() {
             <div className="text-2xl font-bold">
               {systemStatus ? formatUptime(systemStatus.api?.uptime) : '-'}
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
+              {t('websocketConnections')}
+            </CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {systemStatus?.websockets?.connections ?? 0}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">
+              {t('redisStatus')}
+            </CardTitle>
+            <Database className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <Badge
+              variant={
+                systemStatus?.redis?.status === 'up' ? 'default' : 'destructive'
+              }
+              className={cn(
+                systemStatus?.redis?.status === 'up' &&
+                  'bg-green-500 hover:bg-green-600',
+              )}
+            >
+              {systemStatus?.redis?.status === 'up'
+                ? t('statusUp')
+                : t('statusDown')}
+            </Badge>
           </CardContent>
         </Card>
       </div>

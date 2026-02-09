@@ -693,8 +693,8 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Error rate monitoring widget ✅
 - [x] Active users count ✅
 - [x] Database connection status ✅
-- [ ] Redis cache status (chưa có Redis)
-- [ ] WebSocket connection count (chưa implement)
+- [x] Redis cache status ✅
+- [x] WebSocket connection count ✅
 
 #### Admin UI: Audit Log Pages
 
@@ -705,8 +705,8 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 #### Translate (i18n)
 
-- [ ] Admin: System monitor labels (health, metrics, errors) trong locale
-- [ ] Admin: Audit log column headers và filter labels dịch
+- [x] Admin: System monitor labels (health, metrics, errors) trong locale ✅
+- [x] Admin: Audit log column headers và filter labels dịch ✅
 
 **Deliverables:**
 
@@ -744,7 +744,7 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 - [x] Empty states design ✅
 - [x] Error states design ✅
 - [x] Loading states refinement (Skeleton components) ✅
-- [ ] Keyboard shortcuts
+- [x] Keyboard shortcuts ✅
 - [x] Accessibility audit và fixes (WCAG 2.1) - ARIA labels added ✅
 - [ ] Mobile responsive improvements
 - [ ] Help tooltips và onboarding hints
@@ -759,10 +759,10 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 #### Translate (i18n)
 
-- [ ] Admin: Analytics dashboard (revenue, trends, heatmap) labels trong locale
+- [x] Admin: Analytics dashboard (revenue, trends, heatmap) labels trong locale ✅
 - [ ] Admin: Tooltips, empty/error states, help text đầy đủ vi/en
 - [ ] Rà soát cuối: toàn bộ Admin UI có locale key, không hardcode string hiển thị
-- [ ] Tài liệu: ghi chú hướng dẫn thêm ngôn ngữ mới (locale file + routing)
+- [x] Tài liệu: ghi chú hướng dẫn thêm ngôn ngữ mới (locale file + routing) ✅
 
 **Deliverables:**
 

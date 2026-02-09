@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { RedisService } from '../redis/redis.service';
+import { WebSocketGatewayService } from '../websocket';
 
 @Injectable()
 export class MonitoringService {
@@ -8,7 +10,11 @@ export class MonitoringService {
   private errorCount = 0;
   private totalResponseTime = 0;
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly wsGateway: WebSocketGatewayService,
+    private readonly redis: RedisService,
+  ) {}
 
   trackRequest(responseTimeMs: number, isError: boolean) {
     this.requestCount++;
@@ -33,6 +39,8 @@ export class MonitoringService {
 
     const memoryUsage = process.memoryUsage();
     const uptime = process.uptime();
+    const websocketConnections = this.wsGateway.getConnectedClientsCount();
+    const redisUp = await this.redis.ping();
 
     return {
       api: {
@@ -49,6 +57,12 @@ export class MonitoringService {
         heapTotal: memoryUsage.heapTotal,
         heapUsed: memoryUsage.heapUsed,
         external: memoryUsage.external,
+      },
+      websockets: {
+        connections: websocketConnections,
+      },
+      redis: {
+        status: redisUp ? 'up' : 'down',
       },
     };
   }

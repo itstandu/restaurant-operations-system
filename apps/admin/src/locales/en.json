@@ -741,6 +741,8 @@
       "databaseStatus": "Database Status",
       "activeUsers": "Active Users",
       "uptime": "Uptime",
+      "websocketConnections": "WebSocket Connections",
+      "redisStatus": "Redis Status",
       "statusUp": "Up",
       "statusDown": "Down",
       "heapMemory": "Heap Memory",
@@ -833,6 +835,7 @@
       "newData": "New Data",
       "noLogs": "No logs yet",
       "noLogsDesc": "Activities will be recorded here",
+      "userAgent": "User Agent",
       "page": "Page {current}/{total}"
     },
     "settings": {

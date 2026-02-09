@@ -392,7 +392,7 @@ export default function AuditLogsPage() {
               {selectedLog.userAgent && (
                 <div>
                   <span className="text-sm font-medium text-muted-foreground">
-                    User Agent
+                    {t('userAgent')}
                   </span>
                   <p className="break-all text-xs text-muted-foreground">
                     {selectedLog.userAgent}

@@ -68,6 +68,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       COOKIE_SECRET: ${COOKIE_SECRET}
       CORS_ORIGIN: ${CORS_ORIGIN}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     ports:
       - '8080:8080'
     networks:
@@ -159,6 +161,15 @@ services:
       - restaurant-network
     depends_on:
       - prometheus
+
+  redis:
+    image: redis:7-alpine
+    container_name: restaurant-redis-prod
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    networks:
+      - restaurant-network
 
 volumes:
   postgres_data:

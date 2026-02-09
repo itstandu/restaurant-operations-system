@@ -15,6 +15,12 @@ export interface SystemStatus {
     rss: number;
     external: number;
   };
+  websockets?: {
+    connections: number;
+  };
+  redis?: {
+    status: 'up' | 'down';
+  };
 }
 
 export interface ApiMetrics {

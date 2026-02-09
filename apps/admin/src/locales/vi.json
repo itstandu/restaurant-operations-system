@@ -741,6 +741,8 @@
       "databaseStatus": "Trạng thái CSDL",
       "activeUsers": "Người dùng hoạt động",
       "uptime": "Thời gian hoạt động",
+      "websocketConnections": "Kết nối WebSocket",
+      "redisStatus": "Trạng thái Redis",
       "statusUp": "Hoạt động",
       "statusDown": "Ngừng",
       "heapMemory": "Bộ nhớ Heap",
@@ -833,6 +835,7 @@
       "newData": "Dữ liệu mới",
       "noLogs": "Chưa có nhật ký",
       "noLogsDesc": "Các hoạt động sẽ được ghi lại ở đây",
+      "userAgent": "Trình duyệt (User Agent)",
       "page": "Trang {current}/{total}"
     },
     "settings": {

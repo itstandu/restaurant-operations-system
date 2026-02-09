@@ -2,12 +2,18 @@ import { Injectable } from '@nestjs/common';
 
 import { OrderStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
+import { RedisService } from '../redis/redis.service';
 
 import { type ReportQueryDto } from './dto';
 
 @Injectable()
 export class ReportsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly cacheTtlSeconds = 60;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   private getDateRange(query: ReportQueryDto) {
     const now = new Date();
@@ -40,6 +46,35 @@ export class ReportsService {
 
   async getSalesReport(tenantId: string, query: ReportQueryDto) {
     const { startDate, endDate } = this.getDateRange(query);
+
+    const cacheKey = [
+      'reports',
+      'sales',
+      tenantId,
+      query.period ?? '',
+      startDate.toISOString(),
+      endDate.toISOString(),
+    ].join(':');
+
+    const cached = await this.redis.get<{
+      period: string;
+      startDate: string;
+      endDate: string;
+      totalOrders: number;
+      totalRevenue: number;
+      totalTax: number;
+      totalSubtotal: number;
+      averageOrderValue: number;
+      paymentMethodBreakdown: Record<string, number>;
+    }>(cacheKey);
+
+    if (cached) {
+      return {
+        ...cached,
+        startDate: new Date(cached.startDate),
+        endDate: new Date(cached.endDate),
+      };
+    }
 
     const orders = await this.prisma.order.findMany({
       where: {
@@ -77,7 +112,7 @@ export class ReportsService {
         {} as Record<string, number>,
       );
 
-    return {
+    const result = {
       period: query.period || 'daily',
       startDate,
       endDate,
@@ -88,6 +123,18 @@ export class ReportsService {
       averageOrderValue,
       paymentMethodBreakdown,
     };
+
+    await this.redis.set(
+      cacheKey,
+      {
+        ...result,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+      },
+      this.cacheTtlSeconds,
+    );
+
+    return result;
   }
 
   async getOrderAnalytics(tenantId: string, query: ReportQueryDto) {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../prisma';
+import { RedisService } from '../redis/redis.service';
 
 import { AnalyticsPeriod, type AnalyticsQueryDto } from './dto';
 
@@ -44,12 +45,44 @@ function getPreviousDateRange(range: DateRange): DateRange {
 
 @Injectable()
 export class AnalyticsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly cacheTtlSeconds = 60;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
+
+  private buildCacheKey(
+    scope: string,
+    tenantId: string,
+    query: AnalyticsQueryDto,
+  ): string {
+    const parts = [
+      'analytics',
+      scope,
+      tenantId,
+      query.period ?? '',
+      query.startDate ?? '',
+      query.endDate ?? '',
+    ];
+
+    return parts.join(':');
+  }
 
   /**
    * Revenue trend: daily/weekly/monthly revenue over time
    */
   async getRevenueTrend(tenantId: string, query: AnalyticsQueryDto) {
+    const cacheKey = this.buildCacheKey('revenue-trend', tenantId, query);
+    const cached =
+      await this.redis.get<
+        Array<{ period: string; revenue: number; orderCount: number }>
+      >(cacheKey);
+
+    if (cached) {
+      return cached;
+    }
+
     const { start, end } = getDateRange(query);
 
     const truncFormat = query.period === AnalyticsPeriod.DAILY ? 'hour' : 'day';
@@ -75,11 +108,15 @@ export class AnalyticsService {
       end,
     );
 
-    return results.map((r) => ({
+    const mapped = results.map((r) => ({
       period: r.period,
       revenue: Number(r.revenue),
       orderCount: Number(r.order_count),
     }));
+
+    await this.redis.set(cacheKey, mapped, this.cacheTtlSeconds);
+
+    return mapped;
   }
 
   /**
