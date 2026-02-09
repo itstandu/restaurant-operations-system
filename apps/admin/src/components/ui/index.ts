@@ -41,8 +41,17 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './dropdown-menu';
+export { EmptyState } from './empty-state';
+export { ErrorState } from './error-state';
 export { Input } from './input';
 export { Label } from './label';
+export {
+  FadeIn,
+  PageTransition,
+  ScaleIn,
+  StaggerItem,
+  StaggerList,
+} from './motion';
 export { Pagination } from './pagination';
 export { Popover, PopoverContent, PopoverTrigger } from './popover';
 export { ScrollArea, ScrollBar } from './scroll-area';
@@ -90,3 +99,9 @@ export {
   ToastViewport,
 } from './toast';
 export { Toaster } from './toaster';
+export {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from './tooltip';

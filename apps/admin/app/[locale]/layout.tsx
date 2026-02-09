@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 
-import { Toaster } from '@/components/ui';
+import { Toaster, TooltipProvider } from '@/components/ui';
 import { type Locale, routing } from '@/lib/i18n/routing';
 import { AuthProvider } from '@/providers/auth-provider';
 import { QueryProvider } from '@/providers/query-provider';
@@ -69,14 +69,16 @@ export default async function LocaleLayout({
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <NextIntlClientProvider messages={messages}>
-          <QueryProvider>
-            <AuthProvider>
-              <WebSocketProvider>
-                {children}
-                <Toaster />
-              </WebSocketProvider>
-            </AuthProvider>
-          </QueryProvider>
+          <TooltipProvider delayDuration={300}>
+            <QueryProvider>
+              <AuthProvider>
+                <WebSocketProvider>
+                  {children}
+                  <Toaster />
+                </WebSocketProvider>
+              </AuthProvider>
+            </QueryProvider>
+          </TooltipProvider>
         </NextIntlClientProvider>
       </body>
     </html>

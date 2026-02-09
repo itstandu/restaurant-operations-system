@@ -67,6 +67,33 @@ const PERMISSIONS = [
     description: 'Full payment management',
   },
 
+  // Promotion permissions
+  {
+    resource: 'promotion',
+    action: 'create',
+    description: 'Create promotions',
+  },
+  {
+    resource: 'promotion',
+    action: 'read',
+    description: 'View promotions',
+  },
+  {
+    resource: 'promotion',
+    action: 'update',
+    description: 'Update promotions',
+  },
+  {
+    resource: 'promotion',
+    action: 'delete',
+    description: 'Delete promotions',
+  },
+  {
+    resource: 'promotion',
+    action: 'manage',
+    description: 'Full promotion management',
+  },
+
   // Report permissions
   { resource: 'report', action: 'read', description: 'View reports' },
   { resource: 'report', action: 'manage', description: 'Full report access' },
@@ -540,10 +567,106 @@ async function main() {
   // Create demo orders
   logger.log('Creating demo orders...');
 
-  // Get menu items for creating orders
+  // Get menu items for creating orders and promotions
   const allMenuItems = await prisma.menuItem.findMany({
     where: { tenantId: tenant.id, deletedAt: null },
   });
+
+  // Create demo promotions
+  logger.log('Creating demo promotions...');
+
+  const existingPromotions = await prisma.promotion.count({
+    where: { tenantId: tenant.id },
+  });
+
+  if (existingPromotions === 0) {
+    const now = new Date();
+    const daysFromNow = (days: number) =>
+      new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+    const coffeeItems = allMenuItems.filter((item) => {
+      const name = item.name as Record<string, string>;
+      const vi = name.vi ?? '';
+      const en = name.en ?? '';
+      return vi.includes('Cà phê') || en.toLowerCase().includes('coffee');
+    });
+    const coffeeItemIds = coffeeItems.map((item) => item.id);
+
+    const { count } = await prisma.promotion.createMany({
+      data: [
+        {
+          tenantId: tenant.id,
+          code: 'WELCOME10',
+          name: {
+            vi: 'Giảm 10% cho toàn bộ hóa đơn',
+            en: '10% off entire order',
+          } as object,
+          description: {
+            vi: 'Áp dụng cho mọi đơn hàng trong tháng này',
+            en: 'Applies to all orders this month',
+          } as object,
+          discountType: 'PERCENTAGE',
+          discountValue: 10,
+          minOrderAmount: 100_000,
+          maxDiscountAmount: 50_000,
+          applicableItems: [],
+          startDate: daysFromNow(-1),
+          endDate: daysFromNow(30),
+          usageLimit: null,
+          isActive: true,
+        },
+        {
+          tenantId: tenant.id,
+          code: 'COFFEE-BOGO',
+          name: {
+            vi: 'Mua 1 tặng 1 cho cà phê',
+            en: 'Buy 1 get 1 for coffee',
+          } as object,
+          description: {
+            vi: 'Áp dụng cho các món cà phê được chọn',
+            en: 'Applies to selected coffee drinks',
+          } as object,
+          discountType: 'BOGO',
+          discountValue: 0,
+          minOrderAmount: null,
+          maxDiscountAmount: null,
+          applicableItems: coffeeItemIds,
+          startDate: daysFromNow(-1),
+          endDate: daysFromNow(14),
+          usageLimit: null,
+          isActive: true,
+        },
+        {
+          tenantId: tenant.id,
+          code: 'LUNCH-FIXED-50K',
+          name: {
+            vi: 'Giảm 50.000đ cho bữa trưa',
+            en: '50,000 VND off lunch',
+          } as object,
+          description: {
+            vi: 'Áp dụng cho hóa đơn từ 300.000đ trở lên trong khung 11h-14h',
+            en: 'Applies to orders from 300,000 VND between 11am-2pm',
+          } as object,
+          discountType: 'FIXED',
+          discountValue: 50_000,
+          minOrderAmount: 300_000,
+          maxDiscountAmount: null,
+          applicableItems: [],
+          startDate: daysFromNow(-1),
+          endDate: daysFromNow(30),
+          usageLimit: null,
+          isActive: true,
+        },
+      ],
+      skipDuplicates: true,
+    });
+
+    logger.log(`Created ${count} demo promotions`);
+  } else {
+    logger.log(
+      `Promotions already exist for tenant (${existingPromotions}), skipping...`,
+    );
+  }
 
   // Get tables
   const allTables = await prisma.table.findMany({
@@ -857,6 +980,78 @@ async function main() {
   } else if (existingKitchenOrders > 0) {
     logger.log(
       `Kitchen workflow demo orders already exist (${existingKitchenOrders}), skipping...`,
+    );
+  }
+
+  // Create demo payments
+  logger.log('Creating demo payments...');
+
+  const existingPayments = await prisma.payment.count({
+    where: { tenantId: tenant.id },
+  });
+
+  if (existingPayments === 0) {
+    const completedOrders = await prisma.order.findMany({
+      where: {
+        tenantId: tenant.id,
+        status: { in: ['COMPLETED', 'PAID'] },
+      },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, total: true, status: true },
+    });
+
+    if (completedOrders.length > 0) {
+      const adminUser = await prisma.user.findFirst({
+        where: {
+          tenantId: tenant.id,
+          email: 'admin@demo.com',
+        },
+        select: { id: true },
+      });
+
+      const targetOrder = completedOrders[0];
+
+      const payment = await prisma.payment.create({
+        data: {
+          tenantId: tenant.id,
+          orderId: targetOrder.id,
+          method: 'CASH',
+          amount: targetOrder.total,
+          note: 'Seed payment for demo order',
+          createdBy: adminUser?.id,
+        },
+      });
+
+      if (targetOrder.status === 'COMPLETED') {
+        await prisma.order.update({
+          where: { id: targetOrder.id },
+          data: {
+            status: 'PAID',
+            paidAt: payment.paidAt,
+          },
+        });
+
+        await prisma.orderStatusHistory.create({
+          data: {
+            orderId: targetOrder.id,
+            fromStatus: 'COMPLETED',
+            toStatus: 'PAID',
+            note: 'Order paid (seed)',
+          },
+        });
+      }
+
+      logger.log(
+        `Created demo payment for order ${payment.orderId} (amount: ${payment.amount})`,
+      );
+    } else {
+      logger.log(
+        'No completed orders found for demo payments, skipping payment seeding...',
+      );
+    }
+  } else {
+    logger.log(
+      `Payments already exist for tenant (${existingPayments}), skipping...`,
     );
   }
 

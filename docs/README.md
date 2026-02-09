@@ -134,3 +134,11 @@ Mỗi nhà hàng là một tenant độc lập:
   - [High](./roadmap/high/) - Production-ready features
   - [Medium](./roadmap/medium/) - Advanced features
   - [Low](./roadmap/low/) - Nice-to-have features
+
+### Guides
+
+- [User Guide](./user-guide.md) - **Hướng dẫn sử dụng hệ thống cho người dùng cuối**
+- [Deployment Guide](./deployment-guide.md) - **Hướng dẫn triển khai lên production**
+- [Developer Onboarding Guide](./developer-onboarding.md) - **Hướng dẫn cho developers mới**
+- [Infrastructure Setup](./infrastructure/) - **Cấu hình infrastructure**
+  - [Read Replicas Setup](./infrastructure/read-replicas-setup.md) - Setup PostgreSQL read replicas

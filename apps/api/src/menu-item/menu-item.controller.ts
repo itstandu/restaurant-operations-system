@@ -12,6 +12,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { TenantId } from '../auth/decorators/tenant-id.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -24,6 +25,8 @@ import {
 } from './dto';
 import { MenuItemService } from './menu-item.service';
 
+@ApiTags('Menu Items')
+@ApiBearerAuth()
 @Controller('menu-items')
 @UseGuards(JwtAuthGuard, TenantGuard)
 export class MenuItemController {
@@ -31,11 +34,13 @@ export class MenuItemController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create menu item' })
   create(@TenantId() tenantId: string, @Body() dto: CreateMenuItemDto) {
     return this.menuItemService.create({ ...dto, tenantId });
   }
 
   @Get()
+  @ApiOperation({ summary: 'Get all menu items' })
   findAll(
     @TenantId() tenantId: string,
     @Query() query: MenuItemPaginationQueryDto,
@@ -44,6 +49,7 @@ export class MenuItemController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get menu item by ID' })
   findOne(
     @Param('id', ParseUUIDPipe) id: string,
     @TenantId() tenantId: string,
@@ -52,6 +58,7 @@ export class MenuItemController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Update menu item' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @TenantId() tenantId: string,
@@ -61,6 +68,7 @@ export class MenuItemController {
   }
 
   @Patch(':id/availability')
+  @ApiOperation({ summary: 'Toggle menu item availability' })
   toggleAvailability(
     @Param('id', ParseUUIDPipe) id: string,
     @TenantId() tenantId: string,
@@ -70,6 +78,7 @@ export class MenuItemController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete menu item' })
   remove(@Param('id', ParseUUIDPipe) id: string, @TenantId() tenantId: string) {
     return this.menuItemService.remove(id, tenantId);
   }

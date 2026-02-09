@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 
+import { useHotkeys } from '@/hooks/use-hotkeys';
+import { useRouter } from '@/lib/i18n/routing';
 import { cn } from '@/lib/utils';
 
 import { Header } from './header';
@@ -14,6 +16,51 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const router = useRouter();
+
+  useHotkeys(
+    React.useMemo(
+      () => [
+        {
+          key: 'b',
+          ctrl: true,
+          handler: () => setSidebarCollapsed((prev) => !prev),
+          description: 'Toggle sidebar',
+        },
+        {
+          key: 'h',
+          alt: true,
+          handler: () => router.push('/'),
+          description: 'Go to dashboard',
+        },
+        {
+          key: 'o',
+          alt: true,
+          handler: () => router.push('/orders'),
+          description: 'Go to orders',
+        },
+        {
+          key: 'a',
+          alt: true,
+          handler: () => router.push('/analytics'),
+          description: 'Go to analytics',
+        },
+        {
+          key: 'r',
+          alt: true,
+          handler: () => router.push('/reports'),
+          description: 'Go to reports',
+        },
+        {
+          key: 's',
+          alt: true,
+          handler: () => router.push('/settings'),
+          description: 'Go to settings',
+        },
+      ],
+      [router],
+    ),
+  );
 
   return (
     <div className="min-h-screen bg-background">

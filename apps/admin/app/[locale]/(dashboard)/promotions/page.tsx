@@ -1,5 +1,6 @@
 'use client';
 
+import axios from 'axios';
 import { Plus, Search, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -45,6 +46,15 @@ export default function PromotionsPage() {
       const data = await promotionsApi.getAll(filters);
       setPromotions(data);
     } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 429) {
+        toast({
+          title: t('loadFailed'),
+          description: translateError(error),
+          variant: 'destructive',
+        });
+        return;
+      }
+
       toast({
         title: t('loadFailed'),
         description: translateError(error),

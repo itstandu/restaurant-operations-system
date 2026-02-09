@@ -1,13 +1,22 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
+import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { setupTelemetry } from './common/telemetry/otel.setup';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  setupTelemetry();
+
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
+
+  app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
 
   const corsOrigins = process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
@@ -54,6 +63,23 @@ async function bootstrap() {
     }),
   );
   const port = process.env.PORT || 8080;
+
+  // Swagger setup
+  if (isDevelopment) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Restaurant Operations API')
+      .setDescription('API documentation for the Restaurant Operations System')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .addApiKey(
+        { type: 'apiKey', name: 'x-tenant-id', in: 'header' },
+        'tenant-id',
+      )
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document);
+  }
+
   await app.listen(port);
 }
 

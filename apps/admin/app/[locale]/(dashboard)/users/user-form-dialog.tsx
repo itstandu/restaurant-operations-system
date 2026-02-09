@@ -32,8 +32,8 @@ import type { User } from '@/types';
 
 function createUserSchemas(t: ReturnType<typeof useTranslations>) {
   const createSchema = z.object({
-    email: z.string().email(t('UI.users.emailInvalid')),
-    password: z.string().min(8, t('UI.users.passwordMinLength')),
+    email: z.string().email(t('emailInvalid')),
+    password: z.string().min(8, t('passwordMinLength')),
     firstName: z.string().optional(),
     lastName: z.string().optional(),
     roleIds: z.array(z.string()).optional(),
@@ -42,7 +42,7 @@ function createUserSchemas(t: ReturnType<typeof useTranslations>) {
   const updateSchema = z.object({
     password: z
       .string()
-      .min(8, t('UI.users.passwordMinLength'))
+      .min(8, t('passwordMinLength'))
       .optional()
       .or(z.literal('')),
     firstName: z.string().optional(),

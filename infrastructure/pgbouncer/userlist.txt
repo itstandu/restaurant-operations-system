@@ -1,0 +1,9 @@
+; PgBouncer User List
+; Format: "username" "password_hash"
+; Generate md5 hash: echo -n "password+username" | md5sum
+; Or use: SELECT concat('md5', md5(concat('password', 'username')));
+
+"postgres" "md5_placeholder_replace_in_production"
+"replicator" "md5_placeholder_replace_in_production"
+"pgbouncer_admin" "md5_placeholder_replace_in_production"
+"pgbouncer_stats" "md5_placeholder_replace_in_production"

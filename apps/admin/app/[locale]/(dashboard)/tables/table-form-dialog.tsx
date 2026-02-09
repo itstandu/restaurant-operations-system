@@ -27,8 +27,8 @@ import {
 
 function createTableSchema(t: ReturnType<typeof useTranslations>) {
   return z.object({
-    number: z.string().min(1, t('UI.tables.numberRequired')),
-    capacity: z.number().int().min(1, t('UI.tables.capacityRequired')),
+    number: z.string().min(1, t('numberRequired')),
+    capacity: z.number().int().min(1, t('capacityRequired')),
   });
 }
 

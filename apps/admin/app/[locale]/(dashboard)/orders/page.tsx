@@ -42,6 +42,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -334,30 +338,70 @@ export default function OrdersPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setAdvancedSearchOpen(true)}>
-            <Filter className="mr-2 h-4 w-4" />
-            {t('advancedSearch')}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleExportCSV}
-            disabled={isExporting || orders.length === 0}
-          >
-            <Download className="mr-2 h-4 w-4" />
-            {isExporting ? t('exporting') : t('exportCsv')}
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/kitchen">
-              <ChefHat className="mr-2 h-4 w-4" />
-              {t('kitchenDisplay')}
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link href="/orders/new">
-              <Plus className="mr-2 h-4 w-4" />
-              {t('addOrder')}
-            </Link>
-          </Button>
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  onClick={() => setAdvancedSearchOpen(true)}
+                >
+                  <Filter className="mr-2 h-4 w-4" />
+                  {t('advancedSearch')}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('advancedSearchTooltip')}</p>
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  onClick={handleExportCSV}
+                  disabled={isExporting || orders.length === 0}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  {isExporting ? t('exporting') : t('exportCsv')}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>
+                  {orders.length === 0
+                    ? t('exportEmptyTooltip')
+                    : t('exportCsvTooltip')}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="outline" asChild>
+                  <Link href="/kitchen">
+                    <ChefHat className="mr-2 h-4 w-4" />
+                    {t('kitchenDisplay')}
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('kitchenDisplayTooltip')}</p>
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild>
+                  <Link href="/orders/new">
+                    <Plus className="mr-2 h-4 w-4" />
+                    {t('addOrder')}
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('addOrderTooltip')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       </div>
 

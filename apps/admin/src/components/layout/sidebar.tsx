@@ -1,10 +1,12 @@
 'use client';
 
 import {
+  Activity,
   BarChart3,
   ChefHat,
   ClipboardList,
   CreditCard,
+  FileText,
   Home,
   LogOut,
   Menu as MenuIcon,
@@ -13,12 +15,19 @@ import {
   Shield,
   Table,
   Tag,
+  TrendingUp,
   Users,
   UtensilsCrossed,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui';
+import {
+  Button,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui';
 import { Link, usePathname } from '@/lib/i18n/routing';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/providers/auth-provider';
@@ -39,6 +48,9 @@ const navigation = [
   { key: 'tables', href: '/tables', icon: Table },
   { key: 'promotions', href: '/promotions', icon: Tag },
   { key: 'reports', href: '/reports', icon: BarChart3 },
+  { key: 'analytics', href: '/analytics', icon: TrendingUp },
+  { key: 'monitoring', href: '/monitoring', icon: Activity },
+  { key: 'auditLogs', href: '/audit-logs', icon: FileText },
   { key: 'settings', href: '/settings', icon: Settings },
 ];
 
@@ -73,56 +85,93 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
           </Link>
         )}
         {onToggle && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggle}
-            className={cn(collapsed && 'mx-auto')}
-          >
-            <MenuIcon className="h-5 w-5" />
-          </Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onToggle}
+                  className={cn(collapsed && 'mx-auto')}
+                  aria-label={
+                    collapsed ? t('expandSidebar') : t('collapseSidebar')
+                  }
+                >
+                  <MenuIcon className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>{collapsed ? t('expandSidebar') : t('collapseSidebar')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         )}
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-2">
-        {navigation.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href !== '/' && pathname.startsWith(item.href));
-          const itemName = t(item.key);
+        <TooltipProvider delayDuration={300}>
+          {navigation.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href !== '/' && pathname.startsWith(item.href));
+            const itemName = t(item.key);
 
-          return (
-            <Link
-              key={item.key}
-              href={item.href}
-              className={cn(
-                'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                isActive
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                  : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                collapsed && 'justify-center px-2',
-              )}
-              title={collapsed ? itemName : undefined}
-            >
-              <item.icon className="h-5 w-5 shrink-0" />
-              {!collapsed && <span>{itemName}</span>}
-            </Link>
-          );
-        })}
+            const linkContent = (
+              <Link
+                key={item.key}
+                href={item.href}
+                className={cn(
+                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200',
+                  isActive
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                  collapsed && 'justify-center px-2',
+                )}
+              >
+                <item.icon className="h-5 w-5 shrink-0" />
+                {!collapsed && <span>{itemName}</span>}
+              </Link>
+            );
+
+            if (collapsed) {
+              return (
+                <Tooltip key={item.key}>
+                  <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
+                  <TooltipContent side="right">
+                    <p>{itemName}</p>
+                  </TooltipContent>
+                </Tooltip>
+              );
+            }
+
+            return linkContent;
+          })}
+        </TooltipProvider>
       </nav>
 
       <div className="border-t p-2">
-        <Button
-          variant="ghost"
-          className={cn(
-            'w-full justify-start gap-3 text-sidebar-foreground',
-            collapsed && 'justify-center px-2',
-          )}
-          onClick={() => logout()}
-        >
-          <LogOut className="h-5 w-5" />
-          {!collapsed && <span>{t('logout')}</span>}
-        </Button>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                className={cn(
+                  'w-full justify-start gap-3 text-sidebar-foreground',
+                  collapsed && 'justify-center px-2',
+                )}
+                onClick={() => logout()}
+              >
+                <LogOut className="h-5 w-5" />
+                {!collapsed && <span>{t('logout')}</span>}
+              </Button>
+            </TooltipTrigger>
+            {collapsed && (
+              <TooltipContent side="right">
+                <p>{t('logout')}</p>
+              </TooltipContent>
+            )}
+          </Tooltip>
+        </TooltipProvider>
       </div>
     </aside>
   );
