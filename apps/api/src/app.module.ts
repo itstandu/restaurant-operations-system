@@ -4,6 +4,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { WinstonModule } from 'nest-winston';
 
+import { AlertModule } from './alerts';
 import { AnalyticsModule } from './analytics';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -65,6 +66,7 @@ import { WebSocketModule } from './websocket';
     ReportsModule,
     PromotionModule,
     MonitoringModule,
+    AlertModule,
   ],
   controllers: [AppController],
   providers: [

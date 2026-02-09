@@ -115,4 +115,44 @@ export class AuditLogService {
     });
     return results.map((r) => r.resource);
   }
+
+  async findAllForExport(
+    tenantId: string,
+    query: Omit<AuditLogQueryDto, 'page' | 'limit'>,
+  ): Promise<AuditLog[]> {
+    const where: Record<string, unknown> = { tenantId };
+
+    if (query.action) {
+      where['action'] = query.action;
+    }
+
+    if (query.resource) {
+      where['resource'] = query.resource;
+    }
+
+    if (query.userId) {
+      where['userId'] = query.userId;
+    }
+
+    if (query.startDate || query.endDate) {
+      const createdAt: Record<string, Date> = {};
+      if (query.startDate) createdAt['gte'] = new Date(query.startDate);
+      if (query.endDate) createdAt['lte'] = new Date(query.endDate);
+      where['createdAt'] = createdAt;
+    }
+
+    if (query.search) {
+      where['OR'] = [
+        { resource: { contains: query.search, mode: 'insensitive' } },
+        { action: { contains: query.search, mode: 'insensitive' } },
+        { resourceId: { contains: query.search, mode: 'insensitive' } },
+      ];
+    }
+
+    return this.prisma.auditLog.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 10000,
+    });
+  }
 }
