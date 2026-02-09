@@ -41,7 +41,7 @@
     "prettier": "^3.2.5",
     "turbo": "^2.8.1"
   },
-  "packageManager": "pnpm@10.28.2",
+  "packageManager": "pnpm@10.29.2",
   "engines": {
     "node": ">=18"
   },
