@@ -15,8 +15,13 @@ const sizeMap = {
 export function Spinner({ size = 'md', className, ...props }: SpinnerProps) {
   return (
     <Loader2
-      className={cn('animate-spin', sizeMap[size], className)}
+      className={cn(
+        'animate-spin text-primary transition-opacity duration-200',
+        sizeMap[size],
+        className,
+      )}
       {...props}
+      aria-label="Loading"
     />
   );
 }

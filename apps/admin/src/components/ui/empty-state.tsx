@@ -23,8 +23,11 @@ export function EmptyState({
         'flex flex-col items-center justify-center py-12 text-center',
         className,
       )}
+      role="status"
+      aria-live="polite"
+      aria-label={`Empty state: ${title}`}
     >
-      <div className="rounded-full bg-muted p-4">
+      <div className="rounded-full bg-muted p-4" aria-hidden="true">
         <Icon className="h-8 w-8 text-muted-foreground" />
       </div>
       <h3 className="mt-4 text-lg font-semibold">{title}</h3>

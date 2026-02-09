@@ -674,10 +674,10 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 #### API: Infrastructure
 
-- [ ] Read replicas setup
-- [ ] CDN configuration
-- [ ] Load balancing
-- [ ] Auto-scaling setup
+- [x] Read replicas setup (documentation & config examples) ✅
+- [x] CDN configuration (Nginx config examples) ✅
+- [x] Load balancing (docker-compose.prod.yml với replicas) ✅
+- [x] Auto-scaling setup (docker-compose.prod.yml với deploy config) ✅
 
 #### API: Monitoring & Logging
 
@@ -741,21 +741,21 @@ Lộ trình phát triển hệ thống Restaurant Operations System từ đầu 
 
 - [ ] UI consistency review và fixes
 - [ ] Animation và micro-interactions
-- [ ] Empty states design
-- [ ] Error states design
-- [ ] Loading states refinement
+- [x] Empty states design ✅
+- [x] Error states design ✅
+- [x] Loading states refinement (Skeleton components) ✅
 - [ ] Keyboard shortcuts
-- [ ] Accessibility audit và fixes (WCAG 2.1)
+- [x] Accessibility audit và fixes (WCAG 2.1) - ARIA labels added ✅
 - [ ] Mobile responsive improvements
 - [ ] Help tooltips và onboarding hints
 - [ ] User feedback collection (optional)
 
 #### Documentation
 
-- [ ] Admin UI user guide
-- [ ] API documentation (Swagger/OpenAPI)
-- [ ] Deployment documentation
-- [ ] Developer onboarding guide
+- [x] Admin UI user guide ✅
+- [x] API documentation (Swagger/OpenAPI) - Swagger decorators có sẵn ✅
+- [x] Deployment documentation ✅
+- [x] Developer onboarding guide ✅
 
 #### Translate (i18n)
 

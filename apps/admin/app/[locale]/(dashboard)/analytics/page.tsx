@@ -6,6 +6,8 @@ import {
   ArrowUp,
   ChefHat,
   DollarSign,
+  Download,
+  FileDown,
   ShoppingCart,
   Timer,
   TrendingUp,
@@ -25,13 +27,14 @@ import {
   Pie,
   PieChart,
   ResponsiveContainer,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   CardHeader,
@@ -48,6 +51,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from '@/components/ui';
 import { analyticsApi, type AnalyticsPeriod } from '@/lib/analytics-api';
 import { cn, formatNumber, formatPrice } from '@/lib/utils';
@@ -178,19 +185,57 @@ export default function AnalyticsPage() {
           <h1 className="text-2xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <Select
-          value={period}
-          onValueChange={(v) => setPeriod(v as AnalyticsPeriod)}
-        >
-          <SelectTrigger className="w-[160px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="daily">{t('daily')}</SelectItem>
-            <SelectItem value="weekly">{t('weekly')}</SelectItem>
-            <SelectItem value="monthly">{t('monthly')}</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2">
+          <Select
+            value={period}
+            onValueChange={(v) => setPeriod(v as AnalyticsPeriod)}
+          >
+            <SelectTrigger className="w-[160px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="daily">{t('daily')}</SelectItem>
+              <SelectItem value="weekly">{t('weekly')}</SelectItem>
+              <SelectItem value="monthly">{t('monthly')}</SelectItem>
+            </SelectContent>
+          </Select>
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => {
+                    const url = `/api/analytics/export/csv?period=${period}`;
+                    window.open(url, '_blank');
+                  }}
+                >
+                  <FileDown className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('exportCsv')}</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => {
+                    const url = `/api/analytics/export/pdf?period=${period}`;
+                    window.open(url, '_blank');
+                  }}
+                >
+                  <Download className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('exportPdf')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </div>
 
       {/* Revenue Comparison Cards */}
@@ -300,7 +345,7 @@ export default function AnalyticsPage() {
                     }
                   />
                   <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip
+                  <RechartsTooltip
                     labelFormatter={(v) => new Date(v).toLocaleString('vi-VN')}
                     formatter={(value, name) => [
                       name === 'revenue'
@@ -365,7 +410,9 @@ export default function AnalyticsPage() {
                       />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value) => formatPrice(Number(value))} />
+                  <RechartsTooltip
+                    formatter={(value) => formatPrice(Number(value))}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
@@ -626,7 +673,7 @@ export default function AnalyticsPage() {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
                   <YAxis />
-                  <Tooltip />
+                  <RechartsTooltip />
                   <Line
                     type="monotone"
                     dataKey="orders"
@@ -687,7 +734,7 @@ export default function AnalyticsPage() {
                   }}
                 />
                 <YAxis />
-                <Tooltip
+                <RechartsTooltip
                   formatter={(value, name) => [
                     name === 'totalRevenue'
                       ? formatPrice(Number(value))

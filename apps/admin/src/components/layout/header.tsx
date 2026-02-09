@@ -17,6 +17,10 @@ import {
   DropdownMenuTrigger,
   Input,
   ThemeToggle,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from '@/components/ui';
 
 interface HeaderProps {
@@ -49,10 +53,40 @@ export function Header({ onMenuClick }: HeaderProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        <LocaleSwitcher />
-        <ThemeToggle />
+        <TooltipProvider delayDuration={300}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div>
+                <LocaleSwitcher />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{t('changeLanguage')}</p>
+            </TooltipContent>
+          </Tooltip>
 
-        <NotificationDropdown />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div>
+                <ThemeToggle />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{t('toggleTheme')}</p>
+            </TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div>
+                <NotificationDropdown />
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{t('notifications')}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

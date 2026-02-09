@@ -99,3 +99,9 @@ export {
   ToastViewport,
 } from './toast';
 export { Toaster } from './toaster';
+export {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from './tooltip';

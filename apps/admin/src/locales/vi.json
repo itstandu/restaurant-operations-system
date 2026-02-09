@@ -165,7 +165,9 @@
       "userName": "Admin User",
       "userEmail": "admin@demo.com",
       "profile": "Hồ sơ",
-      "settings": "Cài đặt"
+      "settings": "Cài đặt",
+      "changeLanguage": "Đổi ngôn ngữ",
+      "toggleTheme": "Đổi theme"
     },
     "login": {
       "title": "Đăng nhập",
@@ -196,7 +198,9 @@
       "monitoring": "Giám sát",
       "auditLogs": "Nhật ký",
       "settings": "Cài đặt",
-      "logout": "Đăng xuất"
+      "logout": "Đăng xuất",
+      "expandSidebar": "Mở rộng sidebar",
+      "collapseSidebar": "Thu gọn sidebar"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -378,7 +382,12 @@
       "exportCsv": "Xuất CSV",
       "exporting": "Đang xuất...",
       "exportFailed": "Xuất CSV thất bại",
+      "exportCsvTooltip": "Tải xuống danh sách đơn hàng dạng CSV",
+      "exportEmptyTooltip": "Không có đơn hàng để xuất",
       "kitchenDisplay": "Kitchen Display",
+      "kitchenDisplayTooltip": "Mở màn hình hiển thị bếp",
+      "addOrderTooltip": "Tạo đơn hàng mới",
+      "advancedSearchTooltip": "Tìm kiếm nâng cao với nhiều bộ lọc",
       "refresh": "Làm mới",
       "noOrders": "Chưa có đơn hàng nào",
       "noOrdersDesc": "Các đơn hàng mới sẽ xuất hiện ở đây",
@@ -750,6 +759,8 @@
       "daily": "Theo ngày",
       "weekly": "Theo tuần",
       "monthly": "Theo tháng",
+      "exportCsv": "Xuất CSV",
+      "exportPdf": "Xuất PDF",
       "revenueTrend": "Xu hướng doanh thu",
       "revenue": "Doanh thu",
       "orderCount": "Số đơn",
