@@ -6,6 +6,10 @@ const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 const apiServerUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 const nextConfig = {
+  allowedDevOrigins:
+    process.env.ALLOWED_DEV_ORIGINS?.split(',')
+      .map((o) => o.trim())
+      .filter(Boolean) ?? [],
   async rewrites() {
     return [
       {
