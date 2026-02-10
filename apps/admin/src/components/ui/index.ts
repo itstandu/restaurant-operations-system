@@ -1,7 +1,7 @@
 export { Avatar, AvatarFallback, AvatarImage } from './avatar';
 export { Badge, badgeVariants } from './badge';
 export { Button, buttonVariants } from './button';
-export { Calendar, DateRangePicker } from './calendar';
+export { Calendar } from './calendar';
 export {
   Card,
   CardContent,
@@ -12,6 +12,7 @@ export {
 } from './card';
 export { Checkbox } from './checkbox';
 export { ConfirmDialog } from './confirm-dialog';
+export { default as DatePicker, DateRangePicker } from './date-picker';
 export {
   Dialog,
   DialogClose,
@@ -43,6 +44,7 @@ export {
 } from './dropdown-menu';
 export { EmptyState } from './empty-state';
 export { ErrorState } from './error-state';
+export { default as FormDatePicker } from './form-date-picker';
 export { Input } from './input';
 export { Label } from './label';
 export {

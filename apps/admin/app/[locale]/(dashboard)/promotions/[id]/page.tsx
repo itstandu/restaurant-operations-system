@@ -7,25 +7,23 @@ import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
+  DatePicker,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
-import {
-  calculateDiscountPreview,
-  formatDateForInput,
-} from '@/lib/promotion-utils';
+import { calculateDiscountPreview } from '@/lib/promotion-utils';
 import {
   type CreatePromotionDto,
   type Promotion,
@@ -54,8 +52,8 @@ export default function EditPromotionPage() {
     discountValue: '',
     minOrderAmount: '',
     maxDiscountAmount: '',
-    startDate: '',
-    endDate: '',
+    startDate: undefined as Date | undefined,
+    endDate: undefined as Date | undefined,
     usageLimit: '',
     isActive: true,
   });
@@ -76,10 +74,8 @@ export default function EditPromotionPage() {
         const data = await promotionsApi.getById(id);
         if (cancelled) return;
         setPromotion(data);
-        const startDateValue = formatDateForInput(
-          dayjs(data.startDate).toDate(),
-        );
-        const endDateValue = formatDateForInput(dayjs(data.endDate).toDate());
+        const startDateValue = dayjs(data.startDate).toDate();
+        const endDateValue = dayjs(data.endDate).toDate();
         setFormData({
           code: data.code,
           nameVi: data.name?.vi ?? '',
@@ -113,6 +109,14 @@ export default function EditPromotionPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promotion) return;
+    if (!formData.startDate || !formData.endDate) {
+      toast({
+        title: t('updateFailed'),
+        description: t('startDate') + ' & ' + t('endDate') + ' bắt buộc',
+        variant: 'destructive',
+      });
+      return;
+    }
     try {
       setSaving(true);
       const dto: CreatePromotionDto = {
@@ -402,27 +406,27 @@ export default function EditPromotionPage() {
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <Label htmlFor="startDate">{t('startDate')} *</Label>
-                  <Input
-                    id="startDate"
-                    type="datetime-local"
-                    required
+                  <DatePicker
+                    mode="single"
+                    hasTime
+                    label={t('startDate')}
                     value={formData.startDate}
-                    onChange={(e) =>
-                      setFormData({ ...formData, startDate: e.target.value })
-                    }
+                    onChange={(val) => {
+                      if (val) setFormData({ ...formData, startDate: val[0] });
+                    }}
+                    placeholder="Chọn ngày và giờ"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="endDate">{t('endDate')} *</Label>
-                  <Input
-                    id="endDate"
-                    type="datetime-local"
-                    required
+                  <DatePicker
+                    mode="single"
+                    hasTime
+                    label={t('endDate')}
                     value={formData.endDate}
-                    onChange={(e) =>
-                      setFormData({ ...formData, endDate: e.target.value })
-                    }
+                    onChange={(val) => {
+                      if (val) setFormData({ ...formData, endDate: val[0] });
+                    }}
+                    placeholder="Chọn ngày và giờ"
                   />
                 </div>
               </div>
