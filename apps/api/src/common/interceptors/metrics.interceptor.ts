@@ -5,6 +5,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { InjectMetric } from '@willsoto/nestjs-prometheus';
+import dayjs from 'dayjs';
 import { Counter, Gauge, Histogram } from 'prom-client';
 import { Observable, tap } from 'rxjs';
 
@@ -23,7 +24,7 @@ export class MetricsInterceptor implements NestInterceptor {
     const request = context.switchToHttp().getRequest();
     const method = request.method;
     const path = request.route?.path || request.url;
-    const startTime = Date.now();
+    const startTime = dayjs().valueOf();
 
     this.httpActiveRequests.inc({ method, path });
 
@@ -32,7 +33,7 @@ export class MetricsInterceptor implements NestInterceptor {
         next: () => {
           const response = context.switchToHttp().getResponse();
           const statusCode = response.statusCode;
-          const duration = (Date.now() - startTime) / 1000;
+          const duration = (dayjs().valueOf() - startTime) / 1000;
 
           this.httpRequestsTotal.inc({ method, path, status: statusCode });
           this.httpRequestDuration.observe(
@@ -43,7 +44,7 @@ export class MetricsInterceptor implements NestInterceptor {
         },
         error: (error) => {
           const statusCode = error.status || 500;
-          const duration = (Date.now() - startTime) / 1000;
+          const duration = (dayjs().valueOf() - startTime) / 1000;
 
           this.httpRequestsTotal.inc({ method, path, status: statusCode });
           this.httpRequestDuration.observe(

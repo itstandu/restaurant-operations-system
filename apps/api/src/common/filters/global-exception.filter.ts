@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import dayjs from 'dayjs';
 import { Response } from 'express';
 
 import { MESSAGE_KEYS } from '../constants/message-keys';
@@ -31,7 +32,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         messageKey: exception.messageKey,
         statusCode: exception.statusCode,
         metadata: exception.metadata,
-        timestamp: new Date().toISOString(),
+        timestamp: dayjs().toISOString(),
         path: request.url,
       };
     }
@@ -57,7 +58,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           metadata: {
             errors: messages,
           },
-          timestamp: new Date().toISOString(),
+          timestamp: dayjs().toISOString(),
           path: request.url,
         };
       } else {
@@ -75,7 +76,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           messageKey:
             messageKeyMap[status] || MESSAGE_KEYS.INTERNAL_SERVER_ERROR,
           statusCode: status,
-          timestamp: new Date().toISOString(),
+          timestamp: dayjs().toISOString(),
           path: request.url,
         };
       }
@@ -87,7 +88,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         success: false,
         messageKey: MESSAGE_KEYS.INTERNAL_SERVER_ERROR,
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-        timestamp: new Date().toISOString(),
+        timestamp: dayjs().toISOString(),
         path: request.url,
       };
     }

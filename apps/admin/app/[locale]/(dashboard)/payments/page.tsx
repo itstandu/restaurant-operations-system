@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import dayjs from 'dayjs';
 import { CreditCard, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -47,7 +47,7 @@ export default function PaymentsPage() {
   }, [search]);
 
   const { data: summary } = useQuery({
-    queryKey: ['payments-summary', format(new Date(), 'yyyy-MM-dd')],
+    queryKey: ['payments-summary', dayjs().format('YYYY-MM-DD')],
     queryFn: () => paymentsApi.getDailySummary(),
   });
 
@@ -66,8 +66,10 @@ export default function PaymentsPage() {
         limit: ITEMS_PER_PAGE,
         search: debouncedSearch || undefined,
         method: method || undefined,
-        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        startDate: startDate
+          ? dayjs(startDate).format('YYYY-MM-DD')
+          : undefined,
+        endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
       }),
   });
 

@@ -1,6 +1,7 @@
 'use client';
 
 import axios from 'axios';
+import dayjs from 'dayjs';
 import { Plus, Search, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -225,9 +226,8 @@ export default function PromotionsPage() {
                   )}
                   <div className="pt-2 border-t">
                     <div className="text-xs text-muted-foreground">
-                      {t('period')}:{' '}
-                      {new Date(promotion.startDate).toLocaleDateString()} -{' '}
-                      {new Date(promotion.endDate).toLocaleDateString()}
+                      {t('period')}: {dayjs(promotion.startDate).format('L')} -{' '}
+                      {dayjs(promotion.endDate).format('L')}
                     </div>
                     {promotion.usageLimit && (
                       <div className="text-xs text-muted-foreground">

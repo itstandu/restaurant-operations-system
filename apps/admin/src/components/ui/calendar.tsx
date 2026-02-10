@@ -1,7 +1,7 @@
 'use client';
 
-import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
+import dayjs from 'dayjs';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import * as React from 'react';
 import { DayPicker } from 'react-day-picker';
@@ -92,7 +92,7 @@ function DateRangePicker({
             )}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
-            {startDate ? format(startDate, 'dd/MM/yyyy') : 'Từ ngày'}
+            {startDate ? dayjs(startDate).format('DD/MM/YYYY') : 'Từ ngày'}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
@@ -116,7 +116,7 @@ function DateRangePicker({
             )}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
-            {endDate ? format(endDate, 'dd/MM/yyyy') : 'Đến ngày'}
+            {endDate ? dayjs(endDate).format('DD/MM/YYYY') : 'Đến ngày'}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

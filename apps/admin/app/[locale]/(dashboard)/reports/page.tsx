@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { BarChart3, Calendar, Download, TrendingUp, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -79,7 +80,7 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sales-report-${new Date().toISOString()}.csv`;
+      a.download = `sales-report-${dayjs().toISOString()}.csv`;
       a.click();
     } catch (error) {
       toast({
@@ -102,7 +103,7 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `analytics-report-${new Date().toISOString()}.csv`;
+      a.download = `analytics-report-${dayjs().toISOString()}.csv`;
       a.click();
     } catch (error) {
       toast({
@@ -125,7 +126,7 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sales-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.download = `sales-report-${dayjs().format('YYYY-MM-DD')}.pdf`;
       a.click();
     } catch (error) {
       toast({
@@ -146,7 +147,7 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `analytics-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.download = `analytics-report-${dayjs().format('YYYY-MM-DD')}.pdf`;
       a.click();
     } catch (error) {
       toast({

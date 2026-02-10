@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { DiscountType, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -37,10 +38,10 @@ export class PromotionService {
       );
     }
 
-    const startDate = new Date(dto.startDate);
-    const endDate = new Date(dto.endDate);
+    const startDate = dayjs(dto.startDate).toDate();
+    const endDate = dayjs(dto.endDate).toDate();
 
-    if (endDate <= startDate) {
+    if (!dayjs(endDate).isAfter(dayjs(startDate))) {
       throw new BadRequestException('End date must be after start date');
     }
 
@@ -143,11 +144,13 @@ export class PromotionService {
     if (dto.startDate || dto.endDate) {
       const promotion = await this.findOne(tenantId, id);
       const startDate = dto.startDate
-        ? new Date(dto.startDate)
+        ? dayjs(dto.startDate).toDate()
         : promotion.startDate;
-      const endDate = dto.endDate ? new Date(dto.endDate) : promotion.endDate;
+      const endDate = dto.endDate
+        ? dayjs(dto.endDate).toDate()
+        : promotion.endDate;
 
-      if (endDate <= startDate) {
+      if (!dayjs(endDate).isAfter(dayjs(startDate))) {
         throw new BadRequestException('End date must be after start date');
       }
     }
@@ -179,8 +182,8 @@ export class PromotionService {
     if (dto.applicableItems !== undefined) {
       updateData.applicableItems = dto.applicableItems;
     }
-    if (dto.startDate) updateData.startDate = new Date(dto.startDate);
-    if (dto.endDate) updateData.endDate = new Date(dto.endDate);
+    if (dto.startDate) updateData.startDate = dayjs(dto.startDate).toDate();
+    if (dto.endDate) updateData.endDate = dayjs(dto.endDate).toDate();
     if (dto.usageLimit !== undefined) updateData.usageLimit = dto.usageLimit;
     if (dto.isActive !== undefined) updateData.isActive = dto.isActive;
 
@@ -195,7 +198,7 @@ export class PromotionService {
 
     return this.prisma.promotion.update({
       where: { id },
-      data: { deletedAt: new Date() },
+      data: { deletedAt: dayjs().toDate() },
     });
   }
 
@@ -206,7 +209,7 @@ export class PromotionService {
     try {
       const promotion = await this.findByCode(tenantId, dto.code);
 
-      const now = new Date();
+      const now = dayjs().toDate();
 
       if (!promotion.isActive) {
         return {

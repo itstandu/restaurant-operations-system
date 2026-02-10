@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import dayjs from 'dayjs';
 import { Response } from 'express';
 import PDFDocument from 'pdfkit';
 
@@ -50,7 +51,7 @@ export class ReportsExportController {
     doc.fontSize(18).text('Sales Report', { continued: false });
     doc.fontSize(10).text(`Period: ${report.period}`);
     doc.text(
-      `Date range: ${new Date(report.startDate).toLocaleDateString()} - ${new Date(report.endDate).toLocaleDateString()}`,
+      `Date range: ${dayjs(report.startDate).format('L')} - ${dayjs(report.endDate).format('L')}`,
     );
     doc.moveDown();
 
@@ -104,7 +105,7 @@ export class ReportsExportController {
     doc.fontSize(18).text('Order Analytics Report', { continued: false });
     doc.fontSize(10).text(`Period: ${report.period}`);
     doc.text(
-      `Date range: ${new Date(report.startDate).toLocaleDateString()} - ${new Date(report.endDate).toLocaleDateString()}`,
+      `Date range: ${dayjs(report.startDate).format('L')} - ${dayjs(report.endDate).format('L')}`,
     );
     doc.moveDown();
 
@@ -137,8 +138,8 @@ export class ReportsExportController {
 
     lines.push('Sales Report');
     lines.push(`Period,${report.period}`);
-    lines.push(`Start Date,${new Date(report.startDate).toLocaleDateString()}`);
-    lines.push(`End Date,${new Date(report.endDate).toLocaleDateString()}`);
+    lines.push(`Start Date,${dayjs(report.startDate).format('L')}`);
+    lines.push(`End Date,${dayjs(report.endDate).format('L')}`);
     lines.push('');
     lines.push('Metric,Value');
     lines.push(`Total Orders,${report.totalOrders}`);
@@ -163,8 +164,8 @@ export class ReportsExportController {
 
     lines.push('Order Analytics Report');
     lines.push(`Period,${report.period}`);
-    lines.push(`Start Date,${new Date(report.startDate).toLocaleDateString()}`);
-    lines.push(`End Date,${new Date(report.endDate).toLocaleDateString()}`);
+    lines.push(`Start Date,${dayjs(report.startDate).format('L')}`);
+    lines.push(`End Date,${dayjs(report.endDate).format('L')}`);
     lines.push('');
     lines.push('Status Breakdown');
     lines.push('Status,Count');

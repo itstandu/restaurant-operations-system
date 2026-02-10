@@ -1,5 +1,6 @@
 'use client';
 
+import dayjs from 'dayjs';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -75,8 +76,10 @@ export default function EditPromotionPage() {
         const data = await promotionsApi.getById(id);
         if (cancelled) return;
         setPromotion(data);
-        const startDateValue = formatDateForInput(new Date(data.startDate));
-        const endDateValue = formatDateForInput(new Date(data.endDate));
+        const startDateValue = formatDateForInput(
+          dayjs(data.startDate).toDate(),
+        );
+        const endDateValue = formatDateForInput(dayjs(data.endDate).toDate());
         setFormData({
           code: data.code,
           nameVi: data.name?.vi ?? '',
@@ -133,8 +136,8 @@ export default function EditPromotionPage() {
         maxDiscountAmount: formData.maxDiscountAmount
           ? parseFloat(formData.maxDiscountAmount)
           : undefined,
-        startDate: new Date(formData.startDate).toISOString(),
-        endDate: new Date(formData.endDate).toISOString(),
+        startDate: dayjs(formData.startDate).toISOString(),
+        endDate: dayjs(formData.endDate).toISOString(),
         usageLimit: formData.usageLimit
           ? parseInt(formData.usageLimit, 10)
           : undefined,

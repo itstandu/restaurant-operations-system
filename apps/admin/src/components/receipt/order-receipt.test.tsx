@@ -1,5 +1,6 @@
 /* global describe, it, expect, jest */
 import { render, screen } from '@testing-library/react';
+import dayjs from 'dayjs';
 import { axe, toHaveNoViolations } from 'jest-axe';
 
 import type { Order } from '@/lib/orders-api';
@@ -26,8 +27,8 @@ describe('OrderReceipt', () => {
       subtotal: 100,
       tax: 0,
       total: 100,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: dayjs().toISOString(),
+      updatedAt: dayjs().toISOString(),
       items: [
         {
           id: 'i1',
@@ -38,8 +39,8 @@ describe('OrderReceipt', () => {
           unitPrice: 100,
           totalPrice: 100,
           menuItemName: 'Phở',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          createdAt: dayjs().toISOString(),
+          updatedAt: dayjs().toISOString(),
           menuItem: { id: 'm1', name: 'Phở' },
         },
       ],
@@ -60,8 +61,8 @@ describe('OrderReceipt', () => {
       subtotal: 100,
       tax: 0,
       total: 100,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: dayjs().toISOString(),
+      updatedAt: dayjs().toISOString(),
       items: [],
       table: null,
     };

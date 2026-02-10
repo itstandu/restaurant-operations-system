@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import dayjs from 'dayjs';
 import {
   ChevronLeft,
   ChevronRight,
@@ -236,7 +236,7 @@ export default function AuditLogsPage() {
                         <td className="py-3 pr-4">
                           <div className="flex items-center gap-1 whitespace-nowrap text-muted-foreground">
                             <Clock className="h-3 w-3" />
-                            {format(new Date(log.createdAt), 'dd/MM HH:mm:ss')}
+                            {dayjs(log.createdAt).format('DD/MM HH:mm:ss')}
                           </div>
                         </td>
                         <td className="py-3 pr-4">
@@ -327,10 +327,7 @@ export default function AuditLogsPage() {
                     {t('time')}
                   </span>
                   <p>
-                    {format(
-                      new Date(selectedLog.createdAt),
-                      'dd/MM/yyyy HH:mm:ss',
-                    )}
+                    {dayjs(selectedLog.createdAt).format('DD/MM/YYYY HH:mm:ss')}
                   </p>
                 </div>
                 <div>

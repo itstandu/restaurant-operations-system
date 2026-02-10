@@ -8,6 +8,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import dayjs from 'dayjs';
 
 import { OrderStatus } from '../../generated/prisma/client';
 
@@ -39,11 +40,11 @@ export class OrderPaginationQueryDto {
 
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (value ? new Date(value) : undefined))
+  @Transform(({ value }) => (value ? dayjs(value).toDate() : undefined))
   startDate?: string;
 
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (value ? new Date(value) : undefined))
+  @Transform(({ value }) => (value ? dayjs(value).toDate() : undefined))
   endDate?: string;
 }

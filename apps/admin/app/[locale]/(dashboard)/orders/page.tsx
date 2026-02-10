@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import dayjs from 'dayjs';
 import {
   Ban,
   Check,
@@ -128,8 +128,10 @@ export default function OrdersPage() {
         search: debouncedSearch || undefined,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         tableId: tableFilter || undefined,
-        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        startDate: startDate
+          ? dayjs(startDate).format('YYYY-MM-DD')
+          : undefined,
+        endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
       }),
     refetchInterval: 30000,
   });
@@ -223,8 +225,10 @@ export default function OrdersPage() {
     setSearch(params.search ?? '');
     setStatusFilter((params.status as OrderStatus) ?? 'ALL');
     setTableFilter(params.tableId ?? '');
-    setStartDate(params.startDate ? new Date(params.startDate) : undefined);
-    setEndDate(params.endDate ? new Date(params.endDate) : undefined);
+    setStartDate(
+      params.startDate ? dayjs(params.startDate).toDate() : undefined,
+    );
+    setEndDate(params.endDate ? dayjs(params.endDate).toDate() : undefined);
     setPage(1);
   };
 
@@ -239,8 +243,10 @@ export default function OrdersPage() {
         search: debouncedSearch || undefined,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         tableId: tableFilter || undefined,
-        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        startDate: startDate
+          ? dayjs(startDate).format('YYYY-MM-DD')
+          : undefined,
+        endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
       });
 
       const ordersToExport = allOrders.data || [];
@@ -303,7 +309,7 @@ export default function OrdersPage() {
       url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `orders_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.csv`;
+      link.download = `orders_${dayjs().format('YYYY-MM-DD_HH-mm')}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

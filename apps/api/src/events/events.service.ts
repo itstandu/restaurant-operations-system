@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { OrderItemStatus, OrderStatus } from '../generated/prisma/client';
 import {
@@ -44,7 +45,7 @@ export class EventsService {
       customerName: order.customerName || undefined,
       total: this.toNumber(order.total),
       itemsCount: order.items?.length || 0,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
 
     this.wsGateway.emitToTenant(
@@ -68,7 +69,7 @@ export class EventsService {
       customerName: order.customerName || undefined,
       total: this.toNumber(order.total),
       itemsCount: order.items?.length || 0,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
 
     this.wsGateway.emitToTenant(
@@ -119,7 +120,7 @@ export class EventsService {
       customerName: order.customerName || undefined,
       total: this.toNumber(order.total),
       itemsCount: order.items?.length || 0,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
 
     this.wsGateway.emitToTenant(
@@ -145,7 +146,7 @@ export class EventsService {
         status: item.status,
         note: item.note || undefined,
       })),
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
 
     this.wsGateway.emitToKitchen(
@@ -176,7 +177,7 @@ export class EventsService {
       status: item.status,
       previousStatus,
       tenantId: order.tenantId,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
 
     this.wsGateway.emitToKitchen(
@@ -212,7 +213,7 @@ export class EventsService {
       amount: payment.amount,
       method: payment.method,
       status: payment.status,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
 
     this.wsGateway.emitToTenant(
@@ -243,7 +244,7 @@ export class EventsService {
       amount: payment.amount,
       method: payment.method,
       status: payment.status,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     };
 
     this.wsGateway.emitToTenant(

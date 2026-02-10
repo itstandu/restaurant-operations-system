@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { Download, Printer, QrCode, RefreshCw } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import * as React from 'react';
@@ -149,7 +150,7 @@ export default function QRCodePage() {
                 {qrCode.expiresAt && (
                   <p className="text-xs text-muted-foreground">
                     Hết hạn:{' '}
-                    {new Date(qrCode.expiresAt).toLocaleString('vi-VN')}
+                    {dayjs(qrCode.expiresAt).format('DD/MM/YYYY HH:mm')}
                   </p>
                 )}
               </div>

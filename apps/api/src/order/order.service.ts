@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import {
@@ -23,6 +25,8 @@ import {
   UpdateOrderDto,
   UpdateOrderItemDto,
 } from './dto';
+
+dayjs.extend(utc);
 
 const DEFAULT_ORDER_INCLUDE = {
   items: {
@@ -50,7 +54,7 @@ export class OrderService {
     tenantId: string,
     tx: Prisma.TransactionClient,
   ): Promise<string> {
-    const today = new Date();
+    const today = dayjs();
     const { startOfDay, endOfDay } = this.getDayBounds(today);
     const dateStr = this.formatDate(today);
 
@@ -68,21 +72,16 @@ export class OrderService {
     return `ORD-${dateStr}-${sequence}`;
   }
 
-  private formatDate(date: Date): string {
-    const year = date.getUTCFullYear();
-    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-    const day = String(date.getUTCDate()).padStart(2, '0');
-    return `${year}${month}${day}`;
+  private formatDate(date: dayjs.Dayjs | Date): string {
+    const d = dayjs(date);
+    return d.utc().format('YYYYMMDD');
   }
 
-  private getDayBounds(date: Date) {
-    const year = date.getUTCFullYear();
-    const month = date.getUTCMonth();
-    const day = date.getUTCDate();
-
+  private getDayBounds(date: dayjs.Dayjs | Date) {
+    const d = dayjs(date).utc();
     return {
-      startOfDay: new Date(Date.UTC(year, month, day, 0, 0, 0, 0)),
-      endOfDay: new Date(Date.UTC(year, month, day, 23, 59, 59, 999)),
+      startOfDay: d.startOf('day').toDate(),
+      endOfDay: d.endOf('day').toDate(),
     };
   }
 
@@ -245,7 +244,7 @@ export class OrderService {
           tax: totals.tax,
           total: totals.total,
           scheduledFor: dto.scheduledFor
-            ? new Date(dto.scheduledFor)
+            ? dayjs(dto.scheduledFor).toDate()
             : undefined,
           items: {
             create: orderItemsData,
@@ -288,13 +287,13 @@ export class OrderService {
       ...(query?.tableId && { tableId: query.tableId }),
       ...(query?.startDate && {
         createdAt: {
-          gte: new Date(query.startDate),
+          gte: dayjs(query.startDate).toDate(),
         },
       }),
       ...(query?.endDate && {
         createdAt: {
-          ...(query?.startDate && { gte: new Date(query.startDate) }),
-          lte: new Date(query.endDate),
+          ...(query?.startDate && { gte: dayjs(query.startDate).toDate() }),
+          lte: dayjs(query.endDate).toDate(),
         },
       }),
     };
@@ -569,7 +568,7 @@ export class OrderService {
   }
 
   async getStatistics(tenantId: string) {
-    const { startOfDay, endOfDay } = this.getDayBounds(new Date());
+    const { startOfDay, endOfDay } = this.getDayBounds(dayjs());
 
     const [
       totalOrders,
@@ -651,20 +650,20 @@ export class OrderService {
     if (searchDto.startDate || searchDto.endDate) {
       where.createdAt = {};
       if (searchDto.startDate) {
-        where.createdAt.gte = new Date(searchDto.startDate);
+        where.createdAt.gte = dayjs(searchDto.startDate).toDate();
       }
       if (searchDto.endDate) {
-        where.createdAt.lte = new Date(searchDto.endDate);
+        where.createdAt.lte = dayjs(searchDto.endDate).toDate();
       }
     }
 
     if (searchDto.scheduledStartDate || searchDto.scheduledEndDate) {
       where.scheduledFor = {};
       if (searchDto.scheduledStartDate) {
-        where.scheduledFor.gte = new Date(searchDto.scheduledStartDate);
+        where.scheduledFor.gte = dayjs(searchDto.scheduledStartDate).toDate();
       }
       if (searchDto.scheduledEndDate) {
-        where.scheduledFor.lte = new Date(searchDto.scheduledEndDate);
+        where.scheduledFor.lte = dayjs(searchDto.scheduledEndDate).toDate();
       }
     }
 

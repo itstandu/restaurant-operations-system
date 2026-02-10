@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, Logger } from '@nestjs/common';
 import { BaseWsExceptionFilter, WsException } from '@nestjs/websockets';
+import dayjs from 'dayjs';
 import { Socket } from 'socket.io';
 
 @Catch()
@@ -33,7 +34,7 @@ export class WebSocketExceptionFilter extends BaseWsExceptionFilter {
     client.emit('error', {
       message: errorMessage,
       code: errorCode,
-      timestamp: new Date().toISOString(),
+      timestamp: dayjs().toISOString(),
     });
   }
 }

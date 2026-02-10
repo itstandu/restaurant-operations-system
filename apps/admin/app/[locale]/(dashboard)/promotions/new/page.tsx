@@ -1,5 +1,6 @@
 'use client';
 
+import dayjs from 'dayjs';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -82,8 +83,8 @@ export default function NewPromotionPage() {
         maxDiscountAmount: formData.maxDiscountAmount
           ? parseFloat(formData.maxDiscountAmount)
           : undefined,
-        startDate: new Date(formData.startDate).toISOString(),
-        endDate: new Date(formData.endDate).toISOString(),
+        startDate: dayjs(formData.startDate).toISOString(),
+        endDate: dayjs(formData.endDate).toISOString(),
         usageLimit: formData.usageLimit
           ? parseInt(formData.usageLimit)
           : undefined,

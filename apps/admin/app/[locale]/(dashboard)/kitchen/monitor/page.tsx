@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import {
   Activity,
   AlertTriangle,
@@ -55,23 +56,23 @@ export default function KitchenMonitorPage() {
     if (orders.length === 0) {
       return 0;
     }
-    const now = new Date();
+    const now = dayjs();
     const totalMins = orders.reduce((sum, order) => {
-      const created = new Date(order.createdAt);
-      return sum + Math.floor((now.getTime() - created.getTime()) / 60000);
+      const created = dayjs(order.createdAt);
+      return sum + Math.floor((now.valueOf() - created.valueOf()) / 60000);
     }, 0);
     return Math.round(totalMins / orders.length);
   };
 
   const getUrgencyStats = () => {
-    const now = new Date();
+    const now = dayjs();
     let normal = 0;
     let warning = 0;
     let critical = 0;
 
     orders.forEach((order) => {
-      const created = new Date(order.createdAt);
-      const diffMins = Math.floor((now.getTime() - created.getTime()) / 60000);
+      const created = dayjs(order.createdAt);
+      const diffMins = Math.floor((now.valueOf() - created.valueOf()) / 60000);
 
       if (diffMins >= 30) {
         critical++;

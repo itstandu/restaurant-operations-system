@@ -1,6 +1,6 @@
 'use client';
 
-import { format } from 'date-fns';
+import dayjs from 'dayjs';
 import { Bookmark, CalendarIcon, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -95,13 +95,13 @@ export function AdvancedSearchDialog({
 
   const currentParams = (): OrdersQueryParams => ({
     ...formData,
-    startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-    endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+    startDate: startDate ? dayjs(startDate).format('YYYY-MM-DD') : undefined,
+    endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
     scheduledStartDate: scheduledStartDate
-      ? format(scheduledStartDate, 'yyyy-MM-dd')
+      ? dayjs(scheduledStartDate).format('YYYY-MM-DD')
       : undefined,
     scheduledEndDate: scheduledEndDate
-      ? format(scheduledEndDate, 'yyyy-MM-dd')
+      ? dayjs(scheduledEndDate).format('YYYY-MM-DD')
       : undefined,
   });
 
@@ -143,13 +143,13 @@ export function AdvancedSearchDialog({
       sortBy: p.sortBy ?? 'createdAt',
       sortOrder: p.sortOrder ?? 'desc',
     });
-    setStartDate(p.startDate ? new Date(p.startDate) : undefined);
-    setEndDate(p.endDate ? new Date(p.endDate) : undefined);
+    setStartDate(p.startDate ? dayjs(p.startDate).toDate() : undefined);
+    setEndDate(p.endDate ? dayjs(p.endDate).toDate() : undefined);
     setScheduledStartDate(
-      p.scheduledStartDate ? new Date(p.scheduledStartDate) : undefined,
+      p.scheduledStartDate ? dayjs(p.scheduledStartDate).toDate() : undefined,
     );
     setScheduledEndDate(
-      p.scheduledEndDate ? new Date(p.scheduledEndDate) : undefined,
+      p.scheduledEndDate ? dayjs(p.scheduledEndDate).toDate() : undefined,
     );
     onSearch(filter.params);
     onOpenChange(false);
@@ -167,13 +167,13 @@ export function AdvancedSearchDialog({
     e.preventDefault();
     const params: OrdersQueryParams = {
       ...formData,
-      startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-      endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+      startDate: startDate ? dayjs(startDate).format('YYYY-MM-DD') : undefined,
+      endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
       scheduledStartDate: scheduledStartDate
-        ? format(scheduledStartDate, 'yyyy-MM-dd')
+        ? dayjs(scheduledStartDate).format('YYYY-MM-DD')
         : undefined,
       scheduledEndDate: scheduledEndDate
-        ? format(scheduledEndDate, 'yyyy-MM-dd')
+        ? dayjs(scheduledEndDate).format('YYYY-MM-DD')
         : undefined,
     };
     onSearch(params);
@@ -378,7 +378,7 @@ export function AdvancedSearchDialog({
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {startDate ? format(startDate, 'dd/MM/yyyy') : 'Từ'}
+                      {startDate ? dayjs(startDate).format('DD/MM/YYYY') : 'Từ'}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
@@ -401,7 +401,7 @@ export function AdvancedSearchDialog({
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {endDate ? format(endDate, 'dd/MM/yyyy') : 'Đến'}
+                      {endDate ? dayjs(endDate).format('DD/MM/YYYY') : 'Đến'}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
@@ -430,7 +430,7 @@ export function AdvancedSearchDialog({
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
                       {scheduledStartDate
-                        ? format(scheduledStartDate, 'dd/MM/yyyy')
+                        ? dayjs(scheduledStartDate).format('DD/MM/YYYY')
                         : 'Từ'}
                     </Button>
                   </PopoverTrigger>
@@ -455,7 +455,7 @@ export function AdvancedSearchDialog({
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
                       {scheduledEndDate
-                        ? format(scheduledEndDate, 'dd/MM/yyyy')
+                        ? dayjs(scheduledEndDate).format('DD/MM/YYYY')
                         : 'Đến'}
                     </Button>
                   </PopoverTrigger>

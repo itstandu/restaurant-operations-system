@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import {
   ArrowDown,
   ArrowUp,
@@ -337,16 +338,11 @@ export default function AnalyticsPage() {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis
                     dataKey="period"
-                    tickFormatter={(v) =>
-                      new Date(v).toLocaleDateString('vi-VN', {
-                        day: '2-digit',
-                        month: '2-digit',
-                      })
-                    }
+                    tickFormatter={(v) => dayjs(v).format('DD/MM')}
                   />
                   <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                   <RechartsTooltip
-                    labelFormatter={(v) => new Date(v).toLocaleString('vi-VN')}
+                    labelFormatter={(v) => dayjs(v).format('L LTS')}
                     formatter={(value, name) => [
                       name === 'revenue'
                         ? formatPrice(Number(value))
@@ -645,25 +641,13 @@ export default function AnalyticsPage() {
                 <LineChart
                   data={[
                     ...forecast.historicalData.map((historyRow) => ({
-                      date: new Date(historyRow.day).toLocaleDateString(
-                        'vi-VN',
-                        {
-                          day: '2-digit',
-                          month: '2-digit',
-                        },
-                      ),
+                      date: dayjs(historyRow.day).format('DD/MM'),
                       orders: historyRow.orderCount,
                       revenue: historyRow.revenue,
                       type: 'historical',
                     })),
                     ...forecast.forecast.map((forecastItem) => ({
-                      date: new Date(forecastItem.date).toLocaleDateString(
-                        'vi-VN',
-                        {
-                          day: '2-digit',
-                          month: '2-digit',
-                        },
-                      ),
+                      date: dayjs(forecastItem.date).format('DD/MM'),
                       predictedOrders: forecastItem.predictedOrders,
                       predictedRevenue: forecastItem.predictedRevenue,
                       type: 'forecast',

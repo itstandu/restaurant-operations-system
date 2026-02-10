@@ -1,5 +1,6 @@
 'use client';
 
+import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -76,7 +77,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         clearTimeout(preExpiryTimeoutRef.current);
         preExpiryTimeoutRef.current = null;
       }
-      const msUntilExpiry = new Date(expiresAt).getTime() - Date.now();
+      const msUntilExpiry = dayjs(expiresAt).valueOf() - dayjs().valueOf();
       const msUntilWarning = msUntilExpiry - PRE_EXPIRY_MS;
       if (msUntilWarning <= 0) {
         void refreshUser().then((ok) => {
@@ -123,7 +124,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!user?.expiresAt) return;
     expiresAtRef.current = user.expiresAt;
     schedulePreExpiry(user.expiresAt);
-    const msUntilExpiry = new Date(user.expiresAt).getTime() - Date.now();
+    const msUntilExpiry = dayjs(user.expiresAt).valueOf() - dayjs().valueOf();
     if (msUntilExpiry > 0) {
       expiryTimeoutRef.current = setTimeout(() => {
         expiryTimeoutRef.current = null;
@@ -149,9 +150,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const handleActivity = () => {
       const exp = expiresAtRef.current;
       if (!exp) return;
-      const now = Date.now();
+      const now = dayjs().valueOf();
       if (now - lastActivityRefreshRef.current < ACTIVITY_THROTTLE_MS) return;
-      const msLeft = new Date(exp).getTime() - now;
+      const msLeft = dayjs(exp).valueOf() - now;
       if (msLeft >= REFRESH_THRESHOLD_MS) return;
       lastActivityRefreshRef.current = now;
       void refreshUser();

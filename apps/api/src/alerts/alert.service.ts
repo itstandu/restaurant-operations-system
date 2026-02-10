@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 export interface AlertRule {
   id: string;
@@ -85,11 +86,11 @@ export class AlertService {
 
         if (!existingAlert) {
           const alert: Alert = {
-            id: `${rule.id}-${Date.now()}`,
+            id: `${rule.id}-${dayjs().valueOf()}`,
             ruleId: rule.id,
             message: `${rule.name}: ${rule.metric} = ${value} (threshold: ${rule.threshold})`,
             severity: rule.severity,
-            timestamp: new Date(),
+            timestamp: dayjs().toDate(),
             resolved: false,
           };
 
@@ -114,7 +115,9 @@ export class AlertService {
 
   getAllAlerts(limit = 100): Alert[] {
     return Array.from(this.alerts.values())
-      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+      .sort(
+        (a, b) => dayjs(b.timestamp).valueOf() - dayjs(a.timestamp).valueOf(),
+      )
       .slice(0, limit);
   }
 
@@ -125,7 +128,7 @@ export class AlertService {
     }
 
     alert.resolved = true;
-    alert.resolvedAt = new Date();
+    alert.resolvedAt = dayjs().toDate();
     this.logger.log(`Alert resolved: ${alertId}`);
 
     return true;

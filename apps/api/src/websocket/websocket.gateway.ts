@@ -11,6 +11,7 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
+import dayjs from 'dayjs';
 import { Server, Socket } from 'socket.io';
 
 import { WebSocketExceptionFilter } from './filters/websocket-exception.filter';
@@ -223,7 +224,7 @@ export class WebSocketGatewayService
 
   @SubscribeMessage('ping')
   handlePing() {
-    return { event: 'pong', data: { timestamp: Date.now() } };
+    return { event: 'pong', data: { timestamp: dayjs().valueOf() } };
   }
 
   emitToTenant(tenantId: string, event: string, data: unknown) {
