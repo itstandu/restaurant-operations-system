@@ -66,7 +66,11 @@ export default function LoginPage() {
           <CardDescription>{t('subtitle')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            method="post"
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-4"
+          >
             {error && (
               <div className="rounded-md bg-red-50 p-3 text-sm text-red-600">
                 {error}
@@ -79,6 +83,7 @@ export default function LoginPage() {
                 id="email"
                 type="email"
                 placeholder={t('emailPlaceholder')}
+                data-testid="login-email"
                 {...register('email')}
               />
               {errors.email && (
@@ -92,6 +97,7 @@ export default function LoginPage() {
                 id="password"
                 type="password"
                 placeholder={t('passwordPlaceholder')}
+                data-testid="login-password"
                 {...register('password')}
               />
               {errors.password && (

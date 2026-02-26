@@ -35,7 +35,9 @@ export const authApi = {
       accessToken: string;
       expiresAt: string;
       user: AuthUser;
-    }>('/auth/session');
+    }>('/auth/session', undefined, {
+      _skipAuthRetry: true,
+    } as Parameters<typeof api.post>[2]);
   },
 
   refreshAccessToken: async (): Promise<string | null> => {

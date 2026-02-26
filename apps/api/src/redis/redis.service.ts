@@ -9,7 +9,10 @@ export class RedisService implements OnModuleDestroy {
   private readonly enabled: boolean;
 
   constructor(private readonly configService: ConfigService) {
-    const host = this.configService.get<string>('REDIS_HOST') ?? 'redis';
+    const isDev = this.configService.get<string>('NODE_ENV') === 'development';
+    const host =
+      this.configService.get<string>('REDIS_HOST') ??
+      (isDev ? 'localhost' : 'redis');
     const port = Number(this.configService.get<string>('REDIS_PORT') ?? '6379');
     const password = this.configService.get<string>('REDIS_PASSWORD');
 

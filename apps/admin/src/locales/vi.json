@@ -450,7 +450,16 @@
       "exportEmpty": "Không có dữ liệu",
       "exportEmptyDescription": "Không có đơn hàng nào phù hợp để xuất.",
       "exportTruncated": "Dữ liệu bị giới hạn",
-      "exportTruncatedDescription": "Chỉ xuất {exported} trong tổng số {total} đơn hàng."
+      "exportTruncatedDescription": "Chỉ xuất {exported} trong tổng số {total} đơn hàng.",
+      "newOrderToastSuccess": "Tạo đơn thành công",
+      "newOrderToastSuccessDesc": "Đơn hàng đã được tạo và chuyển sang chờ xác nhận.",
+      "newOrderToastError": "Lỗi tạo đơn",
+      "newOrderToastErrorDesc": "Vui lòng thử lại.",
+      "newOrderToastNoItems": "Chưa chọn món",
+      "newOrderToastNoItemsDesc": "Vui lòng thêm ít nhất một món vào đơn.",
+      "placeholderTableOption": "Tùy chọn",
+      "placeholderNote": "Ghi chú chung cho đơn hàng",
+      "placeholderItemNote": "Ghi chú"
     },
     "orderHistory": {
       "title": "Lịch sử đơn hàng",
@@ -565,7 +574,11 @@
       "itemStatusPending": "Chờ",
       "itemStatusPreparing": "Đang nấu",
       "itemStatusReady": "Sẵn sàng",
-      "itemStatusServed": "Đã phục vụ"
+      "itemStatusServed": "Đã phục vụ",
+      "loadLow": "Thấp",
+      "loadMedium": "Trung bình",
+      "loadHigh": "Cao",
+      "loadCritical": "Quá tải"
     },
     "menu": {
       "title": "Quản lý Menu",
@@ -731,7 +744,12 @@
       "cash": "Tiền mặt",
       "card": "Thẻ",
       "transfer": "Chuyển khoản",
-      "hour": "Giờ"
+      "hour": "Giờ",
+      "exportFailed": "Xuất thất bại",
+      "exportSalesFailedDesc": "Không thể xuất báo cáo doanh thu",
+      "exportAnalyticsFailedDesc": "Không thể xuất báo cáo phân tích",
+      "exportSalesPdfFailedDesc": "Không thể xuất PDF doanh thu",
+      "exportAnalyticsPdfFailedDesc": "Không thể xuất PDF phân tích"
     },
     "monitoring": {
       "title": "Giám sát hệ thống",

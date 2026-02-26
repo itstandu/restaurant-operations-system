@@ -107,12 +107,12 @@ cp apps/admin/.env.example apps/admin/.env
 # Edit .env files với thông tin của bạn
 ```
 
-### Step 5: Run Migrations
+### Step 5: Run Migrations & Seed
 
 ```bash
-cd apps/api
-pnpm prisma:migrate dev
+# From repo root
 pnpm prisma:generate
+pnpm prisma:migrate:deploy
 pnpm prisma:seed
 ```
 
@@ -349,6 +349,26 @@ describe('OrdersPage', () => {
     expect(screen.getByText('Orders')).toBeInTheDocument();
   });
 });
+```
+
+### E2E Tests
+
+**API E2E** (auth, order, health) — cần Postgres + seed:
+
+```bash
+pnpm docker:up
+pnpm prisma:migrate:deploy && pnpm prisma:seed
+pnpm --filter api test:e2e
+```
+
+**Admin E2E** (Playwright — login form locale vi/en):
+
+```bash
+pnpm exec playwright install chromium   # Lần đầu
+pnpm --filter admin test:e2e           # Smoke tests (form labels)
+
+# Full flow (login success/error) — cần API + Admin đang chạy:
+E2E_API_READY=1 pnpm --filter admin test:e2e
 ```
 
 ---
