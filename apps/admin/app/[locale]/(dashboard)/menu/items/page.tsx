@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MoreHorizontal, Plus, Search } from 'lucide-react';
+import { Filter, MoreHorizontal, Plus, RefreshCw, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -11,6 +11,10 @@ import {
   Card,
   CardContent,
   Checkbox,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -81,13 +85,14 @@ export default function MenuItemsPage() {
   const [selectedItems, setSelectedItems] = React.useState<Set<string>>(
     new Set(),
   );
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: [
       'menu-items',
       params.page,
@@ -218,14 +223,28 @@ export default function MenuItemsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('itemsTitle')}</h1>
-          <p className="text-muted-foreground">
-            {t('itemsSubtitle')} ({total} {t('itemsCount')})
-          </p>
+      <div>
+        <h1 className="text-2xl font-bold">{t('itemsTitle')}</h1>
+        <p className="text-muted-foreground">
+          {t('itemsSubtitle')} ({total} {t('itemsCount')})
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchItemsPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="pl-9"
+          />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            {tCommon('refresh')}
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/menu/preview">{t('preview')}</Link>
           </Button>
@@ -236,6 +255,55 @@ export default function MenuItemsPage() {
         </div>
       </div>
 
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={String(params.categoryId ?? '_')}
+            onValueChange={(v) =>
+              setParams({ categoryId: v === '_' ? '' : v, page: 1 })
+            }
+          >
+            <SelectTrigger className="h-10 w-[180px]">
+              <SelectValue placeholder={t('allCategories')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_">{t('allCategories')}</SelectItem>
+              {categories.map((cat) => (
+                <SelectItem key={cat.id} value={cat.id}>
+                  {getCategoryDisplayName(cat, locale)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={String(params.available ?? '_')}
+            onValueChange={(v) =>
+              setParams({
+                available: (v === '_' ? '' : v) as
+                  | ''
+                  | 'available'
+                  | 'unavailable',
+                page: 1,
+              })
+            }
+          >
+            <SelectTrigger className="h-10 w-[140px]">
+              <SelectValue placeholder={tCommon('all')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_">{tCommon('all')}</SelectItem>
+              <SelectItem value="available">{t('available')}</SelectItem>
+              <SelectItem value="unavailable">{t('unavailable')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
+      </div>
       {selectedItems.size > 0 && (
         <Card>
           <CardContent className="flex items-center justify-between py-3">
@@ -270,57 +338,6 @@ export default function MenuItemsPage() {
           </CardContent>
         </Card>
       )}
-
-      <div className="flex flex-col gap-4 md:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t('searchItemsPlaceholder')}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-        <Select
-          value={String(params.categoryId ?? '_')}
-          onValueChange={(v) =>
-            setParams({ categoryId: v === '_' ? '' : v, page: 1 })
-          }
-        >
-          <SelectTrigger className="h-10 w-[180px]">
-            <SelectValue placeholder={t('allCategories')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="_">{t('allCategories')}</SelectItem>
-            {categories.map((cat) => (
-              <SelectItem key={cat.id} value={cat.id}>
-                {getCategoryDisplayName(cat, locale)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={String(params.available ?? '_')}
-          onValueChange={(v) =>
-            setParams({
-              available: (v === '_' ? '' : v) as
-                | ''
-                | 'available'
-                | 'unavailable',
-              page: 1,
-            })
-          }
-        >
-          <SelectTrigger className="h-10 w-[140px]">
-            <SelectValue placeholder={tCommon('all')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="_">{tCommon('all')}</SelectItem>
-            <SelectItem value="available">{t('available')}</SelectItem>
-            <SelectItem value="unavailable">{t('unavailable')}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
 
       {menuItems.length === 0 ? (
         <Card>
@@ -494,6 +511,17 @@ export default function MenuItemsPage() {
         variant="danger"
         isLoading={deleteMutation.isPending}
       />
+
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

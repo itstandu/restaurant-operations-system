@@ -16,11 +16,21 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
+import { Filter, Plus, RefreshCw, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
-import { Button, Card, CardContent, Input, Spinner } from '@/components/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Spinner,
+} from '@/components/ui';
 import {
   categoriesApi,
   type Category,
@@ -34,6 +44,7 @@ import { ConfirmDialog } from './confirm-dialog';
 export default function CategoriesPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.menu');
+  const tCommon = useTranslations('UI.common');
   const locale = useLocale();
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -44,6 +55,7 @@ export default function CategoriesPage() {
   const [categoryToDelete, setCategoryToDelete] =
     React.useState<Category | null>(null);
   const [localCategories, setLocalCategories] = React.useState<Category[]>([]);
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -52,7 +64,11 @@ export default function CategoriesPage() {
     }),
   );
 
-  const { data: categories = [], isLoading } = useQuery({
+  const {
+    data: categories = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['categories'],
     queryFn: categoriesApi.getAll,
   });
@@ -157,28 +173,44 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('categoriesTitle')}</h1>
-          <p className="text-muted-foreground">
-            {t('categoriesSubtitle')} ({filteredCategories.length}{' '}
-            {t('categories')})
-          </p>
-        </div>
-        <Button onClick={handleCreate}>
-          <Plus className="mr-2 h-4 w-4" />
-          {t('addCategory')}
-        </Button>
+      <div>
+        <h1 className="text-2xl font-bold">{t('categoriesTitle')}</h1>
+        <p className="text-muted-foreground">
+          {t('categoriesSubtitle')} ({filteredCategories.length}{' '}
+          {t('categories')})
+        </p>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={t('searchPlaceholder')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            {tCommon('refresh')}
+          </Button>
+          <Button onClick={handleCreate}>
+            <Plus className="mr-2 h-4 w-4" />
+            {t('addCategory')}
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2" />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
       </div>
 
       {filteredCategories.length === 0 ? (
@@ -249,6 +281,17 @@ export default function CategoriesPage() {
         variant="danger"
         isLoading={deleteMutation.isPending}
       />
+
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

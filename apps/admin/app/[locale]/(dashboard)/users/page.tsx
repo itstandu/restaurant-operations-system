@@ -1,7 +1,14 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MoreHorizontal, Plus, Search, UserPlus } from 'lucide-react';
+import {
+  Filter,
+  MoreHorizontal,
+  Plus,
+  RefreshCw,
+  Search,
+  UserPlus,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
@@ -13,6 +20,10 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -37,6 +48,7 @@ const ITEMS_PER_PAGE = 9;
 export default function UsersPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.users');
+  const tCommon = useTranslations('UI.common');
   const locale = useLocale();
 
   const [params, setParams] = useQueryParams(usersParamsParser);
@@ -56,8 +68,9 @@ export default function UsersPage() {
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [userToDelete, setUserToDelete] = React.useState<User | null>(null);
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ['users', params.page, params.q],
     queryFn: () =>
       usersApi.getAll({
@@ -139,27 +152,43 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-muted-foreground">
-            {t('subtitle')} ({total} {t('totalUsers')})
-          </p>
-        </div>
-        <Button onClick={handleCreate}>
-          <UserPlus className="mr-2 h-4 w-4" />
-          {t('addUser')}
-        </Button>
+      <div>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">
+          {t('subtitle')} ({total} {t('totalUsers')})
+        </p>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={t('searchPlaceholder')}
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="pl-9"
-        />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            {tCommon('refresh')}
+          </Button>
+          <Button onClick={handleCreate}>
+            <UserPlus className="mr-2 h-4 w-4" />
+            {t('addUser')}
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2" />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
       </div>
 
       {users.length === 0 ? (
@@ -282,6 +311,17 @@ export default function UsersPage() {
         variant="danger"
         isLoading={deleteMutation.isPending}
       />
+
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

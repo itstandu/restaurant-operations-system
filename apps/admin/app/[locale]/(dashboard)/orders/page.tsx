@@ -340,59 +340,37 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-muted-foreground">
-            {statistics ? (
-              <>
-                {t('todayStats', {
-                  count: statistics.todayOrders.toString(),
-                  revenue: formatPrice(statistics.todayRevenue),
-                })}
-              </>
-            ) : (
-              `${total} ${t('subtitle')}`
-            )}
-          </p>
+      <div>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">
+          {statistics ? (
+            <>
+              {t('todayStats', {
+                count: statistics.todayOrders.toString(),
+                revenue: formatPrice(statistics.todayRevenue),
+              })}
+            </>
+          ) : (
+            `${total} ${t('subtitle')}`
+          )}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="pl-9"
+          />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            {t('refresh')}
+          </Button>
           <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  onClick={() => setAdvancedSearchOpen(true)}
-                >
-                  <Filter className="mr-2 h-4 w-4" />
-                  {t('advancedSearch')}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{t('advancedSearchTooltip')}</p>
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  onClick={handleExportCSV}
-                  disabled={isExporting || orders.length === 0}
-                >
-                  <Download className="mr-2 h-4 w-4" />
-                  {isExporting ? t('exporting') : t('exportCsv')}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>
-                  {orders.length === 0
-                    ? t('exportEmptyTooltip')
-                    : t('exportCsvTooltip')}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="outline" asChild>
@@ -406,7 +384,6 @@ export default function OrdersPage() {
                 <p>{t('kitchenDisplayTooltip')}</p>
               </TooltipContent>
             </Tooltip>
-
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild>
@@ -487,66 +464,90 @@ export default function OrdersPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-b pb-4">
-        {STATUS_TABS.map((tab) => (
-          <Button
-            key={tab.value}
-            variant={params.status === tab.value ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setParams({ status: tab.value, page: 1 })}
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          {STATUS_TABS.map((tab) => (
+            <Button
+              key={tab.value}
+              variant={params.status === tab.value ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setParams({ status: tab.value, page: 1 })}
+            >
+              {tab.label}
+            </Button>
+          ))}
+          <Select
+            value={String(params.tableId ?? '_')}
+            onValueChange={(v) =>
+              setParams({ tableId: v === '_' ? '' : v, page: 1 })
+            }
           >
-            {tab.label}
-          </Button>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t('searchPlaceholder')}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-9"
+            <SelectTrigger className="h-10 w-[180px]">
+              <SelectValue placeholder={t('allTables')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_">{t('allTables')}</SelectItem>
+              {tables.map((table) => (
+                <SelectItem key={table.id} value={table.id}>
+                  {t('table')} {table.number}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <DateRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            onStartDateChange={(date) => {
+              setParams({
+                startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+                page: 1,
+              });
+            }}
+            onEndDateChange={(date) => {
+              setParams({
+                endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+                page: 1,
+              });
+            }}
           />
         </div>
-        <Select
-          value={String(params.tableId ?? '_')}
-          onValueChange={(v) =>
-            setParams({ tableId: v === '_' ? '' : v, page: 1 })
-          }
-        >
-          <SelectTrigger className="h-10 w-[180px]">
-            <SelectValue placeholder={t('allTables')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="_">{t('allTables')}</SelectItem>
-            {tables.map((table) => (
-              <SelectItem key={table.id} value={table.id}>
-                {t('table')} {table.number}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={(date) => {
-            setParams({
-              startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-              page: 1,
-            });
-          }}
-          onEndDateChange={(date) => {
-            setParams({
-              endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-              page: 1,
-            });
-          }}
-        />
-        <Button variant="outline" onClick={() => refetch()}>
-          {t('refresh')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  onClick={() => setAdvancedSearchOpen(true)}
+                >
+                  <Filter className="mr-2 h-4 w-4" />
+                  {t('advancedSearch')}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('advancedSearchTooltip')}</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  onClick={handleExportCSV}
+                  disabled={isExporting || orders.length === 0}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  {isExporting ? t('exporting') : t('exportCsv')}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>
+                  {orders.length === 0
+                    ? t('exportEmptyTooltip')
+                    : t('exportCsvTooltip')}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </div>
 
       {isLoading ? (

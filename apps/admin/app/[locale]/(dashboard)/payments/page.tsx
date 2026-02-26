@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { CreditCard, Search } from 'lucide-react';
+import { CreditCard, Filter, RefreshCw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
@@ -10,6 +10,10 @@ import {
   Card,
   CardContent,
   DateRangePicker,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   Input,
   Pagination,
   Select,
@@ -37,6 +41,7 @@ const ITEMS_PER_PAGE = 10;
 
 export default function PaymentsPage() {
   const t = useTranslations('UI.payments');
+  const tCommon = useTranslations('UI.common');
   const { translateError } = useErrorTranslation();
 
   const [params, setParams] = useQueryParams(paymentsParamsParser);
@@ -51,6 +56,8 @@ export default function PaymentsPage() {
     );
     return () => clearTimeout(id);
   }, [searchInput, setParamsRef]);
+
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
 
   const { data: summary } = useQuery({
     queryKey: ['payments-summary', dayjs().format('YYYY-MM-DD')],
@@ -84,25 +91,20 @@ export default function PaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-muted-foreground">
-            {summary
-              ? t('todaySummary', {
-                  count: summary.paymentCount.toString(),
-                  total: formatPrice(summary.totalAmount),
-                })
-              : t('subtitle')}
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => refetch()}>
-          {t('refresh')}
-        </Button>
+      <div>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">
+          {summary
+            ? t('todaySummary', {
+                count: summary.paymentCount.toString(),
+                total: formatPrice(summary.totalAmount),
+              })
+            : t('subtitle')}
+        </p>
       </div>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t('searchPlaceholder')}
@@ -111,45 +113,61 @@ export default function PaymentsPage() {
             className="pl-9"
           />
         </div>
+        <Button variant="outline" onClick={() => refetch()}>
+          <RefreshCw className="mr-2 h-4 w-4" />
+          {tCommon('refresh')}
+        </Button>
+      </div>
 
-        <Select
-          value={String(params.method ?? '_')}
-          onValueChange={(v) =>
-            setParams({
-              method: (v === '_' ? '' : v) as PaymentMethod | '',
-              page: 1,
-            })
-          }
-        >
-          <SelectTrigger className="h-10 w-[180px]">
-            <SelectValue placeholder={t('allMethods')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="_">{t('allMethods')}</SelectItem>
-            <SelectItem value="CASH">{t('methodCash')}</SelectItem>
-            <SelectItem value="CARD">{t('methodCard')}</SelectItem>
-            <SelectItem value="TRANSFER">{t('methodTransfer')}</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={String(params.method ?? '_')}
+            onValueChange={(v) =>
+              setParams({
+                method: (v === '_' ? '' : v) as PaymentMethod | '',
+                page: 1,
+              })
+            }
+          >
+            <SelectTrigger className="h-10 w-[180px]">
+              <SelectValue placeholder={t('allMethods')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_">{t('allMethods')}</SelectItem>
+              <SelectItem value="CASH">{t('methodCash')}</SelectItem>
+              <SelectItem value="CARD">{t('methodCard')}</SelectItem>
+              <SelectItem value="TRANSFER">{t('methodTransfer')}</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <DateRangePicker
-          startDate={
-            params.startDate ? dayjs(params.startDate).toDate() : undefined
-          }
-          endDate={params.endDate ? dayjs(params.endDate).toDate() : undefined}
-          onStartDateChange={(date) =>
-            setParams({
-              startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-              page: 1,
-            })
-          }
-          onEndDateChange={(date) =>
-            setParams({
-              endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-              page: 1,
-            })
-          }
-        />
+          <DateRangePicker
+            startDate={
+              params.startDate ? dayjs(params.startDate).toDate() : undefined
+            }
+            endDate={
+              params.endDate ? dayjs(params.endDate).toDate() : undefined
+            }
+            onStartDateChange={(date) =>
+              setParams({
+                startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+                page: 1,
+              })
+            }
+            onEndDateChange={(date) =>
+              setParams({
+                endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+                page: 1,
+              })
+            }
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -222,6 +240,16 @@ export default function PaymentsPage() {
           )}
         </>
       )}
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

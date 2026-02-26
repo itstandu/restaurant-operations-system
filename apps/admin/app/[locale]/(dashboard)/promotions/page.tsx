@@ -1,12 +1,18 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Search, Tag } from 'lucide-react';
+import { Filter, Plus, RefreshCw, Search, Tag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -23,12 +29,15 @@ import dayjs from '@/utils/dayjs';
 
 export default function PromotionsPage() {
   const t = useTranslations('UI.promotions');
+  const tCommon = useTranslations('UI.common');
   const locale = useLocale();
 
   const [params, setParams] = useQueryParams(promotionsParamsParser);
 
   const [searchInput, setSearchInput] = React.useState(params.q);
   React.useEffect(() => setSearchInput(params.q), [params.q]);
+
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
 
   const filters: { isActive?: boolean; search?: string } = {};
   const activeStr = String(params.active || '');
@@ -40,7 +49,11 @@ export default function PromotionsPage() {
     filters.search = qStr;
   }
 
-  const { data: promotions = [], isLoading } = useQuery({
+  const {
+    data: promotions = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['promotions', params.q, params.active],
     queryFn: () => promotionsApi.getAll(filters),
   });
@@ -77,54 +90,60 @@ export default function PromotionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">{t('title')}</h1>
-          <p className="text-muted-foreground">{t('description')}</p>
-        </div>
-        <Link href="/promotions/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('createPromotion')}
-          </Button>
-        </Link>
+      <div>
+        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('description')}</p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('searchAndFilter')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder={t('searchPlaceholder')}
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <Select
-              value={activeStr || 'all'}
-              onValueChange={(v) => setParams({ active: v })}
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('filterAll')}</SelectItem>
-                <SelectItem value="active">{t('filterActive')}</SelectItem>
-                <SelectItem value="inactive">{t('filterInactive')}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button onClick={handleSearch}>{t('search')}</Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            {tCommon('refresh')}
+          </Button>
+          <Link href="/promotions/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              {t('createPromotion')}
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={activeStr || 'all'}
+            onValueChange={(v) => setParams({ active: v })}
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('filterAll')}</SelectItem>
+              <SelectItem value="active">{t('filterActive')}</SelectItem>
+              <SelectItem value="inactive">{t('filterInactive')}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button onClick={handleSearch}>{t('search')}</Button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
+      </div>
 
       {isLoading ? (
         <div className="text-center py-12">
@@ -217,6 +236,16 @@ export default function PromotionsPage() {
           ))}
         </div>
       )}
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
