@@ -12,6 +12,11 @@ import {
   DateRangePicker,
   Input,
   Pagination,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Table,
   TableBody,
@@ -102,18 +107,25 @@ export default function PaymentsPage() {
           />
         </div>
 
-        <select
-          value={params.method}
-          onChange={(e) =>
-            setParams({ method: e.target.value as PaymentMethod | '', page: 1 })
+        <Select
+          value={String(params.method ?? '_')}
+          onValueChange={(v) =>
+            setParams({
+              method: (v === '_' ? '' : v) as PaymentMethod | '',
+              page: 1,
+            })
           }
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="">{t('allMethods')}</option>
-          <option value="CASH">{t('methodCash')}</option>
-          <option value="CARD">{t('methodCard')}</option>
-          <option value="TRANSFER">{t('methodTransfer')}</option>
-        </select>
+          <SelectTrigger className="h-10 w-[180px]">
+            <SelectValue placeholder={t('allMethods')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="_">{t('allMethods')}</SelectItem>
+            <SelectItem value="CASH">{t('methodCash')}</SelectItem>
+            <SelectItem value="CARD">{t('methodCard')}</SelectItem>
+            <SelectItem value="TRANSFER">{t('methodTransfer')}</SelectItem>
+          </SelectContent>
+        </Select>
 
         <DateRangePicker
           startDate={

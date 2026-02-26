@@ -16,6 +16,11 @@ import {
   CardTitle,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Separator,
   Spinner,
   Textarea,
@@ -251,19 +256,25 @@ export default function OrderPaymentPage() {
                 <div className="flex flex-col gap-3 md:flex-row md:items-end">
                   <div className="flex-1 space-y-2">
                     <Label>{t('method')}</Label>
-                    <select
+                    <Select
                       value={row.method}
-                      onChange={(e) =>
+                      onValueChange={(v) =>
                         updateRow(row.id, {
-                          method: e.target.value as PaymentMethod,
+                          method: v as PaymentMethod,
                         })
                       }
-                      className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
-                      <option value="CASH">{t('methodCash')}</option>
-                      <option value="CARD">{t('methodCard')}</option>
-                      <option value="TRANSFER">{t('methodTransfer')}</option>
-                    </select>
+                      <SelectTrigger className="h-10 w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="CASH">{t('methodCash')}</SelectItem>
+                        <SelectItem value="CARD">{t('methodCard')}</SelectItem>
+                        <SelectItem value="TRANSFER">
+                          {t('methodTransfer')}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   <div className="w-full md:w-48 space-y-2">

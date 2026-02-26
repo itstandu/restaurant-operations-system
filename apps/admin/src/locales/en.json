@@ -465,7 +465,17 @@
       "newOrderToastNoItemsDesc": "Please add at least one item to the order.",
       "placeholderTableOption": "Optional",
       "placeholderNote": "General note for order",
-      "placeholderItemNote": "Note"
+      "placeholderItemNote": "Note",
+      "newOrderPageTitle": "Create New Order",
+      "newOrderPageSubtitle": "Enter order details and select items",
+      "orderInfoTitle": "Order details",
+      "noTableOption": "— No table —",
+      "tableWithCapacity": "Table {number} ({capacity} seats)",
+      "orderItemsCardTitle": "Items in order",
+      "addItemLabel": "Add item",
+      "selectItemSuffix": "— Select item",
+      "noItemsHint": "No items yet. Select from dropdown above.",
+      "createOrderButton": "Create order"
     },
     "orderHistory": {
       "title": "Order History",

@@ -18,6 +18,11 @@ import {
   DropdownMenuTrigger,
   Input,
   Pagination,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Switch,
   Table,
@@ -271,32 +276,45 @@ export default function MenuItemsPage() {
             className="pl-9"
           />
         </div>
-        <select
-          value={params.categoryId}
-          onChange={(e) => setParams({ categoryId: e.target.value, page: 1 })}
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        <Select
+          value={String(params.categoryId ?? '_')}
+          onValueChange={(v) =>
+            setParams({ categoryId: v === '_' ? '' : v, page: 1 })
+          }
         >
-          <option value="">{t('allCategories')}</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {getCategoryDisplayName(cat, locale)}
-            </option>
-          ))}
-        </select>
-        <select
-          value={params.available}
-          onChange={(e) =>
+          <SelectTrigger className="h-10 w-[180px]">
+            <SelectValue placeholder={t('allCategories')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="_">{t('allCategories')}</SelectItem>
+            {categories.map((cat) => (
+              <SelectItem key={cat.id} value={cat.id}>
+                {getCategoryDisplayName(cat, locale)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={String(params.available ?? '_')}
+          onValueChange={(v) =>
             setParams({
-              available: e.target.value as '' | 'available' | 'unavailable',
+              available: (v === '_' ? '' : v) as
+                | ''
+                | 'available'
+                | 'unavailable',
               page: 1,
             })
           }
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="">{tCommon('all')}</option>
-          <option value="available">{t('available')}</option>
-          <option value="unavailable">{t('unavailable')}</option>
-        </select>
+          <SelectTrigger className="h-10 w-[140px]">
+            <SelectValue placeholder={tCommon('all')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="_">{tCommon('all')}</SelectItem>
+            <SelectItem value="available">{t('available')}</SelectItem>
+            <SelectItem value="unavailable">{t('unavailable')}</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {menuItems.length === 0 ? (

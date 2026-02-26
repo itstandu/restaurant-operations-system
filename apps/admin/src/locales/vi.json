@@ -465,7 +465,17 @@
       "newOrderToastNoItemsDesc": "Vui lòng thêm ít nhất một món vào đơn.",
       "placeholderTableOption": "Tùy chọn",
       "placeholderNote": "Ghi chú chung cho đơn hàng",
-      "placeholderItemNote": "Ghi chú"
+      "placeholderItemNote": "Ghi chú",
+      "newOrderPageTitle": "Tạo đơn mới",
+      "newOrderPageSubtitle": "Nhập thông tin đơn hàng và chọn món",
+      "orderInfoTitle": "Thông tin đơn",
+      "noTableOption": "— Không chọn —",
+      "tableWithCapacity": "Bàn {number} ({capacity} chỗ)",
+      "orderItemsCardTitle": "Món trong đơn",
+      "addItemLabel": "Thêm món",
+      "selectItemSuffix": "— Chọn món",
+      "noItemsHint": "Chưa có món nào. Chọn món từ dropdown trên.",
+      "createOrderButton": "Tạo đơn"
     },
     "orderHistory": {
       "title": "Lịch sử đơn hàng",

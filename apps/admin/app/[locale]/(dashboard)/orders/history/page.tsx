@@ -12,6 +12,11 @@ import {
   DateRangePicker,
   Input,
   Pagination,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Table,
   TableBody,
@@ -168,21 +173,29 @@ export default function OrderHistoryPage() {
           />
         </div>
 
-        <select
-          value={params.status}
-          onChange={(e) =>
+        <Select
+          value={String(params.status ?? '')}
+          onValueChange={(v) =>
             setParams({
-              status: e.target.value as OrderStatus | 'ALL',
+              status: (v ?? 'ALL') as OrderStatus | 'ALL',
               page: 1,
             })
           }
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="ALL">{t('statusAll')}</option>
-          <option value="COMPLETED">{tOrders('statusCompleted')}</option>
-          <option value="PAID">{tOrders('statusPaid')}</option>
-          <option value="CANCELLED">{tOrders('statusCancelled')}</option>
-        </select>
+          <SelectTrigger className="h-10 w-[160px]">
+            <SelectValue placeholder={t('statusAll')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">{t('statusAll')}</SelectItem>
+            <SelectItem value="COMPLETED">
+              {tOrders('statusCompleted')}
+            </SelectItem>
+            <SelectItem value="PAID">{tOrders('statusPaid')}</SelectItem>
+            <SelectItem value="CANCELLED">
+              {tOrders('statusCancelled')}
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
         <DateRangePicker
           startDate={

@@ -34,6 +34,11 @@ import {
   DropdownMenuTrigger,
   Input,
   Pagination,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Table as TableComponent,
   TableBody,
@@ -503,18 +508,24 @@ export default function OrdersPage() {
             className="pl-9"
           />
         </div>
-        <select
-          value={params.tableId}
-          onChange={(e) => setParams({ tableId: e.target.value, page: 1 })}
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        <Select
+          value={String(params.tableId ?? '_')}
+          onValueChange={(v) =>
+            setParams({ tableId: v === '_' ? '' : v, page: 1 })
+          }
         >
-          <option value="">{t('allTables')}</option>
-          {tables.map((table) => (
-            <option key={table.id} value={table.id}>
-              {t('table')} {table.number}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger className="h-10 w-[180px]">
+            <SelectValue placeholder={t('allTables')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="_">{t('allTables')}</SelectItem>
+            {tables.map((table) => (
+              <SelectItem key={table.id} value={table.id}>
+                {t('table')} {table.number}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <DateRangePicker
           startDate={startDate}
           endDate={endDate}
