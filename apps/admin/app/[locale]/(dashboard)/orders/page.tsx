@@ -52,6 +52,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useLatest } from '@/hooks/use-latest';
 import { useQueryParams } from '@/hooks/use-query-params';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
@@ -79,6 +80,7 @@ export default function OrdersPage() {
   const { translateError } = useErrorTranslation();
 
   const [params, setParams] = useQueryParams(ordersParamsParser);
+  const setParamsRef = useLatest(setParams);
 
   const [searchInput, setSearchInput] = React.useState(params.q);
   React.useEffect(() => {
@@ -86,10 +88,10 @@ export default function OrdersPage() {
   }, [params.q]);
   React.useEffect(() => {
     const id = setTimeout(() => {
-      setParams({ q: searchInput, page: 1 });
+      setParamsRef.current({ q: searchInput, page: 1 });
     }, 300);
     return () => clearTimeout(id);
-  }, [searchInput, setParams]);
+  }, [searchInput, setParamsRef]);
 
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = React.useState(false);

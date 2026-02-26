@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import { useLatest } from '@/hooks/use-latest';
 import { useQueryParams } from '@/hooks/use-query-params';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { type PaymentMethod, paymentsApi } from '@/lib/payments-api';
@@ -39,13 +40,17 @@ export default function PaymentsPage() {
   const { translateError } = useErrorTranslation();
 
   const [params, setParams] = useQueryParams(paymentsParamsParser);
+  const setParamsRef = useLatest(setParams);
 
   const [searchInput, setSearchInput] = React.useState(params.q);
   React.useEffect(() => setSearchInput(params.q), [params.q]);
   React.useEffect(() => {
-    const id = setTimeout(() => setParams({ q: searchInput, page: 1 }), 300);
+    const id = setTimeout(
+      () => setParamsRef.current({ q: searchInput, page: 1 }),
+      300,
+    );
     return () => clearTimeout(id);
-  }, [searchInput, setParams]);
+  }, [searchInput, setParamsRef]);
 
   const { data: summary } = useQuery({
     queryKey: ['payments-summary', dayjs().format('YYYY-MM-DD')],

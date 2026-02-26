@@ -22,6 +22,7 @@ import {
   Pagination,
   Spinner,
 } from '@/components/ui';
+import { useLatest } from '@/hooks/use-latest';
 import { useQueryParams } from '@/hooks/use-query-params';
 import { usersParamsParser } from '@/lib/query-params';
 import { getRoleDisplayName } from '@/lib/roles-api';
@@ -39,13 +40,17 @@ export default function UsersPage() {
   const locale = useLocale();
 
   const [params, setParams] = useQueryParams(usersParamsParser);
+  const setParamsRef = useLatest(setParams);
 
   const [searchInput, setSearchInput] = React.useState(params.q);
   React.useEffect(() => setSearchInput(params.q), [params.q]);
   React.useEffect(() => {
-    const id = setTimeout(() => setParams({ q: searchInput, page: 1 }), 300);
+    const id = setTimeout(
+      () => setParamsRef.current({ q: searchInput, page: 1 }),
+      300,
+    );
     return () => clearTimeout(id);
-  }, [searchInput, setParams]);
+  }, [searchInput, setParamsRef]);
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingUser, setEditingUser] = React.useState<User | null>(null);

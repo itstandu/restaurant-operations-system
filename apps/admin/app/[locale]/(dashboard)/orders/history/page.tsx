@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import { useLatest } from '@/hooks/use-latest';
 import { useQueryParams } from '@/hooks/use-query-params';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
@@ -43,13 +44,17 @@ export default function OrderHistoryPage() {
   const tOrders = useTranslations('UI.orders');
 
   const [params, setParams] = useQueryParams(orderHistoryParamsParser);
+  const setParamsRef = useLatest(setParams);
 
   const [searchInput, setSearchInput] = React.useState(params.q);
   React.useEffect(() => setSearchInput(params.q), [params.q]);
   React.useEffect(() => {
-    const id = setTimeout(() => setParams({ q: searchInput, page: 1 }), 300);
+    const id = setTimeout(
+      () => setParamsRef.current({ q: searchInput, page: 1 }),
+      300,
+    );
     return () => clearTimeout(id);
-  }, [searchInput, setParams]);
+  }, [searchInput, setParamsRef]);
 
   const [isExporting, setIsExporting] = React.useState(false);
 
