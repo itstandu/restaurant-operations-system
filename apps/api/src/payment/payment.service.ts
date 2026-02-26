@@ -186,13 +186,14 @@ export class PaymentService {
     const where: Prisma.PaymentWhereInput = {
       tenantId,
       ...(query?.method && { method: query.method }),
-      ...(query?.startDate && {
-        paidAt: { gte: dayjs(query.startDate).toDate() },
-      }),
-      ...(query?.endDate && {
+      ...((query?.startDate || query?.endDate) && {
         paidAt: {
-          ...(query?.startDate && { gte: dayjs(query.startDate).toDate() }),
-          lte: dayjs(query.endDate).toDate(),
+          gte: dayjs(query.startDate ?? query.endDate)
+            .startOf('day')
+            .toDate(),
+          lte: dayjs(query.endDate ?? query.startDate)
+            .endOf('day')
+            .toDate(),
         },
       }),
       ...(search && {

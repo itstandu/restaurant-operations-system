@@ -16,7 +16,7 @@ function getDateRange(query: AnalyticsQueryDto): DateRange {
   let start: Date;
 
   if (query.startDate) {
-    start = dayjs(query.startDate).toDate();
+    start = dayjs(query.startDate).startOf('day').toDate();
   } else {
     const startDayjs =
       query.period === AnalyticsPeriod.DAILY
@@ -27,7 +27,7 @@ function getDateRange(query: AnalyticsQueryDto): DateRange {
     start = startDayjs.toDate();
   }
 
-  return { start: start, end: end.toDate() };
+  return { start, end: end.endOf('day').toDate() };
 }
 
 function getPreviousDateRange(range: DateRange): DateRange {

@@ -22,8 +22,8 @@ export class ReportsService {
     let endDate: Date;
 
     if (query.startDate && query.endDate) {
-      startDate = dayjs(query.startDate).toDate();
-      endDate = dayjs(query.endDate).toDate();
+      startDate = dayjs(query.startDate).startOf('day').toDate();
+      endDate = dayjs(query.endDate).endOf('day').toDate();
     } else if (query.period === 'daily') {
       startDate = now.startOf('day').toDate();
       endDate = now.endOf('day').toDate();

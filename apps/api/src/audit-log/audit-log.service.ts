@@ -62,10 +62,12 @@ export class AuditLogService {
     }
 
     if (query.startDate || query.endDate) {
-      const createdAt: Record<string, Date> = {};
-      if (query.startDate) createdAt['gte'] = dayjs(query.startDate).toDate();
-      if (query.endDate) createdAt['lte'] = dayjs(query.endDate).toDate();
-      where['createdAt'] = createdAt;
+      const from = query.startDate ?? query.endDate;
+      const to = query.endDate ?? query.startDate;
+      where['createdAt'] = {
+        gte: dayjs(from).startOf('day').toDate(),
+        lte: dayjs(to).endOf('day').toDate(),
+      };
     }
 
     if (query.search) {
@@ -136,10 +138,12 @@ export class AuditLogService {
     }
 
     if (query.startDate || query.endDate) {
-      const createdAt: Record<string, Date> = {};
-      if (query.startDate) createdAt['gte'] = dayjs(query.startDate).toDate();
-      if (query.endDate) createdAt['lte'] = dayjs(query.endDate).toDate();
-      where['createdAt'] = createdAt;
+      const from = query.startDate ?? query.endDate;
+      const to = query.endDate ?? query.startDate;
+      where['createdAt'] = {
+        gte: dayjs(from).startOf('day').toDate(),
+        lte: dayjs(to).endOf('day').toDate(),
+      };
     }
 
     if (query.search) {

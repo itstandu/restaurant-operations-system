@@ -263,6 +263,8 @@ interface DateRangePickerProps {
   endDate: Date | undefined;
   onStartDateChange: (date: Date | undefined) => void;
   onEndDateChange: (date: Date | undefined) => void;
+  label?: string;
+  placeholder?: string;
   className?: string;
 }
 
@@ -271,6 +273,8 @@ export function DateRangePicker({
   endDate,
   onStartDateChange,
   onEndDateChange,
+  label,
+  placeholder,
   className,
 }: DateRangePickerProps) {
   return (
@@ -287,6 +291,8 @@ export function DateRangePicker({
           onEndDateChange(val[1]);
         }
       }}
+      label={label}
+      placeholder={placeholder}
       className={className}
     />
   );

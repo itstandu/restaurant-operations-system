@@ -172,7 +172,9 @@
     "datePicker": {
       "selectDate": "Select date",
       "selectDateTime": "Select date and time",
-      "clearSelection": "Clear selection"
+      "clearSelection": "Clear selection",
+      "dateRangeLabel": "Date range",
+      "dateRangePlaceholder": "From date – To date"
     },
     "login": {
       "title": "Login",

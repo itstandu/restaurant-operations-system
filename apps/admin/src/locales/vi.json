@@ -172,7 +172,9 @@
     "datePicker": {
       "selectDate": "Chọn ngày",
       "selectDateTime": "Chọn ngày và giờ",
-      "clearSelection": "Xóa lựa chọn"
+      "clearSelection": "Xóa lựa chọn",
+      "dateRangeLabel": "Khoảng ngày",
+      "dateRangePlaceholder": "Từ ngày – Đến ngày"
     },
     "login": {
       "title": "Đăng nhập",

@@ -285,15 +285,14 @@ export class OrderService {
       }),
       ...(query?.status && { status: query.status }),
       ...(query?.tableId && { tableId: query.tableId }),
-      ...(query?.startDate && {
+      ...((query?.startDate || query?.endDate) && {
         createdAt: {
-          gte: dayjs(query.startDate).toDate(),
-        },
-      }),
-      ...(query?.endDate && {
-        createdAt: {
-          ...(query?.startDate && { gte: dayjs(query.startDate).toDate() }),
-          lte: dayjs(query.endDate).toDate(),
+          gte: dayjs(query.startDate ?? query.endDate)
+            .startOf('day')
+            .toDate(),
+          lte: dayjs(query.endDate ?? query.startDate)
+            .endOf('day')
+            .toDate(),
         },
       }),
     };
@@ -650,20 +649,26 @@ export class OrderService {
     if (searchDto.startDate || searchDto.endDate) {
       where.createdAt = {};
       if (searchDto.startDate) {
-        where.createdAt.gte = dayjs(searchDto.startDate).toDate();
+        where.createdAt.gte = dayjs(searchDto.startDate)
+          .startOf('day')
+          .toDate();
       }
       if (searchDto.endDate) {
-        where.createdAt.lte = dayjs(searchDto.endDate).toDate();
+        where.createdAt.lte = dayjs(searchDto.endDate).endOf('day').toDate();
       }
     }
 
     if (searchDto.scheduledStartDate || searchDto.scheduledEndDate) {
       where.scheduledFor = {};
       if (searchDto.scheduledStartDate) {
-        where.scheduledFor.gte = dayjs(searchDto.scheduledStartDate).toDate();
+        where.scheduledFor.gte = dayjs(searchDto.scheduledStartDate)
+          .startOf('day')
+          .toDate();
       }
       if (searchDto.scheduledEndDate) {
-        where.scheduledFor.lte = dayjs(searchDto.scheduledEndDate).toDate();
+        where.scheduledFor.lte = dayjs(searchDto.scheduledEndDate)
+          .endOf('day')
+          .toDate();
       }
     }
 
