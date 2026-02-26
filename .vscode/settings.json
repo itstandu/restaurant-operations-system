@@ -9,11 +9,7 @@
     "json",
     "jsonc"
   ],
-  "eslint.workingDirectories": [
-    {
-      "mode": "auto"
-    }
-  ],
+  "eslint.workingDirectories": ["./"],
   "eslint.format.enable": true,
   "eslint.codeActionsOnSave.mode": "all",
   "eslint.codeActionsOnSave.rules": ["!debugger", "!no-console"],
