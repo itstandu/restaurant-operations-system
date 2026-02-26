@@ -1,17 +1,17 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import {
   ChevronLeft,
   ChevronRight,
   Clock,
   FileText,
   Filter,
+  RefreshCw,
   Search,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import * as React from 'react';
 
 import {
   Badge,
@@ -32,12 +32,15 @@ import {
   SelectValue,
   Skeleton,
 } from '@/components/ui';
+import { useQueryParams } from '@/hooks/use-query-params';
 import {
   type AuditLogEntry,
   type AuditLogQueryParams,
   auditLogsApi,
 } from '@/lib/audit-logs-api';
+import { auditLogsParamsParser } from '@/lib/query-params';
 import { cn } from '@/lib/utils';
+import dayjs from '@/utils/dayjs';
 
 const ACTION_COLORS: Record<string, string> = {
   CREATE: 'bg-green-500 hover:bg-green-600',
@@ -67,17 +70,35 @@ function JsonViewer({ data }: { data: Record<string, unknown> | null }) {
 
 export default function AuditLogsPage() {
   const t = useTranslations('UI.auditLogs');
+  const tCommon = useTranslations('UI.common');
 
-  const [params, setParams] = useState<AuditLogQueryParams>({
-    page: 1,
+  const [params, setParams] = useQueryParams(auditLogsParamsParser);
+
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
+
+  const [selectedLog, setSelectedLog] = React.useState<AuditLogEntry | null>(
+    null,
+  );
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
+
+  const apiParams: AuditLogQueryParams = {
+    page: Number(params.page) || 1,
     limit: 20,
-  });
-  const [searchInput, setSearchInput] = useState('');
-  const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
+    search: String(params.q || '') || undefined,
+    action: String(params.action || '') || undefined,
+    resource: String(params.resource || '') || undefined,
+  };
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['audit-logs', params],
-    queryFn: () => auditLogsApi.getAll(params),
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: [
+      'audit-logs',
+      params.page,
+      params.q,
+      params.action,
+      params.resource,
+    ],
+    queryFn: () => auditLogsApi.getAll(apiParams),
   });
 
   const { data: actions } = useQuery({
@@ -91,99 +112,95 @@ export default function AuditLogsPage() {
   });
 
   const handleSearch = () => {
-    setParams((prev) => ({
-      ...prev,
-      search: searchInput || undefined,
-      page: 1,
-    }));
+    setParams({ q: searchInput || '', page: 1 });
   };
 
   const handleFilterAction = (value: string) => {
-    setParams((prev) => ({
-      ...prev,
-      action: value === '_all' ? undefined : value,
-      page: 1,
-    }));
+    setParams({ action: value === '_all' ? '' : value, page: 1 });
   };
 
   const handleFilterResource = (value: string) => {
-    setParams((prev) => ({
-      ...prev,
-      resource: value === '_all' ? undefined : value,
-      page: 1,
-    }));
+    setParams({ resource: value === '_all' ? '' : value, page: 1 });
   };
 
   const handlePageChange = (newPage: number) => {
-    setParams((prev) => ({ ...prev, page: newPage }));
+    setParams({ page: newPage });
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      {/* Filters */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder={t('searchPlaceholder')}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                className="pl-10"
-              />
-            </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            className="pl-9"
+          />
+        </div>
+        <Button variant="outline" onClick={() => refetch()}>
+          <RefreshCw className="mr-2 h-4 w-4" />
+          {tCommon('refresh')}
+        </Button>
+      </div>
 
-            <Select
-              value={params.action || '_all'}
-              onValueChange={handleFilterAction}
-            >
-              <SelectTrigger className="w-[160px]">
-                <Filter className="mr-2 h-4 w-4" />
-                <SelectValue placeholder={t('allActions')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="_all">{t('allActions')}</SelectItem>
-                {actions?.map((action) => (
-                  <SelectItem key={action} value={action}>
-                    {action}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={String(params.action || '') || '_all'}
+            onValueChange={handleFilterAction}
+          >
+            <SelectTrigger className="w-[160px]">
+              <Filter className="mr-2 h-4 w-4" />
+              <SelectValue placeholder={t('allActions')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_all">{t('allActions')}</SelectItem>
+              {actions?.map((action) => (
+                <SelectItem key={action} value={action}>
+                  {action}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-            <Select
-              value={params.resource || '_all'}
-              onValueChange={handleFilterResource}
-            >
-              <SelectTrigger className="w-[160px]">
-                <FileText className="mr-2 h-4 w-4" />
-                <SelectValue placeholder={t('allResources')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="_all">{t('allResources')}</SelectItem>
-                {resources?.map((resource) => (
-                  <SelectItem key={resource} value={resource}>
-                    {resource}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <Select
+            value={String(params.resource || '') || '_all'}
+            onValueChange={handleFilterResource}
+          >
+            <SelectTrigger className="w-[160px]">
+              <FileText className="mr-2 h-4 w-4" />
+              <SelectValue placeholder={t('allResources')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_all">{t('allResources')}</SelectItem>
+              {resources?.map((resource) => (
+                <SelectItem key={resource} value={resource}>
+                  {resource}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-            <Button variant="outline" onClick={handleSearch}>
-              <Search className="mr-2 h-4 w-4" />
-              {t('search')}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          <Button variant="outline" onClick={handleSearch}>
+            <Search className="mr-2 h-4 w-4" />
+            {t('search')}
+          </Button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
+      </div>
 
       {/* Audit Log Table */}
       <Card>
@@ -236,7 +253,7 @@ export default function AuditLogsPage() {
                         <td className="py-3 pr-4">
                           <div className="flex items-center gap-1 whitespace-nowrap text-muted-foreground">
                             <Clock className="h-3 w-3" />
-                            {format(new Date(log.createdAt), 'dd/MM HH:mm:ss')}
+                            {dayjs(log.createdAt).format('DD/MM HH:mm:ss')}
                           </div>
                         </td>
                         <td className="py-3 pr-4">
@@ -327,10 +344,7 @@ export default function AuditLogsPage() {
                     {t('time')}
                   </span>
                   <p>
-                    {format(
-                      new Date(selectedLog.createdAt),
-                      'dd/MM/yyyy HH:mm:ss',
-                    )}
+                    {dayjs(selectedLog.createdAt).format('DD/MM/YYYY HH:mm:ss')}
                   </p>
                 </div>
                 <div>
@@ -401,6 +415,17 @@ export default function AuditLogsPage() {
               )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
         </DialogContent>
       </Dialog>
     </div>

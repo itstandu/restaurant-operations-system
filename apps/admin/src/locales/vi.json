@@ -169,6 +169,13 @@
       "changeLanguage": "Đổi ngôn ngữ",
       "toggleTheme": "Đổi theme"
     },
+    "datePicker": {
+      "selectDate": "Chọn ngày",
+      "selectDateTime": "Chọn ngày và giờ",
+      "clearSelection": "Xóa lựa chọn",
+      "dateRangeLabel": "Khoảng ngày",
+      "dateRangePlaceholder": "Từ ngày – Đến ngày"
+    },
     "login": {
       "title": "Đăng nhập",
       "subtitle": "Hệ thống quản lý vận hành nhà hàng",
@@ -230,6 +237,7 @@
       "noUsersDesc": "Thêm người dùng mới để bắt đầu",
       "noResults": "Không tìm thấy người dùng",
       "noResultsDesc": "Thử tìm kiếm với từ khóa khác",
+      "advancedFilterComingSoon": "Bộ lọc nâng cao sẽ được bổ sung sau.",
       "edit": "Chỉnh sửa",
       "activate": "Kích hoạt",
       "deactivate": "Vô hiệu hóa",
@@ -270,6 +278,7 @@
       "searchPlaceholder": "Tìm kiếm vai trò...",
       "noRoles": "Chưa có vai trò nào",
       "noRolesDesc": "Thêm vai trò mới để bắt đầu",
+      "advancedFilterComingSoon": "Bộ lọc nâng cao sẽ được bổ sung sau.",
       "edit": "Chỉnh sửa",
       "duplicate": "Nhân bản",
       "delete": "Xóa",
@@ -312,6 +321,7 @@
       "noTablesDesc": "Thêm bàn mới để bắt đầu",
       "noResults": "Không tìm thấy bàn",
       "noResultsDesc": "Thử tìm kiếm với từ khóa khác",
+      "advancedFilterComingSoon": "Bộ lọc nâng cao sẽ được bổ sung sau.",
       "tableNumber": "Bàn",
       "capacity": "Sức chứa",
       "capacityLabel": "người",
@@ -437,6 +447,7 @@
       "scheduledOrders": "Đơn hàng đã lên lịch",
       "scheduledStartDate": "Từ ngày lên lịch",
       "scheduledEndDate": "Đến ngày lên lịch",
+      "dateRangePlaceholder": "Chọn khoảng ngày",
       "modifyOrder": "Chỉnh sửa đơn",
       "modifyOrderTitle": "Chỉnh sửa đơn hàng",
       "modifyOrderDesc": "Chỉ cho phép sửa tên khách và ghi chú (đơn PENDING/CONFIRMED)",
@@ -450,7 +461,26 @@
       "exportEmpty": "Không có dữ liệu",
       "exportEmptyDescription": "Không có đơn hàng nào phù hợp để xuất.",
       "exportTruncated": "Dữ liệu bị giới hạn",
-      "exportTruncatedDescription": "Chỉ xuất {exported} trong tổng số {total} đơn hàng."
+      "exportTruncatedDescription": "Chỉ xuất {exported} trong tổng số {total} đơn hàng.",
+      "newOrderToastSuccess": "Tạo đơn thành công",
+      "newOrderToastSuccessDesc": "Đơn hàng đã được tạo và chuyển sang chờ xác nhận.",
+      "newOrderToastError": "Lỗi tạo đơn",
+      "newOrderToastErrorDesc": "Vui lòng thử lại.",
+      "newOrderToastNoItems": "Chưa chọn món",
+      "newOrderToastNoItemsDesc": "Vui lòng thêm ít nhất một món vào đơn.",
+      "placeholderTableOption": "Tùy chọn",
+      "placeholderNote": "Ghi chú chung cho đơn hàng",
+      "placeholderItemNote": "Ghi chú",
+      "newOrderPageTitle": "Tạo đơn mới",
+      "newOrderPageSubtitle": "Nhập thông tin đơn hàng và chọn món",
+      "orderInfoTitle": "Thông tin đơn",
+      "noTableOption": "— Không chọn —",
+      "tableWithCapacity": "Bàn {number} ({capacity} chỗ)",
+      "orderItemsCardTitle": "Món trong đơn",
+      "addItemLabel": "Thêm món",
+      "selectItemSuffix": "— Chọn món",
+      "noItemsHint": "Chưa có món nào. Chọn món từ dropdown trên.",
+      "createOrderButton": "Tạo đơn"
     },
     "orderHistory": {
       "title": "Lịch sử đơn hàng",
@@ -480,7 +510,8 @@
       "time": "Thời gian",
       "note": "Ghi chú",
       "noPayments": "Chưa có thanh toán",
-      "noPaymentsDesc": "Các giao dịch thanh toán sẽ hiển thị ở đây"
+      "noPaymentsDesc": "Các giao dịch thanh toán sẽ hiển thị ở đây",
+      "advancedFilterComingSoon": "Bộ lọc nâng cao sẽ được bổ sung sau."
     },
     "paymentProcess": {
       "title": "Xử lý thanh toán",
@@ -565,7 +596,11 @@
       "itemStatusPending": "Chờ",
       "itemStatusPreparing": "Đang nấu",
       "itemStatusReady": "Sẵn sàng",
-      "itemStatusServed": "Đã phục vụ"
+      "itemStatusServed": "Đã phục vụ",
+      "loadLow": "Thấp",
+      "loadMedium": "Trung bình",
+      "loadHigh": "Cao",
+      "loadCritical": "Quá tải"
     },
     "menu": {
       "title": "Quản lý Menu",
@@ -591,6 +626,7 @@
       "noItemsDesc": "Thêm món ăn mới để bắt đầu",
       "noResults": "Không tìm thấy",
       "noResultsDesc": "Thử tìm kiếm với từ khóa khác",
+      "advancedFilterComingSoon": "Bộ lọc nâng cao sẽ được bổ sung sau.",
       "categoryName": "Tên danh mục (mặc định)",
       "categoryNamePlaceholder": "Ví dụ: Món chính, Đồ uống...",
       "categoryNameRequired": "Tên danh mục không được để trống",
@@ -657,6 +693,7 @@
       "loading": "Đang tải...",
       "noPromotions": "Chưa có khuyến mãi",
       "noPromotionsDescription": "Bắt đầu bằng cách tạo chương trình khuyến mãi đầu tiên",
+      "advancedFilterComingSoon": "Bộ lọc nâng cao sẽ được bổ sung sau.",
       "active": "Hoạt động",
       "inactive": "Không hoạt động",
       "code": "Mã khuyến mãi",
@@ -731,7 +768,12 @@
       "cash": "Tiền mặt",
       "card": "Thẻ",
       "transfer": "Chuyển khoản",
-      "hour": "Giờ"
+      "hour": "Giờ",
+      "exportFailed": "Xuất thất bại",
+      "exportSalesFailedDesc": "Không thể xuất báo cáo doanh thu",
+      "exportAnalyticsFailedDesc": "Không thể xuất báo cáo phân tích",
+      "exportSalesPdfFailedDesc": "Không thể xuất PDF doanh thu",
+      "exportAnalyticsPdfFailedDesc": "Không thể xuất PDF phân tích"
     },
     "monitoring": {
       "title": "Giám sát hệ thống",
@@ -835,6 +877,7 @@
       "newData": "Dữ liệu mới",
       "noLogs": "Chưa có nhật ký",
       "noLogsDesc": "Các hoạt động sẽ được ghi lại ở đây",
+      "advancedFilterComingSoon": "Bộ lọc nâng cao sẽ được bổ sung sau.",
       "userAgent": "Trình duyệt (User Agent)",
       "page": "Trang {current}/{total}"
     },
@@ -921,6 +964,7 @@
       "import": "Nhập",
       "print": "In",
       "refresh": "Làm mới",
+      "advancedSearch": "Bộ lọc nâng cao",
       "retry": "Thử lại",
       "show": "Hiển thị",
       "hide": "Ẩn",

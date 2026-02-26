@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import dayjs from 'dayjs';
 import { Response } from 'express';
 import PDFDocument from 'pdfkit';
 
@@ -66,7 +67,7 @@ export class AuditLogController {
     doc.fontSize(10);
     if (query.startDate || query.endDate) {
       doc.text(
-        `Date range: ${query.startDate ? new Date(query.startDate).toLocaleDateString() : 'N/A'} - ${query.endDate ? new Date(query.endDate).toLocaleDateString() : 'N/A'}`,
+        `Date range: ${query.startDate ? dayjs(query.startDate).format('L') : 'N/A'} - ${query.endDate ? dayjs(query.endDate).format('L') : 'N/A'}`,
       );
     }
     if (query.action) {
@@ -84,7 +85,7 @@ export class AuditLogController {
     logs.slice(0, 100).forEach((log, index) => {
       if (index > 0) doc.moveDown(0.5);
       doc.text(`Entry ${index + 1}:`, { underline: true });
-      doc.text(`  Time: ${new Date(log.createdAt).toLocaleString()}`);
+      doc.text(`  Time: ${dayjs(log.createdAt).format('L LTS')}`);
       doc.text(`  Action: ${log.action}`);
       doc.text(`  Resource: ${log.resource}`);
       if (log.resourceId) {
@@ -124,14 +125,14 @@ export class AuditLogController {
 
     lines.push('Audit Logs Export');
     lines.push(`Total Entries,${logs.length}`);
-    lines.push(`Export Date,${new Date().toISOString()}`);
+    lines.push(`Export Date,${dayjs().toISOString()}`);
     lines.push('');
     lines.push(
       'Time,Action,Resource,Resource ID,User ID,IP Address,Old Data,New Data',
     );
 
     logs.forEach((log) => {
-      const time = new Date(log.createdAt).toISOString();
+      const time = dayjs(log.createdAt).toISOString();
       const action = log.action;
       const resource = log.resource;
       const resourceId = log.resourceId || '';

@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import {
@@ -11,6 +13,8 @@ import { OrderStatus, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
 
 import { CreatePaymentDto, PaymentPaginationQueryDto } from './dto';
+
+dayjs.extend(utc);
 
 @Injectable()
 export class PaymentService {
@@ -91,7 +95,7 @@ export class PaymentService {
           note: dto.note,
           meta: (dto.meta ?? undefined) as object | undefined,
           createdBy: userId,
-          paidAt: new Date(),
+          paidAt: dayjs().toDate(),
         },
         include: {
           order: {
@@ -115,7 +119,7 @@ export class PaymentService {
       if (order.status === OrderStatus.COMPLETED && newRemaining.lte(0)) {
         await tx.order.update({
           where: { id: order.id },
-          data: { status: OrderStatus.PAID, paidAt: new Date() },
+          data: { status: OrderStatus.PAID, paidAt: dayjs().toDate() },
         });
         await tx.orderStatusHistory.create({
           data: {
@@ -182,13 +186,14 @@ export class PaymentService {
     const where: Prisma.PaymentWhereInput = {
       tenantId,
       ...(query?.method && { method: query.method }),
-      ...(query?.startDate && {
-        paidAt: { gte: new Date(query.startDate) },
-      }),
-      ...(query?.endDate && {
+      ...((query?.startDate || query?.endDate) && {
         paidAt: {
-          ...(query?.startDate && { gte: new Date(query.startDate) }),
-          lte: new Date(query.endDate),
+          gte: dayjs(query.startDate ?? query.endDate)
+            .startOf('day')
+            .toDate(),
+          lte: dayjs(query.endDate ?? query.startDate)
+            .endOf('day')
+            .toDate(),
         },
       }),
       ...(search && {
@@ -224,12 +229,9 @@ export class PaymentService {
   }
 
   async getDailySummary(tenantId: string, date?: string) {
-    const d = date ? new Date(date) : new Date();
-    const year = d.getUTCFullYear();
-    const month = d.getUTCMonth();
-    const day = d.getUTCDate();
-    const start = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
-    const end = new Date(Date.UTC(year, month, day, 23, 59, 59, 999));
+    const d = date ? dayjs(date) : dayjs();
+    const start = d.utc().startOf('day').toDate();
+    const end = d.utc().endOf('day').toDate();
 
     const [count, sum] = await Promise.all([
       this.prisma.payment.count({
@@ -242,7 +244,7 @@ export class PaymentService {
     ]);
 
     return {
-      date: start.toISOString().slice(0, 10),
+      date: dayjs(start).format('YYYY-MM-DD'),
       paymentCount: count,
       totalAmount: sum._sum.amount ?? 0,
     };

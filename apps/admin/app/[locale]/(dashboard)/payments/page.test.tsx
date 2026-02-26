@@ -1,7 +1,15 @@
 /* global describe, it, expect, jest */
 import { render, screen } from '@testing-library/react';
+import dayjs from 'dayjs';
 
 import PaymentsPage from './page';
+
+jest.mock('@/hooks/use-query-params', () => ({
+  useQueryParams: () => [
+    { page: 1, q: '', method: '', startDate: '', endDate: '' },
+    jest.fn(),
+  ],
+}));
 
 jest.mock('@tanstack/react-query', () => ({
   useQuery: jest
@@ -22,9 +30,9 @@ jest.mock('@tanstack/react-query', () => ({
               method: 'CASH',
               amount: 100000,
               note: 'Test',
-              paidAt: new Date().toISOString(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
+              paidAt: dayjs().toISOString(),
+              createdAt: dayjs().toISOString(),
+              updatedAt: dayjs().toISOString(),
               order: { id: 'o1', orderNumber: 'ORD-1' },
             },
           ],

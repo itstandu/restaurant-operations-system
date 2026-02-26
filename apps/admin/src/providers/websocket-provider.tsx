@@ -1,5 +1,6 @@
 'use client';
 
+import dayjs from 'dayjs';
 import { useTranslations } from 'next-intl';
 import {
   createContext,
@@ -97,7 +98,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           data: payload,
           tenantId: payload.tenantId,
           read: false,
-          createdAt: new Date().toISOString(),
+          createdAt: dayjs().toISOString(),
         };
         setNotifications((prev) =>
           [notification, ...prev].slice(0, MAX_NOTIFICATIONS),
@@ -128,7 +129,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           data: payload,
           tenantId: payload.tenantId,
           read: false,
-          createdAt: new Date().toISOString(),
+          createdAt: dayjs().toISOString(),
         };
         setNotifications((prev) =>
           [notification, ...prev].slice(0, MAX_NOTIFICATIONS),
@@ -155,7 +156,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           data: payload,
           tenantId: payload.tenantId,
           read: false,
-          createdAt: new Date().toISOString(),
+          createdAt: dayjs().toISOString(),
         };
         setNotifications((prev) =>
           [notification, ...prev].slice(0, MAX_NOTIFICATIONS),

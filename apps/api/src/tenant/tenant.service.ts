@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import {
@@ -92,7 +93,7 @@ export class TenantService {
 
     return this.prisma.tenant.update({
       where: { id },
-      data: { deletedAt: new Date() },
+      data: { deletedAt: dayjs().toDate() },
     });
   }
 }

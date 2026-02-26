@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { PrismaService } from '../prisma';
 import { RedisService } from '../redis/redis.service';
@@ -11,35 +12,31 @@ interface DateRange {
 }
 
 function getDateRange(query: AnalyticsQueryDto): DateRange {
-  const end = query.endDate ? new Date(query.endDate) : new Date();
+  const end = query.endDate ? dayjs(query.endDate) : dayjs();
   let start: Date;
 
   if (query.startDate) {
-    start = new Date(query.startDate);
+    start = dayjs(query.startDate).startOf('day').toDate();
   } else {
-    start = new Date(end);
-    switch (query.period) {
-      case AnalyticsPeriod.DAILY:
-        start.setDate(start.getDate() - 1);
-        break;
-      case AnalyticsPeriod.WEEKLY:
-        start.setDate(start.getDate() - 7);
-        break;
-      case AnalyticsPeriod.MONTHLY:
-      default:
-        start.setDate(start.getDate() - 30);
-        break;
-    }
+    const startDayjs =
+      query.period === AnalyticsPeriod.DAILY
+        ? end.subtract(1, 'day')
+        : query.period === AnalyticsPeriod.WEEKLY
+          ? end.subtract(7, 'day')
+          : end.subtract(30, 'day');
+    start = startDayjs.toDate();
   }
 
-  return { start, end };
+  return { start, end: end.endOf('day').toDate() };
 }
 
 function getPreviousDateRange(range: DateRange): DateRange {
-  const duration = range.end.getTime() - range.start.getTime();
+  const startDayjs = dayjs(range.start);
+  const endDayjs = dayjs(range.end);
+  const duration = endDayjs.valueOf() - startDayjs.valueOf();
   return {
-    start: new Date(range.start.getTime() - duration),
-    end: new Date(range.start.getTime()),
+    start: startDayjs.subtract(duration, 'millisecond').toDate(),
+    end: startDayjs.toDate(),
   };
 }
 
@@ -414,9 +411,8 @@ export class AnalyticsService {
    * Uses last 30 days of data to predict next 7 days
    */
   async getDemandForecast(tenantId: string) {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(start.getDate() - 30);
+    const end = dayjs().toDate();
+    const start = dayjs().subtract(30, 'day').toDate();
 
     const dailyData: Array<{
       day: Date;
@@ -484,8 +480,7 @@ export class AnalyticsService {
 
       // Predict next 7 days
       for (let i = 1; i <= 7; i++) {
-        const futureDate = new Date(end);
-        futureDate.setDate(futureDate.getDate() + i);
+        const futureDate = dayjs(end).add(i, 'day');
 
         const predictedOrders = Math.max(
           0,
@@ -500,7 +495,7 @@ export class AnalyticsService {
         const confidence = Math.max(50, Math.round(95 - i * 5));
 
         forecast.push({
-          date: futureDate.toISOString().split('T')[0],
+          date: futureDate.format('YYYY-MM-DD'),
           predictedOrders,
           predictedRevenue,
           confidence,

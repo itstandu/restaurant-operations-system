@@ -169,6 +169,13 @@
       "changeLanguage": "Change language",
       "toggleTheme": "Toggle theme"
     },
+    "datePicker": {
+      "selectDate": "Select date",
+      "selectDateTime": "Select date and time",
+      "clearSelection": "Clear selection",
+      "dateRangeLabel": "Date range",
+      "dateRangePlaceholder": "From date – To date"
+    },
     "login": {
       "title": "Login",
       "subtitle": "Restaurant Operations Management System",
@@ -230,6 +237,7 @@
       "noUsersDesc": "Add a new user to get started",
       "noResults": "No users found",
       "noResultsDesc": "Try searching with different keywords",
+      "advancedFilterComingSoon": "Advanced filters will be available soon.",
       "edit": "Edit",
       "activate": "Activate",
       "deactivate": "Deactivate",
@@ -270,6 +278,7 @@
       "searchPlaceholder": "Search roles...",
       "noRoles": "No roles yet",
       "noRolesDesc": "Add a new role to get started",
+      "advancedFilterComingSoon": "Advanced filters will be available soon.",
       "edit": "Edit",
       "duplicate": "Duplicate",
       "delete": "Delete",
@@ -312,6 +321,7 @@
       "noTablesDesc": "Add a new table to get started",
       "noResults": "No tables found",
       "noResultsDesc": "Try searching with different keywords",
+      "advancedFilterComingSoon": "Advanced filters will be available soon.",
       "tableNumber": "Table",
       "capacity": "Capacity",
       "capacityLabel": "people",
@@ -437,6 +447,7 @@
       "scheduledOrders": "Scheduled Orders",
       "scheduledStartDate": "Scheduled From",
       "scheduledEndDate": "Scheduled To",
+      "dateRangePlaceholder": "Select date range",
       "modifyOrder": "Modify Order",
       "modifyOrderTitle": "Modify Order",
       "modifyOrderDesc": "Only customer name and note can be modified (PENDING/CONFIRMED orders)",
@@ -450,7 +461,26 @@
       "exportEmpty": "No data",
       "exportEmptyDescription": "No orders match the criteria for export.",
       "exportTruncated": "Data limited",
-      "exportTruncatedDescription": "Only exported {exported} of {total} orders."
+      "exportTruncatedDescription": "Only exported {exported} of {total} orders.",
+      "newOrderToastSuccess": "Order created",
+      "newOrderToastSuccessDesc": "Order has been created and is awaiting confirmation.",
+      "newOrderToastError": "Create order failed",
+      "newOrderToastErrorDesc": "Please try again.",
+      "newOrderToastNoItems": "No items selected",
+      "newOrderToastNoItemsDesc": "Please add at least one item to the order.",
+      "placeholderTableOption": "Optional",
+      "placeholderNote": "General note for order",
+      "placeholderItemNote": "Note",
+      "newOrderPageTitle": "Create New Order",
+      "newOrderPageSubtitle": "Enter order details and select items",
+      "orderInfoTitle": "Order details",
+      "noTableOption": "— No table —",
+      "tableWithCapacity": "Table {number} ({capacity} seats)",
+      "orderItemsCardTitle": "Items in order",
+      "addItemLabel": "Add item",
+      "selectItemSuffix": "— Select item",
+      "noItemsHint": "No items yet. Select from dropdown above.",
+      "createOrderButton": "Create order"
     },
     "orderHistory": {
       "title": "Order History",
@@ -480,7 +510,8 @@
       "time": "Time",
       "note": "Note",
       "noPayments": "No payments yet",
-      "noPaymentsDesc": "Payment transactions will appear here"
+      "noPaymentsDesc": "Payment transactions will appear here",
+      "advancedFilterComingSoon": "Advanced filters will be available soon."
     },
     "paymentProcess": {
       "title": "Process Payment",
@@ -565,7 +596,11 @@
       "itemStatusPending": "Pending",
       "itemStatusPreparing": "Cooking",
       "itemStatusReady": "Ready",
-      "itemStatusServed": "Served"
+      "itemStatusServed": "Served",
+      "loadLow": "Low",
+      "loadMedium": "Medium",
+      "loadHigh": "High",
+      "loadCritical": "Overloaded"
     },
     "menu": {
       "title": "Menu Management",
@@ -591,6 +626,7 @@
       "noItemsDesc": "Add a new item to get started",
       "noResults": "Not found",
       "noResultsDesc": "Try searching with different keywords",
+      "advancedFilterComingSoon": "Advanced filters will be available soon.",
       "categoryName": "Category name (default)",
       "categoryNamePlaceholder": "e.g. Main Course, Drinks...",
       "categoryNameRequired": "Category name is required",
@@ -657,6 +693,7 @@
       "loading": "Loading...",
       "noPromotions": "No promotions",
       "noPromotionsDescription": "Get started by creating your first promotion",
+      "advancedFilterComingSoon": "Advanced filters will be available soon.",
       "active": "Active",
       "inactive": "Inactive",
       "code": "Promotion Code",
@@ -731,7 +768,12 @@
       "cash": "Cash",
       "card": "Card",
       "transfer": "Transfer",
-      "hour": "Hour"
+      "hour": "Hour",
+      "exportFailed": "Export failed",
+      "exportSalesFailedDesc": "Failed to export sales report",
+      "exportAnalyticsFailedDesc": "Failed to export analytics report",
+      "exportSalesPdfFailedDesc": "Failed to export sales PDF",
+      "exportAnalyticsPdfFailedDesc": "Failed to export analytics PDF"
     },
     "monitoring": {
       "title": "System Monitoring",
@@ -835,6 +877,7 @@
       "newData": "New Data",
       "noLogs": "No logs yet",
       "noLogsDesc": "Activities will be recorded here",
+      "advancedFilterComingSoon": "Advanced filters will be available soon.",
       "userAgent": "User Agent",
       "page": "Page {current}/{total}"
     },
@@ -921,6 +964,7 @@
       "import": "Import",
       "print": "Print",
       "refresh": "Refresh",
+      "advancedSearch": "Advanced filter",
       "retry": "Retry",
       "show": "Show",
       "hide": "Hide",

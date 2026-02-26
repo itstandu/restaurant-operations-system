@@ -1,4 +1,4 @@
-import { Transform, Type } from 'class-transformer';
+import { Type } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
@@ -39,11 +39,9 @@ export class OrderPaginationQueryDto {
 
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (value ? new Date(value) : undefined))
   startDate?: string;
 
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (value ? new Date(value) : undefined))
   endDate?: string;
 }

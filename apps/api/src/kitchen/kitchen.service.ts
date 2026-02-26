@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import {
@@ -396,7 +397,7 @@ export class KitchenService {
   private getItemTimestampUpdate(
     status: OrderItemStatus,
   ): Record<string, Date> {
-    const now = new Date();
+    const now = dayjs().toDate();
     switch (status) {
       case OrderItemStatus.PREPARING:
         return { preparedAt: now };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import {
   BarChart3,
   Bell,
@@ -197,9 +198,9 @@ export default function KitchenPage() {
   };
 
   const getUrgencyClass = (dateStr: string) => {
-    const now = new Date();
-    const created = new Date(dateStr);
-    const diffMins = Math.floor((now.getTime() - created.getTime()) / 60000);
+    const diffMins = Math.floor(
+      (dayjs().valueOf() - dayjs(dateStr).valueOf()) / 60000,
+    );
 
     if (diffMins >= 30) {
       return 'border-red-500 bg-red-50 dark:bg-red-950';

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { OrderStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma';
@@ -16,29 +17,25 @@ export class ReportsService {
   ) {}
 
   private getDateRange(query: ReportQueryDto) {
-    const now = new Date();
+    const now = dayjs();
     let startDate: Date;
-    let endDate = new Date(now);
+    let endDate: Date;
 
     if (query.startDate && query.endDate) {
-      startDate = new Date(query.startDate);
-      endDate = new Date(query.endDate);
+      startDate = dayjs(query.startDate).startOf('day').toDate();
+      endDate = dayjs(query.endDate).endOf('day').toDate();
     } else if (query.period === 'daily') {
-      startDate = new Date(now);
-      startDate.setHours(0, 0, 0, 0);
-      endDate.setHours(23, 59, 59, 999);
+      startDate = now.startOf('day').toDate();
+      endDate = now.endOf('day').toDate();
     } else if (query.period === 'weekly') {
-      startDate = new Date(now);
-      startDate.setDate(now.getDate() - 7);
-      startDate.setHours(0, 0, 0, 0);
+      startDate = now.subtract(7, 'day').startOf('day').toDate();
+      endDate = now.endOf('day').toDate();
     } else if (query.period === 'monthly') {
-      startDate = new Date(now);
-      startDate.setDate(1);
-      startDate.setHours(0, 0, 0, 0);
+      startDate = now.date(1).startOf('day').toDate();
+      endDate = now.endOf('day').toDate();
     } else {
-      startDate = new Date(now);
-      startDate.setDate(now.getDate() - 30);
-      startDate.setHours(0, 0, 0, 0);
+      startDate = now.subtract(30, 'day').startOf('day').toDate();
+      endDate = now.endOf('day').toDate();
     }
 
     return { startDate, endDate };
@@ -52,8 +49,8 @@ export class ReportsService {
       'sales',
       tenantId,
       query.period ?? '',
-      startDate.toISOString(),
-      endDate.toISOString(),
+      dayjs(startDate).toISOString(),
+      dayjs(endDate).toISOString(),
     ].join(':');
 
     const cached = await this.redis.get<{
@@ -71,8 +68,8 @@ export class ReportsService {
     if (cached) {
       return {
         ...cached,
-        startDate: new Date(cached.startDate),
-        endDate: new Date(cached.endDate),
+        startDate: dayjs(cached.startDate).toDate(),
+        endDate: dayjs(cached.endDate).toDate(),
       };
     }
 
@@ -128,8 +125,8 @@ export class ReportsService {
       cacheKey,
       {
         ...result,
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString(),
+        startDate: dayjs(startDate).toISOString(),
+        endDate: dayjs(endDate).toISOString(),
       },
       this.cacheTtlSeconds,
     );
@@ -215,10 +212,8 @@ export class ReportsService {
   }
 
   async getDashboardSummary(tenantId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    const today = dayjs().startOf('day').toDate();
+    const tomorrow = dayjs().add(1, 'day').startOf('day').toDate();
 
     const [todayOrders, todayRevenue, activeOrders, totalMenuItems] =
       await Promise.all([

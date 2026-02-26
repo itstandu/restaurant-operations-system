@@ -1,4 +1,6 @@
 /* global describe, it, expect, jest */
+import dayjs from 'dayjs';
+
 import { EventsService } from '../events';
 import { OrderStatus, PaymentMethod, Prisma } from '../generated/prisma/client';
 
@@ -53,9 +55,9 @@ describe('PaymentService', () => {
       orderId: 'order-1',
       method: PaymentMethod.CASH,
       amount: new Prisma.Decimal(100),
-      paidAt: new Date(),
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      paidAt: dayjs().toDate(),
+      createdAt: dayjs().toDate(),
+      updatedAt: dayjs().toDate(),
       order: { orderNumber: 'ORD-001' },
     });
 

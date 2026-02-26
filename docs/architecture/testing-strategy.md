@@ -61,13 +61,25 @@ Chiến lược testing cho hệ thống Restaurant Operations System.
 
 ## E2E Tests
 
-### Critical User Flows
+### API E2E (Jest + Supertest)
+
+- **auth.e2e-spec.ts**: Login, session, logout
+- **order.e2e-spec.ts**: Tạo đơn
+- **app.e2e-spec.ts**: Health check
+
+**Chạy**: `pnpm --filter api test:e2e` (cần Postgres + migrate + seed)
+
+### Admin E2E (Playwright)
+
+- **login.spec.ts**: Form login theo locale vi/en; smoke (form labels); full flow khi `E2E_API_READY=1`
+
+**Chạy**: `pnpm --filter admin test:e2e`
+
+### Critical User Flows (planned)
 
 - **Order creation flow**: QR scan → Menu → Order creation
 - **Order confirmation flow**: Order → Confirm → Kitchen → Ready → Complete
 - **Payment flow**: Order → Payment → Settlement
-
-**Tools**: Playwright (future)
 
 **Coverage**: Critical user journeys
 
@@ -104,16 +116,16 @@ Chiến lược testing cho hệ thống Restaurant Operations System.
 ### Test Structure
 
 ```
-tests/
-├── unit/
-│   ├── domain/
-│   ├── services/
-│   └── utils/
-├── integration/
-│   ├── api/
-│   └── repositories/
+apps/api/
+├── src/**/*.spec.ts           # Unit tests
+└── test/
+    ├── *.e2e-spec.ts         # API E2E (auth, order, app)
+    └── jest-e2e.json
+
+apps/admin/
+├── **/*.spec.ts              # Unit tests
 └── e2e/
-    └── flows/
+    └── login.spec.ts         # Playwright E2E
 ```
 
 ### Naming Convention
@@ -133,9 +145,8 @@ tests/
 ### CI Pipeline
 
 - **Unit tests**: Run unit tests
-- **Integration tests**: Run integration tests
-- **Coverage**: Check coverage thresholds
-- **E2E tests**: Run E2E tests (nightly)
+- **API E2E**: Postgres service + migrate + seed → `pnpm --filter api test:e2e`
+- **Admin E2E**: Playwright (smoke tests, locale vi/en)
 
 ## Performance Testing
 

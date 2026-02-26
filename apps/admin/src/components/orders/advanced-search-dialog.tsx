@@ -1,13 +1,13 @@
 'use client';
 
-import { format } from 'date-fns';
-import { Bookmark, CalendarIcon, Trash2 } from 'lucide-react';
+import dayjs from 'dayjs';
+import { Bookmark, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
   Button,
-  Calendar,
+  DatePicker,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -16,9 +16,6 @@ import {
   DialogTitle,
   Input,
   Label,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Select,
   SelectContent,
   SelectItem,
@@ -27,7 +24,6 @@ import {
 } from '@/components/ui';
 import { type OrdersQueryParams, type OrderStatus } from '@/lib/orders-api';
 import { type Table as TableType } from '@/lib/tables-api';
-import { cn } from '@/lib/utils';
 
 const ORDER_SAVED_FILTERS_KEY = 'orderSavedFilters';
 
@@ -95,13 +91,13 @@ export function AdvancedSearchDialog({
 
   const currentParams = (): OrdersQueryParams => ({
     ...formData,
-    startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-    endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+    startDate: startDate ? dayjs(startDate).format('YYYY-MM-DD') : undefined,
+    endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
     scheduledStartDate: scheduledStartDate
-      ? format(scheduledStartDate, 'yyyy-MM-dd')
+      ? dayjs(scheduledStartDate).format('YYYY-MM-DD')
       : undefined,
     scheduledEndDate: scheduledEndDate
-      ? format(scheduledEndDate, 'yyyy-MM-dd')
+      ? dayjs(scheduledEndDate).format('YYYY-MM-DD')
       : undefined,
   });
 
@@ -143,13 +139,13 @@ export function AdvancedSearchDialog({
       sortBy: p.sortBy ?? 'createdAt',
       sortOrder: p.sortOrder ?? 'desc',
     });
-    setStartDate(p.startDate ? new Date(p.startDate) : undefined);
-    setEndDate(p.endDate ? new Date(p.endDate) : undefined);
+    setStartDate(p.startDate ? dayjs(p.startDate).toDate() : undefined);
+    setEndDate(p.endDate ? dayjs(p.endDate).toDate() : undefined);
     setScheduledStartDate(
-      p.scheduledStartDate ? new Date(p.scheduledStartDate) : undefined,
+      p.scheduledStartDate ? dayjs(p.scheduledStartDate).toDate() : undefined,
     );
     setScheduledEndDate(
-      p.scheduledEndDate ? new Date(p.scheduledEndDate) : undefined,
+      p.scheduledEndDate ? dayjs(p.scheduledEndDate).toDate() : undefined,
     );
     onSearch(filter.params);
     onOpenChange(false);
@@ -167,13 +163,13 @@ export function AdvancedSearchDialog({
     e.preventDefault();
     const params: OrdersQueryParams = {
       ...formData,
-      startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-      endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+      startDate: startDate ? dayjs(startDate).format('YYYY-MM-DD') : undefined,
+      endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
       scheduledStartDate: scheduledStartDate
-        ? format(scheduledStartDate, 'yyyy-MM-dd')
+        ? dayjs(scheduledStartDate).format('YYYY-MM-DD')
         : undefined,
       scheduledEndDate: scheduledEndDate
-        ? format(scheduledEndDate, 'yyyy-MM-dd')
+        ? dayjs(scheduledEndDate).format('YYYY-MM-DD')
         : undefined,
     };
     onSearch(params);
@@ -367,108 +363,43 @@ export function AdvancedSearchDialog({
 
             <div className="space-y-2">
               <Label>{t('time')}</Label>
-              <div className="flex gap-2">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        'flex-1 justify-start text-left font-normal',
-                        !startDate && 'text-muted-foreground',
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {startDate ? format(startDate, 'dd/MM/yyyy') : 'Từ'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={startDate}
-                      onSelect={setStartDate}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        'flex-1 justify-start text-left font-normal',
-                        !endDate && 'text-muted-foreground',
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {endDate ? format(endDate, 'dd/MM/yyyy') : 'Đến'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={endDate}
-                      onSelect={setEndDate}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
+              <DatePicker
+                mode="range"
+                value={
+                  startDate || endDate
+                    ? { from: startDate ?? undefined, to: endDate ?? undefined }
+                    : undefined
+                }
+                onChange={(val) => {
+                  if (val) {
+                    setStartDate(val[0]);
+                    setEndDate(val[1]);
+                  }
+                }}
+                placeholder={t('dateRangePlaceholder')}
+              />
             </div>
 
             <div className="space-y-2">
               <Label>{t('scheduledFor')}</Label>
-              <div className="flex gap-2">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        'flex-1 justify-start text-left font-normal',
-                        !scheduledStartDate && 'text-muted-foreground',
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {scheduledStartDate
-                        ? format(scheduledStartDate, 'dd/MM/yyyy')
-                        : 'Từ'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={scheduledStartDate}
-                      onSelect={setScheduledStartDate}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        'flex-1 justify-start text-left font-normal',
-                        !scheduledEndDate && 'text-muted-foreground',
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {scheduledEndDate
-                        ? format(scheduledEndDate, 'dd/MM/yyyy')
-                        : 'Đến'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={scheduledEndDate}
-                      onSelect={setScheduledEndDate}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
+              <DatePicker
+                mode="range"
+                value={
+                  scheduledStartDate || scheduledEndDate
+                    ? {
+                        from: scheduledStartDate ?? undefined,
+                        to: scheduledEndDate ?? undefined,
+                      }
+                    : undefined
+                }
+                onChange={(val) => {
+                  if (val) {
+                    setScheduledStartDate(val[0]);
+                    setScheduledEndDate(val[1]);
+                  }
+                }}
+                placeholder={t('dateRangePlaceholder')}
+              />
             </div>
 
             <div className="space-y-2">

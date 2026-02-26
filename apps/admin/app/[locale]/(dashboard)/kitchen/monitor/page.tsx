@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import {
   Activity,
   AlertTriangle,
@@ -11,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -27,6 +29,7 @@ import { ordersApi } from '@/lib/orders-api';
 import { cn } from '@/lib/utils';
 
 export default function KitchenMonitorPage() {
+  const t = useTranslations('UI.kitchen');
   const { data: kitchenStats, isLoading: isLoadingKitchen } = useQuery({
     queryKey: ['kitchen-statistics'],
     queryFn: kitchenApi.getStatistics,
@@ -55,23 +58,23 @@ export default function KitchenMonitorPage() {
     if (orders.length === 0) {
       return 0;
     }
-    const now = new Date();
+    const now = dayjs();
     const totalMins = orders.reduce((sum, order) => {
-      const created = new Date(order.createdAt);
-      return sum + Math.floor((now.getTime() - created.getTime()) / 60000);
+      const created = dayjs(order.createdAt);
+      return sum + Math.floor((now.valueOf() - created.valueOf()) / 60000);
     }, 0);
     return Math.round(totalMins / orders.length);
   };
 
   const getUrgencyStats = () => {
-    const now = new Date();
+    const now = dayjs();
     let normal = 0;
     let warning = 0;
     let critical = 0;
 
     orders.forEach((order) => {
-      const created = new Date(order.createdAt);
-      const diffMins = Math.floor((now.getTime() - created.getTime()) / 60000);
+      const created = dayjs(order.createdAt);
+      const diffMins = Math.floor((now.valueOf() - created.valueOf()) / 60000);
 
       if (diffMins >= 30) {
         critical++;
@@ -110,7 +113,7 @@ export default function KitchenMonitorPage() {
     if (totalActiveOrders <= 5) {
       return {
         level: 'low',
-        label: 'Thấp',
+        label: t('loadLow'),
         color: 'text-green-500',
         bgColor: 'bg-green-500',
       };
@@ -118,7 +121,7 @@ export default function KitchenMonitorPage() {
     if (totalActiveOrders <= 10) {
       return {
         level: 'medium',
-        label: 'Trung bình',
+        label: t('loadMedium'),
         color: 'text-yellow-500',
         bgColor: 'bg-yellow-500',
       };
@@ -126,14 +129,14 @@ export default function KitchenMonitorPage() {
     if (totalActiveOrders <= 15) {
       return {
         level: 'high',
-        label: 'Cao',
+        label: t('loadHigh'),
         color: 'text-orange-500',
         bgColor: 'bg-orange-500',
       };
     }
     return {
       level: 'critical',
-      label: 'Quá tải',
+      label: t('loadCritical'),
       color: 'text-red-500',
       bgColor: 'bg-red-500',
     };

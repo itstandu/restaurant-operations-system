@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import dayjs from 'dayjs';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import {
@@ -204,7 +205,7 @@ export class UserService {
 
     return this.prisma.user.update({
       where: { id },
-      data: { deletedAt: new Date() },
+      data: { deletedAt: dayjs().toDate() },
     });
   }
 

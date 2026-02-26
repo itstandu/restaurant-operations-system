@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import {
@@ -17,6 +17,11 @@ import {
   CardTitle,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
 } from '@/components/ui';
 import { tenantsApi, type UpdateTenantDto } from '@/lib/tenants-api';
@@ -56,6 +61,7 @@ export default function TenantSettingsPage() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isDirty },
   } = useForm<TenantSettingsFormData>({
     resolver: zodResolver(tenantSettingsSchema),
@@ -169,29 +175,51 @@ export default function TenantSettingsPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="timezone">{t('timezone')}</Label>
-                <select
-                  id="timezone"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  {...register('timezone')}
-                >
-                  <option value="Asia/Ho_Chi_Minh">Việt Nam (GMT+7)</option>
-                  <option value="Asia/Bangkok">Bangkok (GMT+7)</option>
-                  <option value="Asia/Singapore">Singapore (GMT+8)</option>
-                  <option value="Asia/Tokyo">Tokyo (GMT+9)</option>
-                </select>
+                <Controller
+                  name="timezone"
+                  control={control}
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger id="timezone" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Asia/Ho_Chi_Minh">
+                          Việt Nam (GMT+7)
+                        </SelectItem>
+                        <SelectItem value="Asia/Bangkok">
+                          Bangkok (GMT+7)
+                        </SelectItem>
+                        <SelectItem value="Asia/Singapore">
+                          Singapore (GMT+8)
+                        </SelectItem>
+                        <SelectItem value="Asia/Tokyo">
+                          Tokyo (GMT+9)
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="currency">{t('currency')}</Label>
-                <select
-                  id="currency"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  {...register('currency')}
-                >
-                  <option value="VND">VND - Việt Nam Đồng</option>
-                  <option value="USD">USD - US Dollar</option>
-                  <option value="EUR">EUR - Euro</option>
-                </select>
+                <Controller
+                  name="currency"
+                  control={control}
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger id="currency" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="VND">VND - Việt Nam Đồng</SelectItem>
+                        <SelectItem value="USD">USD - US Dollar</SelectItem>
+                        <SelectItem value="EUR">EUR - Euro</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </div>
             </div>
           </CardContent>

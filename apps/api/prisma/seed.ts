@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
+import dayjs from 'dayjs';
 import * as bcrypt from 'bcrypt';
 import { config } from 'dotenv';
 import { resolve } from 'path';
@@ -580,9 +581,7 @@ async function main() {
   });
 
   if (existingPromotions === 0) {
-    const now = new Date();
-    const daysFromNow = (days: number) =>
-      new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+    const daysFromNow = (days: number) => dayjs().add(days, 'day').toDate();
 
     const coffeeItems = allMenuItems.filter((item) => {
       const name = item.name as Record<string, string>;
@@ -754,7 +753,8 @@ async function main() {
           subtotal,
           tax: 0,
           total: subtotal,
-          confirmedAt: orderConfig.status !== 'PENDING' ? new Date() : null,
+          confirmedAt:
+            orderConfig.status !== 'PENDING' ? dayjs().toDate() : null,
           items: {
             create: itemsData,
           },
@@ -825,8 +825,7 @@ async function main() {
   ) {
     logger.log('Creating Phase 3 kitchen workflow demo orders...');
 
-    const now = Date.now();
-    const minutesAgo = (m: number) => new Date(now - m * 60 * 1000);
+    const minutesAgo = (m: number) => dayjs().subtract(m, 'minute').toDate();
 
     const kitchenOrderConfigs = [
       {

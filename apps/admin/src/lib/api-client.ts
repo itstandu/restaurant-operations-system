@@ -38,20 +38,20 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError<ApiErrorResponse>) => {
-    const originalRequest = error.config;
+    const originalRequest = error.config as AxiosRequestConfig & {
+      _skipAuthRetry?: boolean;
+    };
 
     // Handle 401 Unauthorized
     if (error.response?.status === 401 && originalRequest) {
       const url = originalRequest.url ?? '';
       const isLoginRequest = url.endsWith('/auth/login');
       const isSessionRequest = url.endsWith('/auth/session');
+      const mustNotRetry =
+        originalRequest._skipAuthRetry || isLoginRequest || isSessionRequest;
 
-      // Don't retry auth endpoints
-      if (isLoginRequest || isSessionRequest) {
+      if (mustNotRetry) {
         sessionStore.clearSession();
-        if (isLoginRequest && typeof window !== 'undefined') {
-          window.location.href = '/login';
-        }
         return Promise.reject(error);
       }
 
@@ -60,14 +60,12 @@ apiClient.interceptors.response.use(
         const { authApi } = await import('./auth-api');
         const newToken = await authApi.refreshAccessToken();
         if (newToken) {
+          originalRequest.headers = originalRequest.headers ?? {};
           originalRequest.headers.Authorization = `Bearer ${newToken}`;
           return apiClient(originalRequest);
         }
       } catch {
         sessionStore.clearSession();
-        if (typeof window !== 'undefined') {
-          window.location.href = '/login';
-        }
       }
     }
 

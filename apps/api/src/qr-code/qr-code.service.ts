@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 import { v4 as uuidv4 } from 'uuid';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
@@ -132,7 +133,7 @@ export class QRCodeService {
       throw new AppNotFoundException(MESSAGE_KEYS.QR_CODE_NOT_FOUND, { code });
     }
 
-    if (qrCode.expiresAt && qrCode.expiresAt < new Date()) {
+    if (qrCode.expiresAt && dayjs(qrCode.expiresAt).isBefore(dayjs())) {
       throw new AppBadRequestException(MESSAGE_KEYS.QR_CODE_EXPIRED);
     }
 

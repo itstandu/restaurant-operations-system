@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
+import dayjs from 'dayjs';
 
 import { MESSAGE_KEYS } from '../common/constants/message-keys';
 import { AppUnauthorizedException } from '../common/exceptions/app.exception';
@@ -104,11 +105,9 @@ export class AuthService {
     const refreshTokenExpiresIn =
       this.configService.get<string>('REFRESH_TOKEN_EXPIRES_IN') || '7d';
     const refreshTokenValue = randomBytes(32).toString('hex');
-    const refreshTokenExpiresAt = new Date();
-    refreshTokenExpiresAt.setDate(
-      refreshTokenExpiresAt.getDate() +
-        (refreshTokenExpiresIn === '7d' ? 7 : 30),
-    );
+    const refreshTokenExpiresAt = dayjs()
+      .add(refreshTokenExpiresIn === '7d' ? 7 : 30, 'day')
+      .toDate();
 
     await this.prisma.refreshToken.create({
       data: {
@@ -136,7 +135,7 @@ export class AuthService {
 
   async validateJwtPayload(payload: JwtPayload): Promise<AuthenticatedUser> {
     const expiresAt = payload.exp
-      ? new Date(payload.exp * 1000).toISOString()
+      ? dayjs.unix(payload.exp).toISOString()
       : undefined;
     return {
       id: payload.sub,
@@ -182,7 +181,7 @@ export class AuthService {
       throw new AppUnauthorizedException(MESSAGE_KEYS.SESSION_TOKEN_REVOKED);
     }
 
-    if (tokenRecord.expiresAt < new Date()) {
+    if (dayjs(tokenRecord.expiresAt).isBefore(dayjs())) {
       throw new AppUnauthorizedException(MESSAGE_KEYS.SESSION_TOKEN_EXPIRED);
     }
 
@@ -236,8 +235,8 @@ export class AuthService {
     const accessToken = this.jwtService.sign(payload);
     const decoded = this.jwtService.decode(accessToken) as JwtPayload;
     const expiresAt = decoded.exp
-      ? new Date(decoded.exp * 1000).toISOString()
-      : new Date(Date.now() + 15 * 60 * 1000).toISOString();
+      ? dayjs.unix(decoded.exp).toISOString()
+      : dayjs().add(15, 'minute').toISOString();
 
     return { accessToken, expiresAt, roles, permissions };
   }
@@ -288,14 +287,14 @@ export class AuthService {
   async revokeRefreshToken(refreshToken: string): Promise<void> {
     await this.prisma.refreshToken.updateMany({
       where: { token: refreshToken, revokedAt: null },
-      data: { revokedAt: new Date() },
+      data: { revokedAt: dayjs().toDate() },
     });
   }
 
   async revokeAllUserTokens(userId: string): Promise<void> {
     await this.prisma.refreshToken.updateMany({
       where: { userId, revokedAt: null },
-      data: { revokedAt: new Date() },
+      data: { revokedAt: dayjs().toDate() },
     });
   }
 }

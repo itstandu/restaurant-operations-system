@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { BarChart3, Calendar, Download, TrendingUp, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -79,15 +80,13 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sales-report-${new Date().toISOString()}.csv`;
+      a.download = `sales-report-${dayjs().toISOString()}.csv`;
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
-          error instanceof Error
-            ? error.message
-            : 'Failed to export sales report',
+          error instanceof Error ? error.message : t('exportSalesFailedDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -102,15 +101,15 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `analytics-report-${new Date().toISOString()}.csv`;
+      a.download = `analytics-report-${dayjs().toISOString()}.csv`;
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
           error instanceof Error
             ? error.message
-            : 'Failed to export analytics report',
+            : t('exportAnalyticsFailedDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -125,13 +124,15 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sales-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.download = `sales-report-${dayjs().format('YYYY-MM-DD')}.pdf`;
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
-          error instanceof Error ? error.message : 'Failed to export sales PDF',
+          error instanceof Error
+            ? error.message
+            : t('exportSalesPdfFailedDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -146,15 +147,15 @@ export default function ReportsPage() {
       url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `analytics-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.download = `analytics-report-${dayjs().format('YYYY-MM-DD')}.pdf`;
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
           error instanceof Error
             ? error.message
-            : 'Failed to export analytics PDF',
+            : t('exportAnalyticsPdfFailedDesc'),
         variant: 'destructive',
       });
     } finally {

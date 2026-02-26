@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -15,6 +15,11 @@ import {
   CardTitle,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Textarea,
 } from '@/components/ui';
@@ -40,11 +45,16 @@ interface OrderItemRow extends CreateOrderItemDto {
 export default function NewOrderPage() {
   const router = useRouter();
   const locale = useLocale();
+  const t = useTranslations('UI.orders');
+  const tCommon = useTranslations('UI.common');
   const { toast } = useToast();
   const [tableId, setTableId] = React.useState('');
   const [customerName, setCustomerName] = React.useState('');
   const [note, setNote] = React.useState('');
   const [items, setItems] = React.useState<OrderItemRow[]>([]);
+  const [addItemSelectByCategory, setAddItemSelectByCategory] = React.useState<
+    Record<string, string>
+  >({});
 
   const { data: tables = [], isLoading: loadingTables } = useQuery({
     queryKey: ['tables'],
@@ -123,15 +133,15 @@ export default function NewOrderPage() {
     mutationFn: (data: CreateOrderDto) => ordersApi.create(data),
     onSuccess: () => {
       toast({
-        title: 'Tạo đơn thành công',
-        description: 'Đơn hàng đã được tạo và chuyển sang chờ xác nhận.',
+        title: t('newOrderToastSuccess'),
+        description: t('newOrderToastSuccessDesc'),
       });
       router.push('/orders');
     },
     onError: (err: Error) => {
       toast({
-        title: 'Lỗi tạo đơn',
-        description: err.message || 'Vui lòng thử lại.',
+        title: t('newOrderToastError'),
+        description: err.message || t('newOrderToastErrorDesc'),
         variant: 'destructive',
       });
     },
@@ -141,8 +151,8 @@ export default function NewOrderPage() {
     e.preventDefault();
     if (items.length === 0) {
       toast({
-        title: 'Chưa chọn món',
-        description: 'Vui lòng thêm ít nhất một món vào đơn.',
+        title: t('newOrderToastNoItems'),
+        description: t('newOrderToastNoItemsDesc'),
         variant: 'destructive',
       });
       return;
@@ -183,57 +193,61 @@ export default function NewOrderPage() {
         <Button variant="ghost" size="sm" asChild>
           <Link href="/orders">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Quay lại
+            {tCommon('back')}
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">Tạo đơn mới</h1>
-          <p className="text-muted-foreground">
-            Nhập thông tin đơn hàng và chọn món
-          </p>
+          <h1 className="text-2xl font-bold">{t('newOrderPageTitle')}</h1>
+          <p className="text-muted-foreground">{t('newOrderPageSubtitle')}</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>Thông tin đơn</CardTitle>
+            <CardTitle>{t('orderInfoTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="tableId">Bàn</Label>
-                <select
-                  id="tableId"
-                  value={tableId}
-                  onChange={(e) => setTableId(e.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                <Label htmlFor="tableId">{t('table')}</Label>
+                <Select
+                  value={tableId || '_'}
+                  onValueChange={(v) => setTableId(v === '_' ? '' : v)}
                 >
-                  <option value="">— Không chọn —</option>
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Bàn {t.number} ({t.capacity} chỗ)
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="tableId" className="w-full">
+                    <SelectValue placeholder={t('noTableOption')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="_">{t('noTableOption')}</SelectItem>
+                    {tables.map((table) => (
+                      <SelectItem key={table.id} value={table.id}>
+                        {t('tableWithCapacity', {
+                          number: table.number,
+                          capacity: table.capacity,
+                        })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="customerName">Tên khách hàng</Label>
+                <Label htmlFor="customerName">{t('customerName')}</Label>
                 <Input
                   id="customerName"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Tùy chọn"
+                  placeholder={t('placeholderTableOption')}
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="note">Ghi chú đơn</Label>
+              <Label htmlFor="note">{t('note')}</Label>
               <Textarea
                 id="note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Ghi chú chung cho đơn hàng"
+                placeholder={t('placeholderNote')}
                 rows={2}
               />
             </div>
@@ -242,36 +256,45 @@ export default function NewOrderPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Món trong đơn</CardTitle>
+            <CardTitle>{t('orderItemsCardTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Thêm món</Label>
+              <Label>{t('addItemLabel')}</Label>
               <div className="flex flex-wrap gap-2">
                 {menuItemsByCategory.map(({ category, items: catItems }) =>
                   catItems.length > 0 ? (
-                    <select
+                    <Select
                       key={category.id}
-                      className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                      defaultValue=""
-                      onChange={(e) => {
-                        const id = e.target.value;
-                        if (id) {
+                      value={addItemSelectByCategory[category.id] ?? '_'}
+                      onValueChange={(id) => {
+                        if (id && id !== '_') {
                           addItem(id, 1);
-                          e.target.value = '';
+                          setAddItemSelectByCategory((prev) => ({
+                            ...prev,
+                            [category.id]: '_',
+                          }));
                         }
                       }}
                     >
-                      <option value="">
-                        {getCategoryDisplayName(category, locale)} — Chọn món
-                      </option>
-                      {catItems.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {getMenuItemDisplayName(m, locale)} —{' '}
-                          {formatPrice(m.price)}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger className="h-10 min-w-[200px]">
+                        <SelectValue
+                          placeholder={`${getCategoryDisplayName(category, locale)} ${t('selectItemSuffix')}`}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="_">
+                          {getCategoryDisplayName(category, locale)}{' '}
+                          {t('selectItemSuffix')}
+                        </SelectItem>
+                        {catItems.map((m) => (
+                          <SelectItem key={m.id} value={m.id}>
+                            {getMenuItemDisplayName(m, locale)} —{' '}
+                            {formatPrice(m.price)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   ) : null,
                 )}
               </div>
@@ -279,7 +302,7 @@ export default function NewOrderPage() {
 
             {items.length === 0 ? (
               <p className="py-6 text-center text-muted-foreground">
-                Chưa có món nào. Chọn món từ dropdown trên.
+                {t('noItemsHint')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -287,10 +310,18 @@ export default function NewOrderPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/50">
-                        <th className="p-2 text-left font-medium">Món</th>
-                        <th className="w-24 p-2 text-center">SL</th>
-                        <th className="w-32 p-2 text-right">Đơn giá</th>
-                        <th className="p-2 text-left">Ghi chú món</th>
+                        <th className="p-2 text-left font-medium">
+                          {t('item')}
+                        </th>
+                        <th className="w-24 p-2 text-center">
+                          {t('quantity')}
+                        </th>
+                        <th className="w-32 p-2 text-right">
+                          {t('unitPrice')}
+                        </th>
+                        <th className="p-2 text-left">
+                          {t('placeholderItemNote')}
+                        </th>
                         <th className="w-12 p-2" />
                       </tr>
                     </thead>
@@ -341,7 +372,7 @@ export default function NewOrderPage() {
                                     );
                                   }
                                 }}
-                                placeholder="Ghi chú"
+                                placeholder={t('placeholderItemNote')}
                                 className="h-8"
                               />
                             </td>
@@ -363,7 +394,7 @@ export default function NewOrderPage() {
                   </table>
                 </div>
                 <div className="flex justify-end border-t pt-2 text-lg font-semibold">
-                  Tạm tính: {formatPrice(subtotal)}
+                  {t('subtotal')}: {formatPrice(subtotal)}
                 </div>
               </div>
             )}
@@ -372,7 +403,7 @@ export default function NewOrderPage() {
 
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" asChild>
-            <Link href="/orders">Hủy</Link>
+            <Link href="/orders">{tCommon('cancel')}</Link>
           </Button>
           <Button
             type="submit"
@@ -383,7 +414,7 @@ export default function NewOrderPage() {
             ) : (
               <Plus className="mr-2 h-4 w-4" />
             )}
-            Tạo đơn
+            {t('createOrderButton')}
           </Button>
         </div>
       </form>

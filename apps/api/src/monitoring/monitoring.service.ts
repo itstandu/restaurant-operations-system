@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
@@ -29,9 +30,9 @@ export class MonitoringService {
     let responseTime = 0;
 
     try {
-      const start = Date.now();
+      const start = dayjs().valueOf();
       await this.prisma.$queryRawUnsafe('SELECT 1');
-      responseTime = Date.now() - start;
+      responseTime = dayjs().valueOf() - start;
       databaseStatus = 'up';
     } catch {
       databaseStatus = 'down';
@@ -84,7 +85,7 @@ export class MonitoringService {
   }
 
   async getActiveUsers() {
-    const now = new Date();
+    const now = dayjs().toDate();
 
     const activeTokens = await this.prisma.refreshToken.findMany({
       where: {
@@ -97,12 +98,12 @@ export class MonitoringService {
 
     return {
       count: activeTokens.length,
-      timestamp: now.toISOString(),
+      timestamp: dayjs().toISOString(),
     };
   }
 
   private generateTimeSeries() {
-    const now = new Date();
+    const now = dayjs();
     const points: Array<{
       timestamp: string;
       requests: number;
@@ -111,7 +112,7 @@ export class MonitoringService {
     }> = [];
 
     for (let i = 23; i >= 0; i--) {
-      const pointTime = new Date(now.getTime() - i * 60 * 60 * 1000);
+      const pointTime = now.subtract(i, 'hour');
       points.push({
         timestamp: pointTime.toISOString(),
         requests: Math.floor(Math.random() * 200) + 50,

@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import { Download, History, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -13,6 +12,11 @@ import {
   DateRangePicker,
   Input,
   Pagination,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Table,
   TableBody,
@@ -21,11 +25,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import { useLatest } from '@/hooks/use-latest';
+import { useQueryParams } from '@/hooks/use-query-params';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { getOrderStatusLabel, STATUS_COLORS } from '@/lib/order-constants';
 import { type Order, ordersApi, type OrderStatus } from '@/lib/orders-api';
+import { orderHistoryParamsParser } from '@/lib/query-params';
 import { cn, formatDate, formatPrice } from '@/lib/utils';
+import dayjs from '@/utils/dayjs';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -35,39 +43,39 @@ export default function OrderHistoryPage() {
   const t = useTranslations('UI.orderHistory');
   const tOrders = useTranslations('UI.orders');
 
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
-  const [page, setPage] = React.useState(1);
-  const [status, setStatus] = React.useState<OrderStatus | 'ALL'>('ALL');
-  const [startDate, setStartDate] = React.useState<Date | undefined>(undefined);
-  const [endDate, setEndDate] = React.useState<Date | undefined>(undefined);
-  const [isExporting, setIsExporting] = React.useState(false);
+  const [params, setParams] = useQueryParams(orderHistoryParamsParser);
+  const setParamsRef = useLatest(setParams);
 
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+    const id = setTimeout(
+      () => setParamsRef.current({ q: searchInput, page: 1 }),
+      300,
+    );
+    return () => clearTimeout(id);
+  }, [searchInput, setParamsRef]);
+
+  const [isExporting, setIsExporting] = React.useState(false);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: [
       'order-history',
-      page,
-      debouncedSearch,
-      status,
-      startDate?.toISOString(),
-      endDate?.toISOString(),
+      params.page,
+      params.q,
+      params.status,
+      params.startDate,
+      params.endDate,
     ],
     queryFn: () =>
       ordersApi.getHistoryList({
-        page,
+        page: Number(params.page) || 1,
         limit: ITEMS_PER_PAGE,
-        search: debouncedSearch || undefined,
-        status: status === 'ALL' ? undefined : status,
-        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        search: String(params.q || '') || undefined,
+        status:
+          params.status === 'ALL' ? undefined : (params.status as OrderStatus),
+        startDate: String(params.startDate || '') || undefined,
+        endDate: String(params.endDate || '') || undefined,
       }),
   });
 
@@ -79,10 +87,11 @@ export default function OrderHistoryPage() {
     try {
       const allOrders = await ordersApi.getHistoryList({
         limit: 2000,
-        search: debouncedSearch || undefined,
-        status: status === 'ALL' ? undefined : status,
-        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        search: String(params.q || '') || undefined,
+        status:
+          params.status === 'ALL' ? undefined : (params.status as OrderStatus),
+        startDate: String(params.startDate || '') || undefined,
+        endDate: String(params.endDate || '') || undefined,
       });
 
       const rows = (allOrders.data ?? []).map((o: Order) => [
@@ -120,7 +129,7 @@ export default function OrderHistoryPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `order_history_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.csv`;
+      link.download = `order_history_${dayjs().format('YYYY-MM-DD_HH-mm')}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -163,37 +172,53 @@ export default function OrderHistoryPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t('searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9"
           />
         </div>
 
-        <select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as OrderStatus | 'ALL');
-            setPage(1);
-          }}
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+        <Select
+          value={String(params.status ?? '')}
+          onValueChange={(v) =>
+            setParams({
+              status: (v ?? 'ALL') as OrderStatus | 'ALL',
+              page: 1,
+            })
+          }
         >
-          <option value="ALL">{t('statusAll')}</option>
-          <option value="COMPLETED">{tOrders('statusCompleted')}</option>
-          <option value="PAID">{tOrders('statusPaid')}</option>
-          <option value="CANCELLED">{tOrders('statusCancelled')}</option>
-        </select>
+          <SelectTrigger className="h-10 w-[160px]">
+            <SelectValue placeholder={t('statusAll')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">{t('statusAll')}</SelectItem>
+            <SelectItem value="COMPLETED">
+              {tOrders('statusCompleted')}
+            </SelectItem>
+            <SelectItem value="PAID">{tOrders('statusPaid')}</SelectItem>
+            <SelectItem value="CANCELLED">
+              {tOrders('statusCancelled')}
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
         <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={(date) => {
-            setStartDate(date);
-            setPage(1);
-          }}
-          onEndDateChange={(date) => {
-            setEndDate(date);
-            setPage(1);
-          }}
+          startDate={
+            params.startDate ? dayjs(params.startDate).toDate() : undefined
+          }
+          endDate={params.endDate ? dayjs(params.endDate).toDate() : undefined}
+          onStartDateChange={(date) =>
+            setParams({
+              startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+              page: 1,
+            })
+          }
+          onEndDateChange={(date) =>
+            setParams({
+              endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+              page: 1,
+            })
+          }
         />
       </div>
 
@@ -268,9 +293,9 @@ export default function OrderHistoryPage() {
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
-                currentPage={page}
+                currentPage={Number(params.page) || 1}
                 totalPages={totalPages}
-                onPageChange={setPage}
+                onPageChange={(p) => setParams({ page: p })}
               />
             </div>
           )}

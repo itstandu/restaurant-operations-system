@@ -1,4 +1,6 @@
 /* global describe, it, expect, jest, beforeEach */
+import dayjs from 'dayjs';
+
 import { OrderItemStatus, OrderStatus } from '../generated/prisma/client';
 import { WebSocketEvent, WebSocketGatewayService } from '../websocket';
 
@@ -251,7 +253,7 @@ describe('EventsService', () => {
         message: 'Msg',
         userId: 'user-1',
         read: false,
-        createdAt: new Date().toISOString(),
+        createdAt: dayjs().toISOString(),
       });
       expect(wsGateway.emitToUser).toHaveBeenCalledWith(
         'user-1',
@@ -271,7 +273,7 @@ describe('EventsService', () => {
         title: 'Alert',
         message: 'Text',
         read: false,
-        createdAt: new Date().toISOString(),
+        createdAt: dayjs().toISOString(),
       });
       expect(wsGateway.emitToTenant).toHaveBeenCalledWith(
         'tenant-1',

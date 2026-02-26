@@ -1,7 +1,7 @@
 'use client';
 
-import { formatDistanceToNow } from 'date-fns';
-import { enUS, vi } from 'date-fns/locale';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import {
   AlertCircle,
   AlertTriangle,
@@ -15,7 +15,7 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +29,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import type { NotificationPayload } from '@/lib/websocket/types';
 import { useWebSocketContext } from '@/providers/websocket-provider';
+
+dayjs.extend(relativeTime);
 
 const getNotificationIcon = (type: NotificationPayload['type']) => {
   switch (type) {
@@ -74,14 +76,10 @@ interface NotificationItemProps {
 }
 
 function NotificationItem({ notification, onMarkRead }: NotificationItemProps) {
-  const locale = useLocale();
   const Icon = getNotificationIcon(notification.type);
   const colorClass = getNotificationColor(notification.type);
 
-  const timeAgo = formatDistanceToNow(new Date(notification.createdAt), {
-    addSuffix: true,
-    locale: locale === 'vi' ? vi : enUS,
-  });
+  const timeAgo = dayjs(notification.createdAt).fromNow();
 
   const handleActivate = () => {
     if (!notification.read) {
@@ -119,7 +117,7 @@ function NotificationItem({ notification, onMarkRead }: NotificationItemProps) {
             {notification.title}
           </p>
           {!notification.read && (
-            <span className="h-2 w-2 rounded-full bg-blue-500 flex-shrink-0" />
+            <span className="h-2 w-2 rounded-full bg-blue-500 shrink-0" />
           )}
         </div>
         <p className="text-sm text-muted-foreground line-clamp-2">

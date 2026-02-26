@@ -1,4 +1,5 @@
 import { type ClassValue, clsx } from 'clsx';
+import dayjs from 'dayjs';
 import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
@@ -19,22 +20,14 @@ export function formatPrice(
 }
 
 export function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return dayjs(dateStr).format('DD/MM/YYYY HH:mm');
 }
 
 export function getElapsedTime(
   dateStr: string,
   format: 'short' | 'long' = 'long',
 ): string {
-  const now = new Date();
-  const created = new Date(dateStr);
-  const diffMs = now.getTime() - created.getTime();
+  const diffMs = dayjs().valueOf() - dayjs(dateStr).valueOf();
   const diffMins = Math.floor(diffMs / 60000);
 
   if (format === 'short') {
@@ -78,13 +71,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatChartTime(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString(undefined, {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return dayjs(iso).format('DD/MM HH:mm');
 }
 
 export function formatNumber(value: number): string {

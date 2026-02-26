@@ -1,5 +1,6 @@
 import { Controller, Get, Header, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import dayjs from 'dayjs';
 import { Response } from 'express';
 import PDFDocument from 'pdfkit';
 
@@ -297,7 +298,7 @@ export class AnalyticsController {
     lines.push('Period,Revenue,Order Count');
     data.revenueTrend.forEach((item) => {
       lines.push(
-        `${new Date(item.period).toLocaleDateString()},${item.revenue.toFixed(2)},${item.orderCount}`,
+        `${dayjs(item.period).format('L')},${item.revenue.toFixed(2)},${item.orderCount}`,
       );
     });
     lines.push('');

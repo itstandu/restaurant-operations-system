@@ -1,7 +1,15 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MoreHorizontal, Plus, Search, Shield, ShieldPlus } from 'lucide-react';
+import {
+  Filter,
+  MoreHorizontal,
+  Plus,
+  RefreshCw,
+  Search,
+  Shield,
+  ShieldPlus,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
@@ -11,6 +19,10 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -33,14 +45,20 @@ import { RoleFormDialog } from './role-form-dialog';
 export default function RolesPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.roles');
+  const tCommon = useTranslations('UI.common');
   const locale = useLocale();
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingRole, setEditingRole] = React.useState<Role | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [roleToDelete, setRoleToDelete] = React.useState<Role | null>(null);
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
 
-  const { data: roles = [], isLoading } = useQuery({
+  const {
+    data: roles = [],
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['roles'],
     queryFn: rolesApi.getAll,
   });
@@ -111,25 +129,41 @@ export default function RolesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-muted-foreground">{t('subtitle')}</p>
-        </div>
-        <Button onClick={handleCreate}>
-          <ShieldPlus className="mr-2 h-4 w-4" />
-          {t('addRole')}
-        </Button>
+      <div>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={t('searchPlaceholder')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            {tCommon('refresh')}
+          </Button>
+          <Button onClick={handleCreate}>
+            <ShieldPlus className="mr-2 h-4 w-4" />
+            {t('addRole')}
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2" />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
       </div>
 
       {filteredRoles.length === 0 ? (
@@ -239,6 +273,17 @@ export default function RolesPage() {
         variant="danger"
         isLoading={deleteMutation.isPending}
       />
+
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

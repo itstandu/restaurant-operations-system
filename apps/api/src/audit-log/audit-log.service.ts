@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 
 import { type PaginatedResult } from '../common/types/pagination.types';
 import type { AuditLog, Prisma } from '../generated/prisma/client';
@@ -61,10 +62,12 @@ export class AuditLogService {
     }
 
     if (query.startDate || query.endDate) {
-      const createdAt: Record<string, Date> = {};
-      if (query.startDate) createdAt['gte'] = new Date(query.startDate);
-      if (query.endDate) createdAt['lte'] = new Date(query.endDate);
-      where['createdAt'] = createdAt;
+      const from = query.startDate ?? query.endDate;
+      const to = query.endDate ?? query.startDate;
+      where['createdAt'] = {
+        gte: dayjs(from).startOf('day').toDate(),
+        lte: dayjs(to).endOf('day').toDate(),
+      };
     }
 
     if (query.search) {
@@ -135,10 +138,12 @@ export class AuditLogService {
     }
 
     if (query.startDate || query.endDate) {
-      const createdAt: Record<string, Date> = {};
-      if (query.startDate) createdAt['gte'] = new Date(query.startDate);
-      if (query.endDate) createdAt['lte'] = new Date(query.endDate);
-      where['createdAt'] = createdAt;
+      const from = query.startDate ?? query.endDate;
+      const to = query.endDate ?? query.startDate;
+      where['createdAt'] = {
+        gte: dayjs(from).startOf('day').toDate(),
+        lte: dayjs(to).endOf('day').toDate(),
+      };
     }
 
     if (query.search) {

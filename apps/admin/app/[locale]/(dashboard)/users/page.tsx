@@ -1,7 +1,14 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MoreHorizontal, Plus, Search, UserPlus } from 'lucide-react';
+import {
+  Filter,
+  MoreHorizontal,
+  Plus,
+  RefreshCw,
+  Search,
+  UserPlus,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
@@ -13,6 +20,10 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -22,6 +33,9 @@ import {
   Pagination,
   Spinner,
 } from '@/components/ui';
+import { useLatest } from '@/hooks/use-latest';
+import { useQueryParams } from '@/hooks/use-query-params';
+import { usersParamsParser } from '@/lib/query-params';
 import { getRoleDisplayName } from '@/lib/roles-api';
 import { usersApi } from '@/lib/users-api';
 import type { User } from '@/types';
@@ -34,30 +48,35 @@ const ITEMS_PER_PAGE = 9;
 export default function UsersPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.users');
+  const tCommon = useTranslations('UI.common');
   const locale = useLocale();
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
-  const [page, setPage] = React.useState(1);
+
+  const [params, setParams] = useQueryParams(usersParamsParser);
+  const setParamsRef = useLatest(setParams);
+
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
+  React.useEffect(() => {
+    const id = setTimeout(
+      () => setParamsRef.current({ q: searchInput, page: 1 }),
+      300,
+    );
+    return () => clearTimeout(id);
+  }, [searchInput, setParamsRef]);
+
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [userToDelete, setUserToDelete] = React.useState<User | null>(null);
+  const [advancedFilterOpen, setAdvancedFilterOpen] = React.useState(false);
 
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  const { data, isLoading } = useQuery({
-    queryKey: ['users', page, debouncedSearch],
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['users', params.page, params.q],
     queryFn: () =>
       usersApi.getAll({
-        page,
+        page: Number(params.page) || 1,
         limit: ITEMS_PER_PAGE,
-        search: debouncedSearch || undefined,
+        search: String(params.q || '') || undefined,
       }),
   });
 
@@ -133,27 +152,43 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-muted-foreground">
-            {t('subtitle')} ({total} {t('totalUsers')})
-          </p>
-        </div>
-        <Button onClick={handleCreate}>
-          <UserPlus className="mr-2 h-4 w-4" />
-          {t('addUser')}
-        </Button>
+      <div>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">
+          {t('subtitle')} ({total} {t('totalUsers')})
+        </p>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={t('searchPlaceholder')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" />
+            {tCommon('refresh')}
+          </Button>
+          <Button onClick={handleCreate}>
+            <UserPlus className="mr-2 h-4 w-4" />
+            {t('addUser')}
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2" />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setAdvancedFilterOpen(true)}>
+            <Filter className="mr-2 h-4 w-4" />
+            {tCommon('advancedSearch')}
+          </Button>
+        </div>
       </div>
 
       {users.length === 0 ? (
@@ -161,12 +196,12 @@ export default function UsersPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch ? t('noResults') : t('noUsers')}
+              {params.q ? t('noResults') : t('noUsers')}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch ? t('noResultsDesc') : t('noUsersDesc')}
+              {params.q ? t('noResultsDesc') : t('noUsersDesc')}
             </p>
-            {!debouncedSearch && (
+            {!params.q && (
               <Button className="mt-4" onClick={handleCreate}>
                 <UserPlus className="mr-2 h-4 w-4" />
                 {t('addUser')}
@@ -248,9 +283,9 @@ export default function UsersPage() {
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
-                currentPage={page}
+                currentPage={Number(params.page) || 1}
                 totalPages={totalPages}
-                onPageChange={setPage}
+                onPageChange={(p) => setParams({ page: p })}
               />
             </div>
           )}
@@ -276,6 +311,17 @@ export default function UsersPage() {
         variant="danger"
         isLoading={deleteMutation.isPending}
       />
+
+      <Dialog open={advancedFilterOpen} onOpenChange={setAdvancedFilterOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{tCommon('advancedSearch')}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            {t('advancedFilterComingSoon')}
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

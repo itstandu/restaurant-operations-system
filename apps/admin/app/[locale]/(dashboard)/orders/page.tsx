@@ -1,7 +1,6 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import {
   Ban,
   Check,
@@ -35,6 +34,11 @@ import {
   DropdownMenuTrigger,
   Input,
   Pagination,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Table as TableComponent,
   TableBody,
@@ -48,6 +52,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useLatest } from '@/hooks/use-latest';
+import { useQueryParams } from '@/hooks/use-query-params';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { getOrderStatusLabel, STATUS_COLORS } from '@/lib/order-constants';
@@ -57,8 +63,10 @@ import {
   type OrdersQueryParams,
   type OrderStatus,
 } from '@/lib/orders-api';
+import { ordersParamsParser } from '@/lib/query-params';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
 import { cn, formatDate, formatPrice, getElapsedTime } from '@/lib/utils';
+import dayjs from '@/utils/dayjs';
 
 import { OrderDetailDialog } from './order-detail-dialog';
 
@@ -70,15 +78,21 @@ export default function OrdersPage() {
   const { toast } = useToast();
   const t = useTranslations('UI.orders');
   const { translateError } = useErrorTranslation();
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
-  const [page, setPage] = React.useState(1);
-  const [statusFilter, setStatusFilter] = React.useState<OrderStatus | 'ALL'>(
-    'ALL',
-  );
-  const [tableFilter, setTableFilter] = React.useState<string>('');
-  const [startDate, setStartDate] = React.useState<Date | undefined>(undefined);
-  const [endDate, setEndDate] = React.useState<Date | undefined>(undefined);
+
+  const [params, setParams] = useQueryParams(ordersParamsParser);
+  const setParamsRef = useLatest(setParams);
+
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => {
+    setSearchInput(params.q);
+  }, [params.q]);
+  React.useEffect(() => {
+    const id = setTimeout(() => {
+      setParamsRef.current({ q: searchInput, page: 1 });
+    }, 300);
+    return () => clearTimeout(id);
+  }, [searchInput, setParamsRef]);
+
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = React.useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
@@ -98,13 +112,10 @@ export default function OrdersPage() {
     { label: t('statusCancelled'), value: 'CANCELLED' },
   ];
 
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+  const startDate = params.startDate
+    ? dayjs(params.startDate).toDate()
+    : undefined;
+  const endDate = params.endDate ? dayjs(params.endDate).toDate() : undefined;
 
   const { data: tables = [] } = useQuery<TableType[]>({
     queryKey: ['tables'],
@@ -114,22 +125,23 @@ export default function OrdersPage() {
   const { data, isLoading, refetch } = useQuery({
     queryKey: [
       'orders',
-      page,
-      debouncedSearch,
-      statusFilter,
-      tableFilter,
-      startDate?.toISOString(),
-      endDate?.toISOString(),
+      params.page,
+      params.q,
+      params.status,
+      params.tableId,
+      params.startDate,
+      params.endDate,
     ],
     queryFn: () =>
       ordersApi.getAll({
-        page,
+        page: Number(params.page) || 1,
         limit: ITEMS_PER_PAGE,
-        search: debouncedSearch || undefined,
-        status: statusFilter === 'ALL' ? undefined : statusFilter,
-        tableId: tableFilter || undefined,
-        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        search: String(params.q || '') || undefined,
+        status:
+          params.status === 'ALL' ? undefined : (params.status as OrderStatus),
+        tableId: String(params.tableId || '') || undefined,
+        startDate: String(params.startDate || '') || undefined,
+        endDate: String(params.endDate || '') || undefined,
       }),
     refetchInterval: 30000,
   });
@@ -219,13 +231,19 @@ export default function OrdersPage() {
     }
   };
 
-  const handleAdvancedSearch = (params: OrdersQueryParams) => {
-    setSearch(params.search ?? '');
-    setStatusFilter((params.status as OrderStatus) ?? 'ALL');
-    setTableFilter(params.tableId ?? '');
-    setStartDate(params.startDate ? new Date(params.startDate) : undefined);
-    setEndDate(params.endDate ? new Date(params.endDate) : undefined);
-    setPage(1);
+  const handleAdvancedSearch = (searchParams: OrdersQueryParams) => {
+    setParams({
+      q: searchParams.search ?? '',
+      status: (searchParams.status as OrderStatus) ?? 'ALL',
+      tableId: searchParams.tableId ?? '',
+      startDate: searchParams.startDate
+        ? dayjs(searchParams.startDate).format('YYYY-MM-DD')
+        : '',
+      endDate: searchParams.endDate
+        ? dayjs(searchParams.endDate).format('YYYY-MM-DD')
+        : '',
+      page: 1,
+    });
   };
 
   const MAX_EXPORT_RECORDS = 5000;
@@ -236,11 +254,12 @@ export default function OrdersPage() {
     try {
       const allOrders = await ordersApi.getAll({
         limit: MAX_EXPORT_RECORDS,
-        search: debouncedSearch || undefined,
-        status: statusFilter === 'ALL' ? undefined : statusFilter,
-        tableId: tableFilter || undefined,
-        startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
-        endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        search: String(params.q || '') || undefined,
+        status:
+          params.status === 'ALL' ? undefined : (params.status as OrderStatus),
+        tableId: String(params.tableId || '') || undefined,
+        startDate: String(params.startDate || '') || undefined,
+        endDate: String(params.endDate || '') || undefined,
       });
 
       const ordersToExport = allOrders.data || [];
@@ -303,7 +322,7 @@ export default function OrdersPage() {
       url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `orders_${format(new Date(), 'yyyy-MM-dd_HH-mm')}.csv`;
+      link.download = `orders_${dayjs().format('YYYY-MM-DD_HH-mm')}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -321,59 +340,37 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{t('title')}</h1>
-          <p className="text-muted-foreground">
-            {statistics ? (
-              <>
-                {t('todayStats', {
-                  count: statistics.todayOrders.toString(),
-                  revenue: formatPrice(statistics.todayRevenue),
-                })}
-              </>
-            ) : (
-              `${total} ${t('subtitle')}`
-            )}
-          </p>
+      <div>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <p className="text-muted-foreground">
+          {statistics ? (
+            <>
+              {t('todayStats', {
+                count: statistics.todayOrders.toString(),
+                revenue: formatPrice(statistics.todayRevenue),
+              })}
+            </>
+          ) : (
+            `${total} ${t('subtitle')}`
+          )}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="pl-9"
+          />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => refetch()}>
+            {t('refresh')}
+          </Button>
           <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  onClick={() => setAdvancedSearchOpen(true)}
-                >
-                  <Filter className="mr-2 h-4 w-4" />
-                  {t('advancedSearch')}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{t('advancedSearchTooltip')}</p>
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  onClick={handleExportCSV}
-                  disabled={isExporting || orders.length === 0}
-                >
-                  <Download className="mr-2 h-4 w-4" />
-                  {isExporting ? t('exporting') : t('exportCsv')}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>
-                  {orders.length === 0
-                    ? t('exportEmptyTooltip')
-                    : t('exportCsvTooltip')}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="outline" asChild>
@@ -387,7 +384,6 @@ export default function OrdersPage() {
                 <p>{t('kitchenDisplayTooltip')}</p>
               </TooltipContent>
             </Tooltip>
-
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild>
@@ -468,62 +464,90 @@ export default function OrdersPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-b pb-4">
-        {STATUS_TABS.map((tab) => (
-          <Button
-            key={tab.value}
-            variant={statusFilter === tab.value ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => {
-              setStatusFilter(tab.value);
-              setPage(1);
-            }}
+      <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          {STATUS_TABS.map((tab) => (
+            <Button
+              key={tab.value}
+              variant={params.status === tab.value ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setParams({ status: tab.value, page: 1 })}
+            >
+              {tab.label}
+            </Button>
+          ))}
+          <Select
+            value={String(params.tableId ?? '_')}
+            onValueChange={(v) =>
+              setParams({ tableId: v === '_' ? '' : v, page: 1 })
+            }
           >
-            {tab.label}
-          </Button>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t('searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            <SelectTrigger className="h-10 w-[180px]">
+              <SelectValue placeholder={t('allTables')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_">{t('allTables')}</SelectItem>
+              {tables.map((table) => (
+                <SelectItem key={table.id} value={table.id}>
+                  {t('table')} {table.number}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <DateRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            onStartDateChange={(date) => {
+              setParams({
+                startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+                page: 1,
+              });
+            }}
+            onEndDateChange={(date) => {
+              setParams({
+                endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+                page: 1,
+              });
+            }}
           />
         </div>
-        <select
-          value={tableFilter}
-          onChange={(e) => {
-            setTableFilter(e.target.value);
-            setPage(1);
-          }}
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
-        >
-          <option value="">{t('allTables')}</option>
-          {tables.map((table) => (
-            <option key={table.id} value={table.id}>
-              {t('table')} {table.number}
-            </option>
-          ))}
-        </select>
-        <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={(date) => {
-            setStartDate(date);
-            setPage(1);
-          }}
-          onEndDateChange={(date) => {
-            setEndDate(date);
-            setPage(1);
-          }}
-        />
-        <Button variant="outline" onClick={() => refetch()}>
-          {t('refresh')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <TooltipProvider delayDuration={300}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  onClick={() => setAdvancedSearchOpen(true)}
+                >
+                  <Filter className="mr-2 h-4 w-4" />
+                  {t('advancedSearch')}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('advancedSearchTooltip')}</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  onClick={handleExportCSV}
+                  disabled={isExporting || orders.length === 0}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  {isExporting ? t('exporting') : t('exportCsv')}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>
+                  {orders.length === 0
+                    ? t('exportEmptyTooltip')
+                    : t('exportCsvTooltip')}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </div>
 
       {isLoading ? (
@@ -535,20 +559,20 @@ export default function OrdersPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <ChefHat className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch ||
-              statusFilter !== 'ALL' ||
-              tableFilter ||
-              startDate ||
-              endDate
+              {params.q ||
+              params.status !== 'ALL' ||
+              params.tableId ||
+              params.startDate ||
+              params.endDate
                 ? t('noResults')
                 : t('noOrders')}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch ||
-              statusFilter !== 'ALL' ||
-              tableFilter ||
-              startDate ||
-              endDate
+              {params.q ||
+              params.status !== 'ALL' ||
+              params.tableId ||
+              params.startDate ||
+              params.endDate
                 ? t('noResultsDesc')
                 : t('noOrdersDesc')}
             </p>
@@ -694,9 +718,9 @@ export default function OrdersPage() {
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
-                currentPage={page}
+                currentPage={Number(params.page) || 1}
                 totalPages={totalPages}
-                onPageChange={setPage}
+                onPageChange={(p) => setParams({ page: p })}
               />
             </div>
           )}

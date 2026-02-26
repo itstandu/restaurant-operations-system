@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+
 import type { AuthUser } from '@/types';
 
 let session: AuthUser | null = null;
@@ -38,7 +40,7 @@ export const sessionStore = {
     if (token && session) {
       const decoded = decodeJwt(token);
       if (decoded?.exp) {
-        session.expiresAt = new Date(decoded.exp * 1000).toISOString();
+        session.expiresAt = dayjs.unix(decoded.exp).toISOString();
       }
     }
   },
