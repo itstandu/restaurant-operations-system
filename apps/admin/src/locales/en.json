@@ -450,7 +450,16 @@
       "exportEmpty": "No data",
       "exportEmptyDescription": "No orders match the criteria for export.",
       "exportTruncated": "Data limited",
-      "exportTruncatedDescription": "Only exported {exported} of {total} orders."
+      "exportTruncatedDescription": "Only exported {exported} of {total} orders.",
+      "newOrderToastSuccess": "Order created",
+      "newOrderToastSuccessDesc": "Order has been created and is awaiting confirmation.",
+      "newOrderToastError": "Create order failed",
+      "newOrderToastErrorDesc": "Please try again.",
+      "newOrderToastNoItems": "No items selected",
+      "newOrderToastNoItemsDesc": "Please add at least one item to the order.",
+      "placeholderTableOption": "Optional",
+      "placeholderNote": "General note for order",
+      "placeholderItemNote": "Note"
     },
     "orderHistory": {
       "title": "Order History",
@@ -565,7 +574,11 @@
       "itemStatusPending": "Pending",
       "itemStatusPreparing": "Cooking",
       "itemStatusReady": "Ready",
-      "itemStatusServed": "Served"
+      "itemStatusServed": "Served",
+      "loadLow": "Low",
+      "loadMedium": "Medium",
+      "loadHigh": "High",
+      "loadCritical": "Overloaded"
     },
     "menu": {
       "title": "Menu Management",
@@ -731,7 +744,12 @@
       "cash": "Cash",
       "card": "Card",
       "transfer": "Transfer",
-      "hour": "Hour"
+      "hour": "Hour",
+      "exportFailed": "Export failed",
+      "exportSalesFailedDesc": "Failed to export sales report",
+      "exportAnalyticsFailedDesc": "Failed to export analytics report",
+      "exportSalesPdfFailedDesc": "Failed to export sales PDF",
+      "exportAnalyticsPdfFailedDesc": "Failed to export analytics PDF"
     },
     "monitoring": {
       "title": "System Monitoring",

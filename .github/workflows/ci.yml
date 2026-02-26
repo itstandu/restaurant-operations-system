@@ -45,10 +45,74 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+  test:
+    name: Test (Unit + E2E API)
+    runs-on: ubuntu-latest
+    needs: lint-and-type-check
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: restaurant_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm prisma:generate
+
+      - name: Run database migrations
+        run: pnpm prisma:migrate:deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/restaurant_db?schema=public
+
+      - name: Seed database
+        run: pnpm prisma:seed
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/restaurant_db?schema=public
+
+      - name: Run API unit tests
+        run: pnpm --filter api test:ci
+
+      - name: Run API E2E tests
+        run: pnpm --filter api test:e2e
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/restaurant_db?schema=public
+          JWT_SECRET: test-secret-min-32-chars-for-e2e
+          JWT_REFRESH_SECRET: test-refresh-secret-min-32-chars
+
+      - name: Run Admin unit tests
+        run: pnpm --filter admin test:ci
+
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: lint-and-type-check
+    needs: [lint-and-type-check, test]
 
     steps:
       - name: Checkout code

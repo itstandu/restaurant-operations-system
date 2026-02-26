@@ -83,11 +83,9 @@ export default function ReportsPage() {
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
-          error instanceof Error
-            ? error.message
-            : 'Failed to export sales report',
+          error instanceof Error ? error.message : t('exportSalesFailedDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -106,11 +104,11 @@ export default function ReportsPage() {
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
           error instanceof Error
             ? error.message
-            : 'Failed to export analytics report',
+            : t('exportAnalyticsFailedDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -129,9 +127,11 @@ export default function ReportsPage() {
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
-          error instanceof Error ? error.message : 'Failed to export sales PDF',
+          error instanceof Error
+            ? error.message
+            : t('exportSalesPdfFailedDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -150,11 +150,11 @@ export default function ReportsPage() {
       a.click();
     } catch (error) {
       toast({
-        title: 'Export failed',
+        title: t('exportFailed'),
         description:
           error instanceof Error
             ? error.message
-            : 'Failed to export analytics PDF',
+            : t('exportAnalyticsPdfFailedDesc'),
         variant: 'destructive',
       });
     } finally {

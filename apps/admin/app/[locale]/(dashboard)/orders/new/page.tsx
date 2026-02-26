@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -40,6 +40,7 @@ interface OrderItemRow extends CreateOrderItemDto {
 export default function NewOrderPage() {
   const router = useRouter();
   const locale = useLocale();
+  const t = useTranslations('UI.orders');
   const { toast } = useToast();
   const [tableId, setTableId] = React.useState('');
   const [customerName, setCustomerName] = React.useState('');
@@ -123,15 +124,15 @@ export default function NewOrderPage() {
     mutationFn: (data: CreateOrderDto) => ordersApi.create(data),
     onSuccess: () => {
       toast({
-        title: 'Tạo đơn thành công',
-        description: 'Đơn hàng đã được tạo và chuyển sang chờ xác nhận.',
+        title: t('newOrderToastSuccess'),
+        description: t('newOrderToastSuccessDesc'),
       });
       router.push('/orders');
     },
     onError: (err: Error) => {
       toast({
-        title: 'Lỗi tạo đơn',
-        description: err.message || 'Vui lòng thử lại.',
+        title: t('newOrderToastError'),
+        description: err.message || t('newOrderToastErrorDesc'),
         variant: 'destructive',
       });
     },
@@ -141,8 +142,8 @@ export default function NewOrderPage() {
     e.preventDefault();
     if (items.length === 0) {
       toast({
-        title: 'Chưa chọn món',
-        description: 'Vui lòng thêm ít nhất một món vào đơn.',
+        title: t('newOrderToastNoItems'),
+        description: t('newOrderToastNoItemsDesc'),
         variant: 'destructive',
       });
       return;
@@ -210,9 +211,9 @@ export default function NewOrderPage() {
                   className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="">— Không chọn —</option>
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Bàn {t.number} ({t.capacity} chỗ)
+                  {tables.map((table) => (
+                    <option key={table.id} value={table.id}>
+                      Bàn {table.number} ({table.capacity} chỗ)
                     </option>
                   ))}
                 </select>
@@ -223,7 +224,7 @@ export default function NewOrderPage() {
                   id="customerName"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Tùy chọn"
+                  placeholder={t('placeholderTableOption')}
                 />
               </div>
             </div>
@@ -233,7 +234,7 @@ export default function NewOrderPage() {
                 id="note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Ghi chú chung cho đơn hàng"
+                placeholder={t('placeholderNote')}
                 rows={2}
               />
             </div>
@@ -341,7 +342,7 @@ export default function NewOrderPage() {
                                     );
                                   }
                                 }}
-                                placeholder="Ghi chú"
+                                placeholder={t('placeholderItemNote')}
                                 className="h-8"
                               />
                             </td>

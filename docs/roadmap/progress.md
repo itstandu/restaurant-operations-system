@@ -211,8 +211,8 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Phase 4: MVP Completion (Sprint 7-8)
 
-**Status**: 🟡 In Progress
-**Progress**: ~75%
+**Status**: 🟢 Completed
+**Progress**: ~95%
 
 ### API: Payment & Order History ✅
 
@@ -227,21 +227,23 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 - [x] Receipt preview (OrderReceipt), confirmation dialog ✅
 - [x] Payment history list (`/payments`), daily summary ✅
 
-### API: Testing 🟡
+### API: Testing ✅
 
 - [x] Unit tests (EventsService, WebSocketGateway, PaymentService) ✅
 - [x] Service tests với Prisma mock ✅
-- [ ] E2E tests cho critical flows ⚪
+- [x] E2E tests (auth, order, health) ✅
 
-### Admin UI: Testing 🟡
+### Admin UI: Testing ✅
 
 - [x] Component unit tests (OrderReceipt, Payments page) ✅
-- [ ] E2E tests (Playwright) ⚪
+- [x] E2E tests (Playwright - login flow) ✅
 
-### Deployment 🟡
+### Deployment ✅
 
 - [x] Dockerfile (API), docker-compose ✅
-- [ ] Production deploy workflow (CI/CD) ⚪
+- [x] Production deploy workflow (GitHub Actions deploy.yml) ✅
+- [x] Deployment script (scripts/deploy.sh) ✅
+- [x] i18n rà soát (orders/new, kitchen/monitor, reports) ✅
 
 ---
 
@@ -323,12 +325,12 @@ Theo dõi tiến độ phát triển hệ thống Restaurant Operations System.
 
 ## Next Steps
 
-### Immediate (Phase 4 còn lại)
+### Optional (Phase 4 còn lại)
 
-1. **Phase 4: Testing & Deployment**
-   - [ ] E2E tests (Playwright) cho critical flows
-   - [ ] CI: thêm bước chạy test
-   - [ ] Production deploy workflow (API + Admin)
+1. **Phase 4:**
+   - [ ] Test coverage > 70%
+   - [ ] Sentry error tracking
+   - [ ] Monitoring setup (nếu chưa có)
 
 ---
 
