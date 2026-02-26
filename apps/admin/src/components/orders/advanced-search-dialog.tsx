@@ -376,7 +376,7 @@ export function AdvancedSearchDialog({
                     setEndDate(val[1]);
                   }
                 }}
-                placeholder="Chọn khoảng ngày"
+                placeholder={t('dateRangePlaceholder')}
               />
             </div>
 
@@ -398,7 +398,7 @@ export function AdvancedSearchDialog({
                     setScheduledEndDate(val[1]);
                   }
                 }}
-                placeholder="Chọn khoảng ngày"
+                placeholder={t('dateRangePlaceholder')}
               />
             </div>
 

@@ -169,6 +169,11 @@
       "changeLanguage": "Change language",
       "toggleTheme": "Toggle theme"
     },
+    "datePicker": {
+      "selectDate": "Select date",
+      "selectDateTime": "Select date and time",
+      "clearSelection": "Clear selection"
+    },
     "login": {
       "title": "Login",
       "subtitle": "Restaurant Operations Management System",
@@ -437,6 +442,7 @@
       "scheduledOrders": "Scheduled Orders",
       "scheduledStartDate": "Scheduled From",
       "scheduledEndDate": "Scheduled To",
+      "dateRangePlaceholder": "Select date range",
       "modifyOrder": "Modify Order",
       "modifyOrderTitle": "Modify Order",
       "modifyOrderDesc": "Only customer name and note can be modified (PENDING/CONFIRMED orders)",

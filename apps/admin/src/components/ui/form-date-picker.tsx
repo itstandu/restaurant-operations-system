@@ -1,6 +1,7 @@
 'use client';
 
 import { CalendarIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import type { DateRange } from 'react-day-picker';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -70,7 +71,8 @@ export default function FormDatePicker({
   calendarProps = {},
   returnAs = 'date',
 }: FormDatePickerProps) {
-  const defaultPlaceholder = hasTime ? 'Chọn ngày và giờ' : 'Chọn ngày';
+  const t = useTranslations('UI.datePicker');
+  const defaultPlaceholder = hasTime ? t('selectDateTime') : t('selectDate');
   const finalPlaceholder = placeholder || defaultPlaceholder;
   const {
     control,
@@ -282,7 +284,7 @@ export default function FormDatePicker({
                     onClick={() => clearSelection(field)}
                     className="w-full"
                   >
-                    Xóa lựa chọn
+                    {t('clearSelection')}
                   </Button>
                 </div>
               )}

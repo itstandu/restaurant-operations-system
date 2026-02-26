@@ -1,6 +1,7 @@
 'use client';
 
 import { CalendarIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import type { DateRange } from 'react-day-picker';
 import { twMerge } from 'tailwind-merge';
@@ -51,7 +52,8 @@ export default function DatePicker({
   toYear = new Date().getFullYear() + 1,
   calendarProps = {},
 }: DatePickerProps) {
-  const defaultPlaceholder = hasTime ? 'Chọn ngày và giờ' : 'Chọn ngày';
+  const t = useTranslations('UI.datePicker');
+  const defaultPlaceholder = hasTime ? t('selectDateTime') : t('selectDate');
   const finalPlaceholder = placeholder || defaultPlaceholder;
 
   const [open, setOpen] = React.useState(false);
@@ -246,7 +248,7 @@ export default function DatePicker({
                 onClick={clearSelection}
                 className="w-full"
               >
-                Xóa lựa chọn
+                {t('clearSelection')}
               </Button>
             </div>
           )}

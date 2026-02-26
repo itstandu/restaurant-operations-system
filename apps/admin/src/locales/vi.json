@@ -169,6 +169,11 @@
       "changeLanguage": "Đổi ngôn ngữ",
       "toggleTheme": "Đổi theme"
     },
+    "datePicker": {
+      "selectDate": "Chọn ngày",
+      "selectDateTime": "Chọn ngày và giờ",
+      "clearSelection": "Xóa lựa chọn"
+    },
     "login": {
       "title": "Đăng nhập",
       "subtitle": "Hệ thống quản lý vận hành nhà hàng",
@@ -437,6 +442,7 @@
       "scheduledOrders": "Đơn hàng đã lên lịch",
       "scheduledStartDate": "Từ ngày lên lịch",
       "scheduledEndDate": "Đến ngày lên lịch",
+      "dateRangePlaceholder": "Chọn khoảng ngày",
       "modifyOrder": "Chỉnh sửa đơn",
       "modifyOrderTitle": "Chỉnh sửa đơn hàng",
       "modifyOrderDesc": "Chỉ cho phép sửa tên khách và ghi chú (đơn PENDING/CONFIRMED)",
