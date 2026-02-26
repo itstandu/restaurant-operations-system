@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,7 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import * as React from 'react';
 
 import {
   Badge,
@@ -32,12 +31,15 @@ import {
   SelectValue,
   Skeleton,
 } from '@/components/ui';
+import { useQueryParams } from '@/hooks/use-query-params';
 import {
   type AuditLogEntry,
   type AuditLogQueryParams,
   auditLogsApi,
 } from '@/lib/audit-logs-api';
+import { auditLogsParamsParser } from '@/lib/query-params';
 import { cn } from '@/lib/utils';
+import dayjs from '@/utils/dayjs';
 
 const ACTION_COLORS: Record<string, string> = {
   CREATE: 'bg-green-500 hover:bg-green-600',
@@ -68,16 +70,32 @@ function JsonViewer({ data }: { data: Record<string, unknown> | null }) {
 export default function AuditLogsPage() {
   const t = useTranslations('UI.auditLogs');
 
-  const [params, setParams] = useState<AuditLogQueryParams>({
-    page: 1,
+  const [params, setParams] = useQueryParams(auditLogsParamsParser);
+
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
+
+  const [selectedLog, setSelectedLog] = React.useState<AuditLogEntry | null>(
+    null,
+  );
+
+  const apiParams: AuditLogQueryParams = {
+    page: Number(params.page) || 1,
     limit: 20,
-  });
-  const [searchInput, setSearchInput] = useState('');
-  const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
+    search: String(params.q || '') || undefined,
+    action: String(params.action || '') || undefined,
+    resource: String(params.resource || '') || undefined,
+  };
 
   const { data, isLoading } = useQuery({
-    queryKey: ['audit-logs', params],
-    queryFn: () => auditLogsApi.getAll(params),
+    queryKey: [
+      'audit-logs',
+      params.page,
+      params.q,
+      params.action,
+      params.resource,
+    ],
+    queryFn: () => auditLogsApi.getAll(apiParams),
   });
 
   const { data: actions } = useQuery({
@@ -91,31 +109,19 @@ export default function AuditLogsPage() {
   });
 
   const handleSearch = () => {
-    setParams((prev) => ({
-      ...prev,
-      search: searchInput || undefined,
-      page: 1,
-    }));
+    setParams({ q: searchInput || '', page: 1 });
   };
 
   const handleFilterAction = (value: string) => {
-    setParams((prev) => ({
-      ...prev,
-      action: value === '_all' ? undefined : value,
-      page: 1,
-    }));
+    setParams({ action: value === '_all' ? '' : value, page: 1 });
   };
 
   const handleFilterResource = (value: string) => {
-    setParams((prev) => ({
-      ...prev,
-      resource: value === '_all' ? undefined : value,
-      page: 1,
-    }));
+    setParams({ resource: value === '_all' ? '' : value, page: 1 });
   };
 
   const handlePageChange = (newPage: number) => {
-    setParams((prev) => ({ ...prev, page: newPage }));
+    setParams({ page: newPage });
   };
 
   return (
@@ -142,7 +148,7 @@ export default function AuditLogsPage() {
             </div>
 
             <Select
-              value={params.action || '_all'}
+              value={String(params.action || '') || '_all'}
               onValueChange={handleFilterAction}
             >
               <SelectTrigger className="w-[160px]">
@@ -160,7 +166,7 @@ export default function AuditLogsPage() {
             </Select>
 
             <Select
-              value={params.resource || '_all'}
+              value={String(params.resource || '') || '_all'}
               onValueChange={handleFilterResource}
             >
               <SelectTrigger className="w-[160px]">

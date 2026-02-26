@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import { useQueryParams } from '@/hooks/use-query-params';
 import { categoriesApi, getCategoryDisplayName } from '@/lib/categories-api';
 import {
   getMenuItemDescription,
@@ -34,6 +35,7 @@ import {
   type MenuItem,
   menuItemsApi,
 } from '@/lib/menu-items-api';
+import { menuItemsParamsParser } from '@/lib/query-params';
 import { formatPrice } from '@/lib/utils';
 
 import { ConfirmDialog } from './confirm-dialog';
@@ -46,13 +48,22 @@ export default function MenuItemsPage() {
   const t = useTranslations('UI.menu');
   const tCommon = useTranslations('UI.common');
   const locale = useLocale();
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
-  const [page, setPage] = React.useState(1);
-  const [categoryFilter, setCategoryFilter] = React.useState<string>('');
-  const [availabilityFilter, setAvailabilityFilter] = React.useState<
-    boolean | undefined
-  >(undefined);
+  const [params, setParams] = useQueryParams(menuItemsParamsParser);
+
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
+  React.useEffect(() => {
+    const id = setTimeout(() => setParams({ q: searchInput, page: 1 }), 300);
+    return () => clearTimeout(id);
+  }, [searchInput, setParams]);
+
+  const availabilityFilter =
+    params.available === 'available'
+      ? true
+      : params.available === 'unavailable'
+        ? false
+        : undefined;
+
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingItem, setEditingItem] = React.useState<MenuItem | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
@@ -60,14 +71,6 @@ export default function MenuItemsPage() {
   const [selectedItems, setSelectedItems] = React.useState<Set<string>>(
     new Set(),
   );
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -77,17 +80,17 @@ export default function MenuItemsPage() {
   const { data, isLoading } = useQuery({
     queryKey: [
       'menu-items',
-      page,
-      debouncedSearch,
-      categoryFilter,
-      availabilityFilter,
+      params.page,
+      params.q,
+      params.categoryId,
+      params.available,
     ],
     queryFn: () =>
       menuItemsApi.getAll({
-        page,
+        page: Number(params.page) || 1,
         limit: ITEMS_PER_PAGE,
-        search: debouncedSearch || undefined,
-        categoryId: categoryFilter || undefined,
+        search: String(params.q || '') || undefined,
+        categoryId: String(params.categoryId || '') || undefined,
         isAvailable: availabilityFilter,
       }),
   });
@@ -263,17 +266,14 @@ export default function MenuItemsPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t('searchItemsPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9"
           />
         </div>
         <select
-          value={categoryFilter}
-          onChange={(e) => {
-            setCategoryFilter(e.target.value);
-            setPage(1);
-          }}
+          value={params.categoryId}
+          onChange={(e) => setParams({ categoryId: e.target.value, page: 1 })}
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="">{t('allCategories')}</option>
@@ -284,20 +284,13 @@ export default function MenuItemsPage() {
           ))}
         </select>
         <select
-          value={
-            availabilityFilter === undefined
-              ? ''
-              : availabilityFilter
-                ? 'available'
-                : 'unavailable'
+          value={params.available}
+          onChange={(e) =>
+            setParams({
+              available: e.target.value as '' | 'available' | 'unavailable',
+              page: 1,
+            })
           }
-          onChange={(e) => {
-            const value = e.target.value;
-            setAvailabilityFilter(
-              value === '' ? undefined : value === 'available' ? true : false,
-            );
-            setPage(1);
-          }}
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="">{tCommon('all')}</option>
@@ -311,27 +304,21 @@ export default function MenuItemsPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch ||
-              categoryFilter ||
-              availabilityFilter !== undefined
+              {params.q || params.categoryId || params.available
                 ? t('noResults')
                 : t('noItems')}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch ||
-              categoryFilter ||
-              availabilityFilter !== undefined
+              {params.q || params.categoryId || params.available
                 ? t('noResultsDesc')
                 : t('noItemsDesc')}
             </p>
-            {!debouncedSearch &&
-              !categoryFilter &&
-              availabilityFilter === undefined && (
-                <Button className="mt-4" onClick={handleCreate}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  {t('addItem')}
-                </Button>
-              )}
+            {!params.q && !params.categoryId && !params.available && (
+              <Button className="mt-4" onClick={handleCreate}>
+                <Plus className="mr-2 h-4 w-4" />
+                {t('addItem')}
+              </Button>
+            )}
           </CardContent>
         </Card>
       ) : (
@@ -452,9 +439,9 @@ export default function MenuItemsPage() {
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
-                currentPage={page}
+                currentPage={Number(params.page) || 1}
                 totalPages={totalPages}
-                onPageChange={setPage}
+                onPageChange={(p) => setParams({ page: p })}
               />
             </div>
           )}

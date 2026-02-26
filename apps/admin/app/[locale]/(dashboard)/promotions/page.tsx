@@ -1,12 +1,9 @@
 'use client';
 
-import axios from 'axios';
-import dayjs from 'dayjs';
+import { useQuery } from '@tanstack/react-query';
 import { Plus, Search, Tag } from 'lucide-react';
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,60 +15,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
-import { useErrorTranslation } from '@/hooks/useErrorTranslation';
+import { useQueryParams } from '@/hooks/use-query-params';
+import { Link } from '@/lib/i18n/routing';
 import { type Promotion, promotionsApi } from '@/lib/promotions-api';
+import { promotionsParamsParser } from '@/lib/query-params';
+import dayjs from '@/utils/dayjs';
 
 export default function PromotionsPage() {
   const t = useTranslations('UI.promotions');
-  const { toast } = useToast();
-  const { translateError } = useErrorTranslation();
-  const params = useParams();
-  const locale = params.locale as string;
+  const locale = useLocale();
 
-  const [promotions, setPromotions] = useState<Promotion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [filterActive, setFilterActive] = useState<string>('all');
+  const [params, setParams] = useQueryParams(promotionsParamsParser);
 
-  const loadPromotions = useCallback(async () => {
-    try {
-      setLoading(true);
-      const filters: { isActive?: boolean; search?: string } = {};
-      if (filterActive !== 'all') {
-        filters.isActive = filterActive === 'active';
-      }
-      if (search) {
-        filters.search = search;
-      }
-      const data = await promotionsApi.getAll(filters);
-      setPromotions(data);
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 429) {
-        toast({
-          title: t('loadFailed'),
-          description: translateError(error),
-          variant: 'destructive',
-        });
-        return;
-      }
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
 
-      toast({
-        title: t('loadFailed'),
-        description: translateError(error),
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [filterActive, search, t, toast, translateError]);
+  const filters: { isActive?: boolean; search?: string } = {};
+  const activeStr = String(params.active || '');
+  if (activeStr !== 'all') {
+    filters.isActive = activeStr === 'active';
+  }
+  const qStr = String(params.q || '');
+  if (qStr) {
+    filters.search = qStr;
+  }
 
-  useEffect(() => {
-    void loadPromotions();
-  }, [loadPromotions]);
+  const { data: promotions = [], isLoading } = useQuery({
+    queryKey: ['promotions', params.q, params.active],
+    queryFn: () => promotionsApi.getAll(filters),
+  });
 
   const handleSearch = () => {
-    loadPromotions();
+    setParams({ q: searchInput });
   };
 
   const getDiscountTypeLabel = (type: string) => {
@@ -107,7 +82,7 @@ export default function PromotionsPage() {
           <h1 className="text-3xl font-bold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('description')}</p>
         </div>
-        <Link href={`/${locale}/promotions/new`}>
+        <Link href="/promotions/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
             {t('createPromotion')}
@@ -126,14 +101,17 @@ export default function PromotionsPage() {
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder={t('searchPlaceholder')}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   className="pl-10"
                 />
               </div>
             </div>
-            <Select value={filterActive} onValueChange={setFilterActive}>
+            <Select
+              value={activeStr || 'all'}
+              onValueChange={(v) => setParams({ active: v })}
+            >
               <SelectTrigger className="w-[180px]">
                 <SelectValue />
               </SelectTrigger>
@@ -148,7 +126,7 @@ export default function PromotionsPage() {
         </CardContent>
       </Card>
 
-      {loading ? (
+      {isLoading ? (
         <div className="text-center py-12">
           <p className="text-muted-foreground">{t('loading')}</p>
         </div>
@@ -160,7 +138,7 @@ export default function PromotionsPage() {
             <p className="text-muted-foreground mb-4">
               {t('noPromotionsDescription')}
             </p>
-            <Link href={`/${locale}/promotions/new`}>
+            <Link href="/promotions/new">
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
                 {t('createPromotion')}
@@ -171,10 +149,7 @@ export default function PromotionsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {promotions.map((promotion) => (
-            <Link
-              key={promotion.id}
-              href={`/${locale}/promotions/${promotion.id}`}
-            >
+            <Link key={promotion.id} href={`/promotions/${promotion.id}`}>
               <Card className="cursor-pointer hover:border-primary transition-colors">
                 <CardHeader>
                   <div className="flex items-center justify-between">

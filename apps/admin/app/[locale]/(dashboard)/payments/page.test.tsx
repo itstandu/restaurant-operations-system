@@ -4,6 +4,13 @@ import dayjs from 'dayjs';
 
 import PaymentsPage from './page';
 
+jest.mock('@/hooks/use-query-params', () => ({
+  useQueryParams: () => [
+    { page: 1, q: '', method: '', startDate: '', endDate: '' },
+    jest.fn(),
+  ],
+}));
+
 jest.mock('@tanstack/react-query', () => ({
   useQuery: jest
     .fn()

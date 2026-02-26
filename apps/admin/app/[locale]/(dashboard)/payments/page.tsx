@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import { CreditCard, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -21,9 +20,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import { useQueryParams } from '@/hooks/use-query-params';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { type PaymentMethod, paymentsApi } from '@/lib/payments-api';
+import { paymentsParamsParser } from '@/lib/query-params';
 import { cn, formatDate, formatPrice } from '@/lib/utils';
+import dayjs from '@/utils/dayjs';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -31,20 +33,14 @@ export default function PaymentsPage() {
   const t = useTranslations('UI.payments');
   const { translateError } = useErrorTranslation();
 
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
-  const [page, setPage] = React.useState(1);
-  const [method, setMethod] = React.useState<PaymentMethod | ''>('');
-  const [startDate, setStartDate] = React.useState<Date | undefined>(undefined);
-  const [endDate, setEndDate] = React.useState<Date | undefined>(undefined);
+  const [params, setParams] = useQueryParams(paymentsParamsParser);
 
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+    const id = setTimeout(() => setParams({ q: searchInput, page: 1 }), 300);
+    return () => clearTimeout(id);
+  }, [searchInput, setParams]);
 
   const { data: summary } = useQuery({
     queryKey: ['payments-summary', dayjs().format('YYYY-MM-DD')],
@@ -54,22 +50,22 @@ export default function PaymentsPage() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: [
       'payments',
-      page,
-      debouncedSearch,
-      method,
-      startDate?.toISOString(),
-      endDate?.toISOString(),
+      params.page,
+      params.q,
+      params.method,
+      params.startDate,
+      params.endDate,
     ],
     queryFn: () =>
       paymentsApi.getAll({
-        page,
+        page: Number(params.page) || 1,
         limit: ITEMS_PER_PAGE,
-        search: debouncedSearch || undefined,
-        method: method || undefined,
-        startDate: startDate
-          ? dayjs(startDate).format('YYYY-MM-DD')
-          : undefined,
-        endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
+        search: String(params.q || '') || undefined,
+        method: (String(params.method || '') || undefined) as
+          | PaymentMethod
+          | undefined,
+        startDate: String(params.startDate || '') || undefined,
+        endDate: String(params.endDate || '') || undefined,
       }),
   });
 
@@ -100,18 +96,17 @@ export default function PaymentsPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t('searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9"
           />
         </div>
 
         <select
-          value={method}
-          onChange={(e) => {
-            setMethod(e.target.value as PaymentMethod | '');
-            setPage(1);
-          }}
+          value={params.method}
+          onChange={(e) =>
+            setParams({ method: e.target.value as PaymentMethod | '', page: 1 })
+          }
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="">{t('allMethods')}</option>
@@ -121,16 +116,22 @@ export default function PaymentsPage() {
         </select>
 
         <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={(date) => {
-            setStartDate(date);
-            setPage(1);
-          }}
-          onEndDateChange={(date) => {
-            setEndDate(date);
-            setPage(1);
-          }}
+          startDate={
+            params.startDate ? dayjs(params.startDate).toDate() : undefined
+          }
+          endDate={params.endDate ? dayjs(params.endDate).toDate() : undefined}
+          onStartDateChange={(date) =>
+            setParams({
+              startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+              page: 1,
+            })
+          }
+          onEndDateChange={(date) =>
+            setParams({
+              endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+              page: 1,
+            })
+          }
         />
       </div>
 
@@ -196,9 +197,9 @@ export default function PaymentsPage() {
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
-                currentPage={page}
+                currentPage={Number(params.page) || 1}
                 totalPages={totalPages}
-                onPageChange={setPage}
+                onPageChange={(p) => setParams({ page: p })}
               />
             </div>
           )}

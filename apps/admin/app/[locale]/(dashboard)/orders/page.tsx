@@ -1,7 +1,6 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import dayjs from 'dayjs';
 import {
   Ban,
   Check,
@@ -48,6 +47,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useQueryParams } from '@/hooks/use-query-params';
 import { useToast } from '@/hooks/use-toast';
 import { useErrorTranslation } from '@/hooks/useErrorTranslation';
 import { getOrderStatusLabel, STATUS_COLORS } from '@/lib/order-constants';
@@ -57,8 +57,10 @@ import {
   type OrdersQueryParams,
   type OrderStatus,
 } from '@/lib/orders-api';
+import { ordersParamsParser } from '@/lib/query-params';
 import { type Table as TableType, tablesApi } from '@/lib/tables-api';
 import { cn, formatDate, formatPrice, getElapsedTime } from '@/lib/utils';
+import dayjs from '@/utils/dayjs';
 
 import { OrderDetailDialog } from './order-detail-dialog';
 
@@ -70,15 +72,20 @@ export default function OrdersPage() {
   const { toast } = useToast();
   const t = useTranslations('UI.orders');
   const { translateError } = useErrorTranslation();
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
-  const [page, setPage] = React.useState(1);
-  const [statusFilter, setStatusFilter] = React.useState<OrderStatus | 'ALL'>(
-    'ALL',
-  );
-  const [tableFilter, setTableFilter] = React.useState<string>('');
-  const [startDate, setStartDate] = React.useState<Date | undefined>(undefined);
-  const [endDate, setEndDate] = React.useState<Date | undefined>(undefined);
+
+  const [params, setParams] = useQueryParams(ordersParamsParser);
+
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => {
+    setSearchInput(params.q);
+  }, [params.q]);
+  React.useEffect(() => {
+    const id = setTimeout(() => {
+      setParams({ q: searchInput, page: 1 });
+    }, 300);
+    return () => clearTimeout(id);
+  }, [searchInput, setParams]);
+
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = React.useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
@@ -98,13 +105,10 @@ export default function OrdersPage() {
     { label: t('statusCancelled'), value: 'CANCELLED' },
   ];
 
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+  const startDate = params.startDate
+    ? dayjs(params.startDate).toDate()
+    : undefined;
+  const endDate = params.endDate ? dayjs(params.endDate).toDate() : undefined;
 
   const { data: tables = [] } = useQuery<TableType[]>({
     queryKey: ['tables'],
@@ -114,24 +118,23 @@ export default function OrdersPage() {
   const { data, isLoading, refetch } = useQuery({
     queryKey: [
       'orders',
-      page,
-      debouncedSearch,
-      statusFilter,
-      tableFilter,
-      startDate?.toISOString(),
-      endDate?.toISOString(),
+      params.page,
+      params.q,
+      params.status,
+      params.tableId,
+      params.startDate,
+      params.endDate,
     ],
     queryFn: () =>
       ordersApi.getAll({
-        page,
+        page: Number(params.page) || 1,
         limit: ITEMS_PER_PAGE,
-        search: debouncedSearch || undefined,
-        status: statusFilter === 'ALL' ? undefined : statusFilter,
-        tableId: tableFilter || undefined,
-        startDate: startDate
-          ? dayjs(startDate).format('YYYY-MM-DD')
-          : undefined,
-        endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
+        search: String(params.q || '') || undefined,
+        status:
+          params.status === 'ALL' ? undefined : (params.status as OrderStatus),
+        tableId: String(params.tableId || '') || undefined,
+        startDate: String(params.startDate || '') || undefined,
+        endDate: String(params.endDate || '') || undefined,
       }),
     refetchInterval: 30000,
   });
@@ -221,15 +224,19 @@ export default function OrdersPage() {
     }
   };
 
-  const handleAdvancedSearch = (params: OrdersQueryParams) => {
-    setSearch(params.search ?? '');
-    setStatusFilter((params.status as OrderStatus) ?? 'ALL');
-    setTableFilter(params.tableId ?? '');
-    setStartDate(
-      params.startDate ? dayjs(params.startDate).toDate() : undefined,
-    );
-    setEndDate(params.endDate ? dayjs(params.endDate).toDate() : undefined);
-    setPage(1);
+  const handleAdvancedSearch = (searchParams: OrdersQueryParams) => {
+    setParams({
+      q: searchParams.search ?? '',
+      status: (searchParams.status as OrderStatus) ?? 'ALL',
+      tableId: searchParams.tableId ?? '',
+      startDate: searchParams.startDate
+        ? dayjs(searchParams.startDate).format('YYYY-MM-DD')
+        : '',
+      endDate: searchParams.endDate
+        ? dayjs(searchParams.endDate).format('YYYY-MM-DD')
+        : '',
+      page: 1,
+    });
   };
 
   const MAX_EXPORT_RECORDS = 5000;
@@ -240,13 +247,12 @@ export default function OrdersPage() {
     try {
       const allOrders = await ordersApi.getAll({
         limit: MAX_EXPORT_RECORDS,
-        search: debouncedSearch || undefined,
-        status: statusFilter === 'ALL' ? undefined : statusFilter,
-        tableId: tableFilter || undefined,
-        startDate: startDate
-          ? dayjs(startDate).format('YYYY-MM-DD')
-          : undefined,
-        endDate: endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined,
+        search: String(params.q || '') || undefined,
+        status:
+          params.status === 'ALL' ? undefined : (params.status as OrderStatus),
+        tableId: String(params.tableId || '') || undefined,
+        startDate: String(params.startDate || '') || undefined,
+        endDate: String(params.endDate || '') || undefined,
       });
 
       const ordersToExport = allOrders.data || [];
@@ -478,12 +484,9 @@ export default function OrdersPage() {
         {STATUS_TABS.map((tab) => (
           <Button
             key={tab.value}
-            variant={statusFilter === tab.value ? 'default' : 'outline'}
+            variant={params.status === tab.value ? 'default' : 'outline'}
             size="sm"
-            onClick={() => {
-              setStatusFilter(tab.value);
-              setPage(1);
-            }}
+            onClick={() => setParams({ status: tab.value, page: 1 })}
           >
             {tab.label}
           </Button>
@@ -495,17 +498,14 @@ export default function OrdersPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t('searchPlaceholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9"
           />
         </div>
         <select
-          value={tableFilter}
-          onChange={(e) => {
-            setTableFilter(e.target.value);
-            setPage(1);
-          }}
+          value={params.tableId}
+          onChange={(e) => setParams({ tableId: e.target.value, page: 1 })}
           className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
           <option value="">{t('allTables')}</option>
@@ -519,12 +519,16 @@ export default function OrdersPage() {
           startDate={startDate}
           endDate={endDate}
           onStartDateChange={(date) => {
-            setStartDate(date);
-            setPage(1);
+            setParams({
+              startDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+              page: 1,
+            });
           }}
           onEndDateChange={(date) => {
-            setEndDate(date);
-            setPage(1);
+            setParams({
+              endDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+              page: 1,
+            });
           }}
         />
         <Button variant="outline" onClick={() => refetch()}>
@@ -541,20 +545,20 @@ export default function OrdersPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <ChefHat className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch ||
-              statusFilter !== 'ALL' ||
-              tableFilter ||
-              startDate ||
-              endDate
+              {params.q ||
+              params.status !== 'ALL' ||
+              params.tableId ||
+              params.startDate ||
+              params.endDate
                 ? t('noResults')
                 : t('noOrders')}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch ||
-              statusFilter !== 'ALL' ||
-              tableFilter ||
-              startDate ||
-              endDate
+              {params.q ||
+              params.status !== 'ALL' ||
+              params.tableId ||
+              params.startDate ||
+              params.endDate
                 ? t('noResultsDesc')
                 : t('noOrdersDesc')}
             </p>
@@ -700,9 +704,9 @@ export default function OrdersPage() {
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
-                currentPage={page}
+                currentPage={Number(params.page) || 1}
                 totalPages={totalPages}
-                onPageChange={setPage}
+                onPageChange={(p) => setParams({ page: p })}
               />
             </div>
           )}

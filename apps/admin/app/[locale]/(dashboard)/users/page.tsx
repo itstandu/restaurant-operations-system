@@ -22,6 +22,8 @@ import {
   Pagination,
   Spinner,
 } from '@/components/ui';
+import { useQueryParams } from '@/hooks/use-query-params';
+import { usersParamsParser } from '@/lib/query-params';
 import { getRoleDisplayName } from '@/lib/roles-api';
 import { usersApi } from '@/lib/users-api';
 import type { User } from '@/types';
@@ -35,29 +37,28 @@ export default function UsersPage() {
   const queryClient = useQueryClient();
   const t = useTranslations('UI.users');
   const locale = useLocale();
-  const [search, setSearch] = React.useState('');
-  const [debouncedSearch, setDebouncedSearch] = React.useState('');
-  const [page, setPage] = React.useState(1);
+
+  const [params, setParams] = useQueryParams(usersParamsParser);
+
+  const [searchInput, setSearchInput] = React.useState(params.q);
+  React.useEffect(() => setSearchInput(params.q), [params.q]);
+  React.useEffect(() => {
+    const id = setTimeout(() => setParams({ q: searchInput, page: 1 }), 300);
+    return () => clearTimeout(id);
+  }, [searchInput, setParams]);
+
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [userToDelete, setUserToDelete] = React.useState<User | null>(null);
 
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
   const { data, isLoading } = useQuery({
-    queryKey: ['users', page, debouncedSearch],
+    queryKey: ['users', params.page, params.q],
     queryFn: () =>
       usersApi.getAll({
-        page,
+        page: Number(params.page) || 1,
         limit: ITEMS_PER_PAGE,
-        search: debouncedSearch || undefined,
+        search: String(params.q || '') || undefined,
       }),
   });
 
@@ -150,8 +151,8 @@ export default function UsersPage() {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder={t('searchPlaceholder')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           className="pl-9"
         />
       </div>
@@ -161,12 +162,12 @@ export default function UsersPage() {
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Plus className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="text-lg font-medium">
-              {debouncedSearch ? t('noResults') : t('noUsers')}
+              {params.q ? t('noResults') : t('noUsers')}
             </p>
             <p className="text-muted-foreground">
-              {debouncedSearch ? t('noResultsDesc') : t('noUsersDesc')}
+              {params.q ? t('noResultsDesc') : t('noUsersDesc')}
             </p>
-            {!debouncedSearch && (
+            {!params.q && (
               <Button className="mt-4" onClick={handleCreate}>
                 <UserPlus className="mr-2 h-4 w-4" />
                 {t('addUser')}
@@ -248,9 +249,9 @@ export default function UsersPage() {
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
               <Pagination
-                currentPage={page}
+                currentPage={Number(params.page) || 1}
                 totalPages={totalPages}
-                onPageChange={setPage}
+                onPageChange={(p) => setParams({ page: p })}
               />
             </div>
           )}
