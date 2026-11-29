@@ -68,16 +68,35 @@ Services:
 
 ## Kubernetes Deployment
 
-Manifests are in `infrastructure/kubernetes/`.
+Manifests are in `infrastructure/kubernetes/`. The repository does not ship an
+active Kubernetes Secret. Provision `api-secrets` and `postgres-secrets` in the
+`restaurant-system` namespace using your secret manager, or use the local
+manifest below.
 
-```bash
-# Apply all resources
-kubectl apply -f infrastructure/kubernetes/
+1. Create the namespace and make a local copy of the example:
 
-# Verify
-kubectl get pods -n restaurant-ops
-kubectl get svc -n restaurant-ops
-```
+   ```bash
+   kubectl apply -f infrastructure/kubernetes/namespace.yaml
+   (umask 077; cp -n infrastructure/kubernetes/secrets.yaml.example infrastructure/kubernetes-secrets.local.yaml)
+   ```
+
+2. Fill every empty `stringData` entry in the local file with values from your
+   deployment. Use separate JWT signing secrets, match the database connection
+   URLs to your PostgreSQL credentials, and use the intended replication and
+   Redis credentials. Kubernetes accepts plaintext in `stringData`; base64 is
+   not encryption. Keep the populated file out of Git. For an existing cluster,
+   manage changes through the system that owns its Secrets; do not overwrite
+   live credentials with the example.
+
+3. Apply the populated file explicitly, then deploy and verify the workloads:
+
+   ```bash
+   kubectl apply -f infrastructure/kubernetes-secrets.local.yaml
+   kubectl apply -f infrastructure/kubernetes/
+   kubectl get pods,svc -n restaurant-system
+   ```
+
+If a secret manager already provisions these Secrets, skip applying the local file.
 
 Key components:
 
